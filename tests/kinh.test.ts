@@ -1,0 +1,95 @@
+// Lời Kinh (src/kinh): đối chiếu nguyên văn với bảng 64 quẻ của ứng dụng và kiểm tra phần dịch đủ, khớp.
+import assert from 'node:assert/strict';
+import { HAN } from '../src/kinh/han';
+import { VIET } from '../src/kinh/viet';
+import { kinhOf, passageOf } from '../src/kinh';
+import { hexByNum, readingFromValues } from '../src/logic';
+
+let n = 0;
+const ok = (c: unknown, m = '') => { assert.ok(c, m); n++; };
+const eq = (a: unknown, b: unknown, m = '') => { assert.deepEqual(a, b, m); n++; };
+
+eq(HAN.length, 64, 'nguyên văn đủ 64 quẻ');
+eq(VIET.length, 64, 'dịch nghĩa đủ 64 quẻ');
+
+// Tên Hán của quẻ (theo thứ tự Văn Vương) — nguồn độc lập với bảng tên tiếng Việt trong data.ts
+const HAN_NAMES = '乾 坤 屯 蒙 需 訟 師 比 小畜 履 泰 否 同人 大有 謙 豫 隨 蠱 臨 觀 噬嗑 賁 剝 復 无妄 大畜 頤 大過 坎 離 咸 恒 遯 大壯 晉 明夷 家人 睽 蹇 解 損 益 夬 姤 萃 升 困 井 革 鼎 震 艮 漸 歸妹 豐 旅 巽 兌 渙 節 中孚 小過 既濟 未濟'.split(' ');
+const POS = ['初', '二', '三', '四', '五', '上'];
+
+for (let num = 1; num <= 64; num++) {
+  const h = hexByNum(num), k = kinhOf(num);
+  eq(k.han, HAN_NAMES[num - 1], `quẻ ${num}: tên Hán`);
+  eq(k.yao.length, 6, `quẻ ${num}: 6 lời hào`);
+  eq(k.hao.length, 6, `quẻ ${num}: 6 lời dịch hào`);
+  k.yao.forEach(([head, text], i) => {
+    // Đầu hào mã hóa cả vị trí lẫn âm dương: 初九 = hào 1 dương, 六二 = hào 2 âm, 上六 = hào 6 âm…
+    // Nên đây là phép đối chiếu bảng 64 quẻ của ứng dụng với nguyên văn, từng vạch một.
+    const yy = h.lines[i] ? '九' : '六';
+    const want = i === 0 ? `初${yy}` : i === 5 ? `上${yy}` : `${yy}${POS[i]}`;
+    eq(head, want, `quẻ ${num} (${h.name}) hào ${i + 1}: đầu hào phải là ${want}`);
+    ok(text.length >= 2 && /[。！？]$/.test(text), `quẻ ${num} hào ${i + 1}: lời hào rỗng hoặc thiếu dấu kết`);
+    ok(k.hao[i].trim().length > 3, `quẻ ${num} hào ${i + 1}: thiếu dịch nghĩa`);
+  });
+  ok(k.judg.length >= 2 && k.xiang.length > 4, `quẻ ${num}: thiếu lời quẻ / Đại tượng`);
+  for (const f of ['y', 'que', 'tuong'] as const) ok(k[f].trim().length > 3, `quẻ ${num}: thiếu ${f}`);
+  eq(!!k.yong, num <= 2, `quẻ ${num}: chỉ Càn, Khôn có 用九/用六`);
+  eq(!!k.dung, num <= 2, `quẻ ${num}: chỉ Càn, Khôn có dịch dụng cửu/lục`);
+}
+// Ứng dụng đời sống: đủ 5 trường, "nên làm" không trùng giữa các quẻ, không có lời đoán vận số / y khoa
+const nens = new Set<string>();
+for (let num = 1; num <= 64; num++) {
+  const s = kinhOf(num).song;
+  for (const f of ['viec', 'quanhe', 'than', 'nen', 'tranh'] as const) ok(s[f].trim().length > 10, `quẻ ${num}: thiếu song.${f}`);
+  ok(!nens.has(s.nen), `quẻ ${num}: "nên làm" trùng quẻ khác`); nens.add(s.nen);
+  ok(!/may mắn|vận số|số mệnh|phát tài|tài lộc|uống thuốc|bác sĩ|hên|xui/i.test(Object.values(s).join(' ')), `quẻ ${num}: có lời đoán/khuyên y khoa`);
+}
+// Chuẩn hiệu đính (vòng 2): mọi hào có câu giảng; không còn cụm mơ hồ “giữ cứng”; từ đoán dịch theo bảng chuẩn
+const STD: [RegExp, RegExp, string][] = [
+  [/元亨/, /rất hanh thông/i, '元亨'], [/无咎/, /không lỗi|lỗi gì|không trách ai/i, '无咎'], [/悔亡/, /hối mất/i, '悔亡'],
+  [/无悔/, /không hối/i, '无悔'], [/吝/, /đáng tiếc/i, '吝'], [/厲/, /nguy/i, '厲'], [/凶(?!事)/, /xấu/i, '凶'] /* 凶事 = việc hung, không phải từ đoán */,
+  [/利涉大川/, /vượt sông lớn/i, '利涉大川'], [/利見大人/, /gặp bậc đại nhân/i, '利見大人'], [/无不利/, /không gì không lợi/i, '无不利'],
+  [/无攸利/, /không lợi gì/i, '无攸利'], [/(?<!有)終吉/, /cuối cùng tốt/i, '終吉'] /* 有終吉 = có kết quả mà tốt */, [/勿恤/, /chớ lo/i, '勿恤'], [/貞吉/, /chính[^.;:]{0,14} thì tốt/i, '貞吉'],
+];
+for (let num = 1; num <= 64; num++) {
+  const k = kinhOf(num);
+  const pairs: [string, string, string][] = [[k.judg, k.que, 'lời quẻ'], ...k.yao.map(([, t], i) => [t, k.hao[i], `hào ${i + 1}`] as [string, string, string])];
+  for (const [zh, vi, where] of pairs) {
+    for (const [a, b, n] of STD) ok(!a.test(zh) || b.test(vi), `quẻ ${num} ${where}: ${n} phải dịch theo bảng chuẩn — “${vi}”`);
+    ok(!/giữ cứng/.test(vi), `quẻ ${num} ${where}: còn “giữ cứng”`);
+  }
+  k.hao.forEach((h, i) => ok(/ — \S/.test(h), `quẻ ${num} hào ${i + 1}: thiếu câu giảng sau “ — ”`));
+  if (k.dung) ok(/ — \S/.test(k.dung), `quẻ ${num}: dụng cửu/lục thiếu giảng`);
+}
+// Ngoại lệ có chủ ý theo Chu Hi, phải còn ghi chú trong câu dịch
+ok(/chữ 吉 là chữ thừa/.test(kinhOf(50).que), 'Đỉnh: ghi chú 吉 衍文');
+eq(kinhOf(2).judg.includes('先迷後得，主利。西南得朋'), true, 'Khôn: ngắt câu theo Chu Hi');
+eq(kinhOf(1).yong![0], '用九'); eq(kinhOf(2).yong![0], '用六');
+
+// Vài câu nổi tiếng phải đúng nguyên văn
+eq(kinhOf(1).yao[0][1], '潛龍勿用。');
+eq(kinhOf(1).xiang, '天行健，君子以自強不息。');
+eq(kinhOf(2).xiang, '地勢坤，君子以厚德載物。');
+eq(kinhOf(23).yao[5][1], '碩果不食，君子得輿，小人剝廬。'); // Wikisource chép nhầm 「德車」
+eq(kinhOf(52).yao[2][1], '艮其限，列其夤，厲薰心。');
+eq(kinhOf(61).yao[1][1], '鳴鶴在陰，其子和之，我有好爵，吾與爾靡之。');
+
+// Mọi kết quả gieo (4^6 = 4096 tổ hợp 6/7/8/9) đều có đủ lời để đọc theo quy tắc Chu Hi
+let combos = 0;
+for (let m = 0; m < 4096; m++) {
+  const values = [0, 1, 2, 3, 4, 5].map((i) => 6 + ((m >> (2 * i)) & 3));
+  const r = readingFromValues(values);
+  ok(r.chuHi.reads.length > 0 && (r.chuHi.reads.some((x) => x.main) || r.chuHi.n === 3), `tổ hợp ${values}: thiếu mục chính`);
+  for (const it of r.chuHi.reads) {
+    const p = passageOf(it);
+    ok(p.han.length > 3 && p.viet.length > 3 && p.title, `tổ hợp ${values}: lời rỗng`);
+  }
+  combos++;
+}
+eq(combos, 4096);
+// Sáu hào động ở Càn / Khôn → dụng cửu / dụng lục
+eq(passageOf(readingFromValues([9, 9, 9, 9, 9, 9]).chuHi.reads[0]).han, '用九：見羣龍无首，吉。');
+eq(passageOf(readingFromValues([6, 6, 6, 6, 6, 6]).chuHi.reads[0]).han, '用六：利永貞。');
+// Một hào động: đọc đúng hào đó của quẻ chủ
+eq(passageOf(readingFromValues([7, 7, 7, 7, 9, 7]).chuHi.reads[0]).han, '九五：飛龍在天，利見大人。');
+
+console.log(`OK — ${n} kiểm tra lời Kinh đạt`);

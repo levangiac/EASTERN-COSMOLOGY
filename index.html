@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#04050c" />
+    <title>Kinh Dịch 3D — Vũ trụ quan phương Đông</title>
+    <meta name="description" content="Mô phỏng 3D vũ trụ quan Kinh Dịch: Thái cực, âm dương, bát quái, ngũ hành, 64 quẻ, quy tắc biến đổi, lập quẻ và giải quẻ." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;700&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage"></div>
+      <div id="veil"></div>
+      <div id="chapterCard" class="chapter-card" aria-hidden="true"><span class="cc-num"></span><span class="cc-han"></span><span class="cc-title"></span><i class="cc-rule"></i></div>
+      <header class="brand">
+        <img class="logo" src="/logo-mark.svg" alt="Logo Kinh Dịch" width="52" height="52" />
+        <div><b>Kinh Dịch <i>易經</i></b><small>Vũ trụ quan phương Đông · 3D</small></div>
+      </header>
+      <aside id="panel" class="panel" aria-label="Thông tin chương">
+        <div class="sheet-bar">
+          <button id="sheetGrab" class="sheet-grab" aria-label="Kéo cao / thấp bảng" title="Mở rộng / thu nhỏ bảng"><i></i></button>
+          <button id="sheetExpand" class="sheet-btn" type="button"><span class="ic">⤢</span><span class="tx">Mở rộng</span></button>
+          <button id="sheetClose" class="sheet-btn" type="button"><span class="ic">⌄</span><span class="tx">Thu gọn</span></button>
+        </div>
+        <div id="panelBody" class="panel-scroll"></div>
+      </aside>
+      <button id="panelOpen" class="panel-open" type="button"><span class="ic">ⓘ</span> Thông tin <kbd>I</kbd></button>
+      <button id="panelToggle" class="panel-toggle" title="Ẩn / hiện bảng thông tin" aria-label="Ẩn hiện bảng">›</button>
+      <nav id="nav" class="chapters" aria-label="Các chương"><span class="ind" aria-hidden="true"></span></nav>
+      <div id="hint" class="hint-toast" role="status">
+        <span class="t-mouse"><b class="ico">Kéo</b> xoay</span><span class="t-mouse"><b class="ico">Cuộn</b> phóng to</span><span class="t-mouse"><kbd>←</kbd><kbd>→</kbd> đổi chương</span><span class="t-mouse"><kbd>I</kbd> bảng</span>
+        <span class="t-touch"><b class="ico">Vuốt</b> xoay</span><span class="t-touch"><b class="ico">Chụm</b> phóng to</span><span class="t-touch"><b class="ico">Kéo thanh</b> mở bảng</span>
+      </div>
+      <div id="loader" class="loader" aria-hidden="true"><img src="/logo-mark.svg" alt="" width="84" height="84" /><span>Đang dựng vũ trụ</span><i></i></div>
+      <div id="webglError" class="webgl-error" hidden>Trình duyệt không bật được WebGL, nên không thể dựng cảnh 3D.</div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

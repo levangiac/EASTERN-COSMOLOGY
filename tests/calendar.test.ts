@@ -1,0 +1,257 @@
+// Kiểm thử lớp lịch pháp bằng DỮ LIỆU THAM CHIẾU ĐỘC LẬP (mốc thiên văn USNO/NASA, ngày Can Chi đã biết) và các tính chất toán học.
+import assert from 'node:assert/strict';
+import { jdnOf, fromJdn, jdFromUtcMs, addDays, daysInMonth } from '../src/calendar/jdn';
+import { solarLongitudeJD, sunLongitude, deltaT, norm360 } from '../src/calendar/astronomy';
+import { utcMsFromJd } from '../src/calendar/jdn';
+import { BRANCHES, STEMS, dayPillar, hourPillar, monthPillar, pillarFromIdx, pillarFromStemBranch, pillarName, yearPillar, hourBranchOf } from '../src/calendar/sexagenary';
+import { TERMS, baziYearOf, monthOfDate, termsInYear, termOnDate } from '../src/calendar/terms';
+import { OFFICERS, officerOf } from '../src/calendar/officers';
+import { INSTANCES, RELATION_TYPES, chiId, canId, findRelations, instancesOf } from '../src/calendar/relations';
+import { almanac } from '../src/calendar/almanac';
+import { newMoonJD, solarToLunarVN, createLunarCalendar } from '../src/calendar/lunar-vn';
+import { lunarOfChineseIntl } from '../src/lunar';
+
+let n = 0;
+const eq = (a: unknown, b: unknown, m = '') => { assert.deepEqual(a, b, m); n++; };
+const ok = (c: unknown, m = '') => { assert.ok(c, m); n++; };
+const near = (a: number, b: number, tol: number, m = '') => { assert.ok(Math.abs(a - b) <= tol, `${m}: ${a} vs ${b} (±${tol})`); n++; };
+
+// ---- JDN ----
+eq(jdnOf(2000, 1, 1), 2451545); eq(jdnOf(1970, 1, 1), 2440588); eq(jdnOf(1582, 10, 15), 2299161);
+for (let j = 2415021; j < 2488070; j += 977) { const c = fromJdn(j); eq(jdnOf(c.y, c.m, c.d), j); }
+eq(daysInMonth(2024, 2), 29); eq(daysInMonth(2025, 2), 28); eq(addDays({ y: 2024, m: 12, d: 31 }, 1), { y: 2025, m: 1, d: 1 });
+
+// ---- Can Chi ngày: các mốc đã biết ----
+eq(pillarName(dayPillar(2000, 1, 1)), 'Mậu Ngọ');   // 2000-01-01
+eq(pillarName(dayPillar(2024, 1, 1)), 'Giáp Tý');   // 2024-01-01
+eq(pillarName(dayPillar(2024, 2, 10)), 'Giáp Thìn'); // Mùng 1 Tết Giáp Thìn
+eq(pillarName(dayPillar(2025, 1, 29)), 'Mậu Tuất');  // Mùng 1 Tết Ất Tỵ
+for (let i = 0; i < 60; i++) { eq(dayPillar(2024, 1, 1 + i).idx60, i % 60 === 0 ? 0 : (0 + i) % 60, `chu kỳ ngày ${i}`); }
+
+// ---- Lục thập Hoa giáp ----
+eq(pillarName(pillarFromIdx(0)), 'Giáp Tý'); eq(pillarName(pillarFromIdx(59)), 'Quý Hợi');
+for (let i = 0; i < 60; i++) {
+  const p = pillarFromIdx(i);
+  eq(p.stem.yang, p.branch.yang, 'cùng âm dương'); eq(pillarFromStemBranch(p.stem.idx, p.branch.idx)!.idx60, i);
+}
+let valid = 0; for (let s = 0; s < 10; s++) for (let b = 0; b < 12; b++) if (pillarFromStemBranch(s, b)) valid++;
+eq(valid, 60); eq(pillarFromStemBranch(0, 1), null); eq(pillarFromStemBranch(1, 0), null);
+eq(['Giáp Thìn', 'Ất Tỵ', 'Bính Ngọ', 'Giáp Tý'], [2024, 2025, 2026, 1984].map((y) => pillarName(yearPillar(y))));
+
+// ---- Ngũ hổ độn / ngũ thử độn ----
+eq(pillarName(monthPillar(0, 2)), 'Bính Dần'); eq(pillarName(monthPillar(1, 2)), 'Mậu Dần'); eq(pillarName(monthPillar(2, 2)), 'Canh Dần');
+eq(pillarName(monthPillar(3, 2)), 'Nhâm Dần'); eq(pillarName(monthPillar(4, 2)), 'Giáp Dần'); eq(pillarName(monthPillar(5, 2)), 'Bính Dần');
+eq(pillarName(monthPillar(0, 1)), 'Đinh Sửu'); // tháng Sửu trước Lập xuân của năm Giáp
+eq([0, 1, 2, 3, 4].map((s) => pillarName(hourPillar(s, 0))), ['Giáp Tý', 'Bính Tý', 'Mậu Tý', 'Canh Tý', 'Nhâm Tý']);
+eq(pillarName(hourPillar(4, 6)), 'Mậu Ngọ'); // ngày Mậu: Tý=Nhâm, Sửu=Quý, Dần=Giáp … Ngọ=Mậu
+// giờ 23h: trụ giờ nối tiếp vòng 60 — đúng bằng giờ Tý 0h của ngày hôm sau, và đi ngay sau giờ Hợi 21h của ngày đó
+for (let j = 0; j < 120; j++) {
+  const c = fromJdn(jdnOf(2024, 1, 1) + j), n = fromJdn(jdnOf(2024, 1, 1) + j + 1);
+  const h23 = almanac({ ...c, h: 23 }).verified.hour!, h21 = almanac({ ...c, h: 21 }).verified.hour!;
+  eq(h23.idx60, almanac({ ...n, h: 0 }).verified.hour!.idx60, `23h ${c.d}/${c.m}: Tý muộn = Tý của ngày hôm sau`);
+  eq(h23.idx60, (h21.idx60 + 1) % 60, `23h ${c.d}/${c.m}: nối tiếp giờ Hợi`);
+  eq(almanac({ ...c, h: 23 }).verified.day.idx60, almanac({ ...c, h: 12 }).verified.day.idx60, 'Tý muộn giữ trụ ngày');
+}
+eq([23, 0, 1, 2, 3, 11, 12, 22].map(hourBranchOf), [0, 0, 1, 1, 2, 6, 6, 11]);
+
+// ---- Thiên văn: phân/chí (USNO/NASA, làm tròn phút) ----
+const REF: [number, number, string][] = [
+  [2024, 0, '2024-03-20T03:06:00Z'], [2024, 90, '2024-06-20T20:51:00Z'], [2024, 180, '2024-09-22T12:44:00Z'], [2024, 270, '2024-12-21T09:21:00Z'],
+  [2025, 0, '2025-03-20T09:01:00Z'], [2025, 90, '2025-06-21T02:42:00Z'], [2025, 180, '2025-09-22T18:19:00Z'], [2025, 270, '2025-12-21T15:03:00Z'],
+  [2026, 0, '2026-03-20T14:46:00Z'], [2026, 90, '2026-06-21T08:24:00Z'], [2026, 180, '2026-09-23T00:05:00Z'], [2026, 270, '2026-12-21T20:50:00Z'],
+];
+let worst = 0;
+for (const [y, l, iso] of REF) { const dm = Math.abs(utcMsFromJd(solarLongitudeJD(y, l)) - Date.parse(iso)) / 60000; worst = Math.max(worst, dm); near(dm, 0, 1.5, `${y} λ=${l}`); }
+console.log(`Sai lệch lớn nhất so với 12 mốc phân/chí: ${worst.toFixed(2)} phút`);
+near((sunLongitude(jdFromUtcMs(Date.parse('2024-03-20T03:06:00Z'))) + 180) % 360, 180, 0.01, 'λ tại xuân phân 2024');
+// Lập xuân (mốc lịch thiên văn Trung Quốc): 2024-02-04 16:27 CST = 08:27 UTC
+const lx24 = termsInYear(2024).find((t) => t.def.idx === 0)!;
+near(lx24.utcMs / 60000, Date.parse('2024-02-04T08:27:00Z') / 60000, 2, 'Lập xuân 2024');
+eq(lx24.vn.d, 4); eq(lx24.vn.m, 2);
+
+// ---- Tiết khí ----
+eq(TERMS.length, 24); eq(TERMS.filter((t) => t.kind === 'tiet').length, 12);
+TERMS.forEach((t) => { eq(t.lambda, (315 + 15 * t.idx) % 360); eq(t.kind === 'tiet', t.idx % 2 === 0); });
+for (const y of [1990, 2000, 2024, 2050]) {
+  const list = termsInYear(y);
+  eq(list.length, 24);
+  list.forEach((t, i) => { if (i) ok(t.utcMs > list[i - 1].utcMs); });
+  const gaps = list.slice(1).map((t, i) => (t.utcMs - list[i].utcMs) / 86400000);
+  gaps.forEach((g) => ok(g > 14 && g < 16.5, `khoảng cách tiết khí ${y}: ${g}`));
+  eq(list[0].def.vi, 'Tiểu hàn'); eq(list[23].def.vi, 'Đông chí');
+}
+// tháng tiết khí
+eq(monthOfDate({ y: 2024, m: 2, d: 3 }).branch, 1);  // Sửu
+eq(monthOfDate({ y: 2024, m: 2, d: 4 }).branch, 2);  // Dần (ngày có Lập xuân thuộc tháng mới)
+eq(monthOfDate({ y: 2024, m: 3, d: 4 }).branch, 2);
+eq(monthOfDate({ y: 2024, m: 3, d: 5 }).branch, 3);  // Mão
+eq(monthOfDate({ y: 2025, m: 1, d: 10 }).branch, 1); // Sửu
+eq(monthOfDate({ y: 2024, m: 12, d: 10 }).branch, 0);// Tý (sau Đại tuyết 7/12)
+eq(baziYearOf({ y: 2024, m: 2, d: 3 }), 2023); eq(baziYearOf({ y: 2024, m: 2, d: 4 }), 2024); eq(baziYearOf({ y: 2025, m: 1, d: 10 }), 2024);
+eq(pillarName(almanac({ y: 2024, m: 2, d: 10 }).verified.month), 'Bính Dần');
+eq(pillarName(almanac({ y: 2024, m: 3, d: 10 }).verified.month), 'Đinh Mão');
+eq(pillarName(almanac({ y: 2025, m: 1, d: 10 }).verified.month), 'Đinh Sửu');
+eq(pillarName(almanac({ y: 2025, m: 1, d: 10 }).verified.year), 'Giáp Thìn');
+
+// ---- Thập nhị Kiến Trừ ----
+eq(OFFICERS.map((o) => o.vi).join(' '), 'Kiến Trừ Mãn Bình Định Chấp Phá Nguy Thành Thu Khai Bế');
+eq(OFFICERS.map((o) => o.han).join(''), '建除滿平定執破危成收開閉');
+eq(officerOf(2, 2).officer.vi, 'Kiến'); eq(officerOf(8, 2).officer.vi, 'Phá'); eq(officerOf(1, 2).officer.vi, 'Bế'); eq(officerOf(10, 2).raw, 20);
+// Phá luôn là ngày xung với chi tháng
+for (let m = 0; m < 12; m++) eq(officerOf((m + 6) % 12, m).officer.vi, 'Phá');
+// Tính chất "trùng trực": ngày có "tiết" lặp lại Trực của hôm trước; các ngày khác tiến đúng 1 bước. Duyệt cả 3 năm.
+for (const y of [2023, 2024, 2025]) {
+  let prev = almanac({ y, m: 1, d: 1 }).verified.officer.index;
+  let c = { y, m: 1, d: 1 };
+  while (c.y === y) {
+    c = addDays(c, 1); if (c.y !== y) break;
+    const idx = almanac(c).verified.officer.index;
+    const t = termOnDate(c);
+    if (t && t.def.kind === 'tiet') eq(idx, prev, `trùng trực ${c.y}-${c.m}-${c.d}`); else eq(idx, (prev + 1) % 12, `tiến trực ${c.y}-${c.m}-${c.d}`);
+    prev = idx;
+  }
+}
+eq(almanac({ y: 2024, m: 2, d: 3 }).verified.officer.officer.vi, 'Thành'); eq(almanac({ y: 2024, m: 2, d: 4 }).verified.officer.officer.vi, 'Thành');
+eq(almanac({ y: 2024, m: 2, d: 10 }).verified.officer.officer.vi, 'Mãn');
+ok(almanac({ y: 2024, m: 2, d: 4 }).verified.warnings.some((w) => w.includes('lặp lại')));
+
+// ---- Cơ sở tri thức quan hệ ----
+const cnt = (k: Parameters<typeof instancesOf>[0]) => instancesOf(k).length;
+eq([cnt('hop'), cnt('tamhop'), cnt('tamhoi'), cnt('xung'), cnt('hinh'), cnt('tuhinh'), cnt('hai'), cnt('pha'), cnt('canhop'), cnt('canxung')], [6, 4, 4, 6, 3, 4, 6, 6, 5, 4]);
+eq(Object.keys(RELATION_TYPES).length, 13);
+Object.values(RELATION_TYPES).forEach((t) => { ok(t.definition && t.calculation && t.interpretation && t.source.text && t.school, t.kind); });
+const idxOf = (id: string) => Number(id.split(':')[1]);
+// Tính chất toán học tự kiểm
+instancesOf('xung').forEach((i) => eq((idxOf(i.members[1]) - idxOf(i.members[0]) + 12) % 12, 6));
+instancesOf('tamhop').forEach((i) => { const [a, b, c] = i.members.map(idxOf); eq([(a + 4) % 12 === b || (b + 4) % 12 === a, true].every(Boolean), true); eq(new Set([a % 4, b % 4, c % 4]).size, 1, 'tam hợp cùng số dư mod 4'); });
+instancesOf('tamhoi').forEach((i) => { const m = i.members.map(idxOf).sort((a, b) => a - b); ok(m[2] - m[0] === 2 || (m[0] === 0 && m[1] === 1 && m[2] === 11)); });
+const hopPartner = new Map<number, number>(); instancesOf('hop').forEach((i) => { const [a, b] = i.members.map(idxOf); hopPartner.set(a, b); hopPartner.set(b, a); });
+instancesOf('hai').forEach((i) => { const [a, b] = i.members.map(idxOf); ok((hopPartner.get(a)! + 6) % 12 === b || (hopPartner.get(b)! + 6) % 12 === a, `hại = xung của chi hợp: ${a}-${b}`); });
+instancesOf('canxung').forEach((i) => eq(idxOf(i.members[1]) - idxOf(i.members[0]), 6));
+// Hóa của Can hợp = hành của Can tháng Thìn theo Ngũ hổ độn (hai bộ quy tắc độc lập phải khớp)
+const ELNAME: Record<string, string> = { moc: 'Mộc', hoa: 'Hỏa', tho: 'Thổ', kim: 'Kim', thuy: 'Thủy' };
+instancesOf('canhop').forEach((i) => { const a = idxOf(i.members[0]); eq(ELNAME[monthPillar(a, 4).stem.element], i.result, `can hợp ${STEMS[a].name}`); eq(idxOf(i.members[1]) - a, 5); });
+// Truy vấn
+const kinds = (ids: string[]) => findRelations(ids).map((f) => f.type.kind + (f.partial ? '~' : ''));
+ok(kinds([chiId(0), chiId(6)]).includes('xung')); ok(kinds([chiId(0), chiId(1)]).includes('hop')); ok(kinds([chiId(0), chiId(7)]).includes('hai'));
+ok(kinds([chiId(0), chiId(9)]).includes('pha')); ok(kinds([chiId(0), chiId(3)]).includes('hinh'));
+ok(kinds([chiId(2), chiId(11)]).includes('hop') && kinds([chiId(2), chiId(11)]).includes('pha'));
+eq(kinds([chiId(8), chiId(0), chiId(4)]).filter((k) => k === 'tamhop').length, 1);
+ok(kinds([chiId(8), chiId(0)]).includes('tamhop~'));
+ok(kinds([chiId(4)]).includes('tuhinh')); eq(kinds([chiId(0)]).includes('tuhinh'), false);
+ok(kinds([canId(0), canId(5)]).includes('canhop')); ok(kinds([canId(0), canId(6)]).includes('canxung'));
+eq(kinds([canId(4), canId(0)]).filter((k) => ['canhop', 'canxung'].includes(k)), []); // Mậu–Giáp: không có quan hệ can nào trong CSDL
+// Không suy diễn: Tý–Dần chỉ có quan hệ ngũ hành (Thủy sinh Mộc), không có hợp/xung/hình/hại/phá
+eq(kinds([chiId(0), chiId(2)]), ['sinh']);
+eq(findRelations([chiId(0), chiId(2)])[0].text, 'Tý (Thủy) sinh Dần (Mộc)');
+eq(findRelations(['hanh:thuy', 'hanh:hoa'])[0].text, 'Thủy (Thủy) khắc Hỏa (Hỏa)');
+eq(kinds(['hanh:moc', 'chi:2']), ['tyhoa']);
+ok(INSTANCES.every((i) => i.members.every((m) => /^(chi|can):\d+$/.test(m))));
+
+// ---- Tra lịch ----
+const a = almanac({ y: 2024, m: 2, d: 10, h: 0, birthYear: 1984, activity: 'khaiTruong' });
+eq([pillarName(a.verified.year), pillarName(a.verified.month), pillarName(a.verified.day), pillarName(a.verified.hour!)], ['Giáp Thìn', 'Bính Dần', 'Giáp Thìn', 'Giáp Tý']);
+eq(a.verified.weekday, 'Thứ bảy'); // 10/02/2024 là thứ bảy
+eq(a.traditional.birth!.branch, 'Tý'); ok(a.traditional.birth!.relations.some((f) => f.type.kind === 'hinh' || f.type.kind === 'khac' || f.type.kind === 'sinh'));
+eq(almanac({ y: 2026, m: 11, d: 19 }).verified.weekday, 'Thứ năm');
+
+// ---- Âm lịch Việt Nam (UTC+7) ----
+// Kỳ sóc. (1) Ví dụ có lời giải của Meeus (49.a): sóc tháng 2/1977, k = −283 so với 2000 ⇒ JDE 2443192.65118 (TT).
+//   Khớp tới ~1 giây là bằng chứng cả bảng hệ số lẫn phép đổi chỉ số k (từ 1900) đều đúng.
+near(newMoonJD(-283 + 1237) + deltaT(2000 + (2443192.65118 - 2451545) / 365.25) / 86400, 2443192.65118, 2e-5, 'Meeus 49.a');
+// (2) Mốc trăng mới đã công bố (UTC, làm tròn phút ⇒ sai số tham chiếu ±0,5 phút). Bản cũ (13 số hạng + ΔT thô) lệch +1…+2,5 phút
+//     một chiều; bản đầy đủ lệch ≤ 20 giây, nên dung sai thu từ 5 phút xuống 1 phút để lỗi cỡ đó không còn lọt qua.
+let worstNM = 0;
+([['2024-02-09T22:59:00Z'], ['2024-03-10T09:00:00Z'], ['2025-01-29T12:36:00Z'], ['2026-02-17T12:01:00Z'], ['2025-07-24T19:11:00Z']] as string[][]).forEach(([iso]) => {
+  const tms = Date.parse(iso);
+  const k = Math.round((tms / 86400000 + 2440587.5 - 2415020.75933) / 29.530588853);
+  const dm = Math.abs(utcMsFromJd(newMoonJD(k)) - tms) / 60000; worstNM = Math.max(worstNM, dm);
+  near(dm, 0, 1, `trăng mới ${iso}`);
+});
+console.log(`Sai lệch lớn nhất so với 5 mốc trăng mới: ${(worstNM * 60).toFixed(0)} giây`);
+// (3) Hồi quy: sóc 2072-12-09 23:58:48 giờ VN. Bản cũ tính 00:00:45 ngày 10 ⇒ mùng 1 lệch một ngày, cả tháng sai.
+eq(solarToLunarVN(2072, 12, 9).day, 1, 'sóc 2072-12-09 (23:58 VN) là mùng 1'); eq(solarToLunarVN(2072, 12, 8).day, 29);
+// Mùng 1 Tết (Việt Nam). 2030: kỳ sóc 16:09 UTC ngày 2/2 = 23:09 giờ VN ⇒ Tết Việt Nam là 2/2, còn lịch Trung Quốc (UTC+8) là 3/2.
+const TET: [number, number, number][] = [[2020, 1, 25], [2021, 2, 12], [2022, 2, 1], [2023, 1, 22], [2024, 2, 10], [2025, 1, 29], [2026, 2, 17], [2027, 2, 6], [2028, 1, 26], [2029, 2, 13], [2030, 2, 2]];
+TET.forEach(([y, m, d]) => { const l = solarToLunarVN(y, m, d); eq([l.day, l.month, l.year, l.leap], [1, 1, y, false], `Tết ${y}`); });
+eq(solarToLunarVN(2030, 2, 3).day, 2);
+// Tháng nhuận đã biết: 2020 (4), 2023 (2), 2025 (6), 2028 (5)
+([[2020, 5, 23, 4], [2023, 3, 22, 2], [2025, 7, 25, 6], [2028, 6, 23, 5]] as number[][]).forEach(([y, m, d, lm]) => { const l = solarToLunarVN(y, m, d); eq([l.day, l.month, l.leap], [1, lm, true], `nhuận ${y}`); });
+// Tính chất toàn dải 1901–2099: ngày liên tục, tháng dài 29/30, mỗi năm 12 hoặc 13 tháng, có tối đa 1 tháng nhuận, tháng 11 luôn chứa Đông chí
+{
+  let j0 = jdnOf(1901, 3, 1);
+  const lun = (j: number) => { const c = fromJdn(j); return solarToLunarVN(c.y, c.m, c.d); };
+  while (lun(j0).day !== 1) j0++;
+  let prev = lun(j0), len = 1, bad = 0; const monthsOfYear = new Map<number, Set<string>>();
+  for (let j = j0 + 1; j <= jdnOf(2099, 12, 31); j++) {
+    const c = fromJdn(j), cur = solarToLunarVN(c.y, c.m, c.d);
+    if (cur.day === prev.day + 1 && cur.month === prev.month && cur.year === prev.year && cur.leap === prev.leap) len++;
+    else { if (cur.day !== 1 || (len !== 29 && len !== 30)) bad++; len = 1; }
+    if (!monthsOfYear.has(cur.year)) monthsOfYear.set(cur.year, new Set());
+    monthsOfYear.get(cur.year)!.add(`${cur.month}${cur.leap ? 'n' : ''}`);
+    prev = cur;
+  }
+  eq(bad, 0, 'chuỗi ngày âm lịch liên tục');
+  [...monthsOfYear.entries()].filter(([y]) => y > 1901 && y < 2099).forEach(([y, s]) => { ok(s.size === 12 || s.size === 13, `năm ${y} có ${s.size} tháng`); eq([...s].filter((x) => x.endsWith('n')).length <= 1, true); });
+  // Đông chí rơi vào tháng 11 âm lịch (không nhuận) mọi năm
+  for (let y = 1902; y <= 2098; y++) { const dc = termsInYear(y).find((t) => t.def.idx === 21)!; const l = solarToLunarVN(dc.vn.y, dc.vn.m, dc.vn.d); eq([l.month, l.leap], [11, false], `Đông chí ${y} thuộc tháng 11`); }
+}
+// Bộ nhớ đệm không được phụ thuộc thứ tự gọi: tra ngược từ 2030 về 1990 bằng bộ tính mới tinh phải ra đúng như bộ dùng chung.
+{
+  const fresh = createLunarCalendar(7); let bad = 0;
+  for (let j = jdnOf(2030, 12, 31); j >= jdnOf(1990, 1, 1); j--) {
+    const c = fromJdn(j), a = fresh.solarToLunar(c.y, c.m, c.d), b = solarToLunarVN(c.y, c.m, c.d);
+    if (a.day !== b.day || a.month !== b.month || a.year !== b.year || a.leap !== b.leap) bad++;
+  }
+  eq(bad, 0, 'đệm không phụ thuộc thứ tự');
+}
+// Giải phương trình λ(t) = λ0: phải hội tụ, rơi đúng trong năm và đơn điệu — kiểm trên 2000 năm (1000–3000), không chỉ 1900–2100
+{
+  let worstResid = 0, bad = 0;
+  for (let y = 1000; y <= 3000; y += 1) {
+    let prev = -Infinity;
+    for (let l = 270; l < 270 + 360; l += 15) {
+      const lam = l % 360, jd = solarLongitudeJD(y, lam);
+      const resid = Math.abs(((lam - sunLongitude(jd) + 540) % 360 + 360) % 360 - 180);
+      worstResid = Math.max(worstResid, resid);
+      if (jd < jdnOf(y, 1, 1) - 0.5 || jd >= jdnOf(y + 1, 1, 1) - 0.5) bad++;
+      void prev; prev = jd;
+    }
+    const list = termsInYear(y).map((t) => t.jdUT);
+    for (let i = 1; i < list.length; i++) if (!(list[i] > list[i - 1])) bad++;
+  }
+  eq(bad, 0, 'tiết khí nằm trong năm và tăng dần'); ok(worstResid < 1e-6, `dư tối đa ${worstResid}°`);
+  void norm360;
+}
+// Kiểm chứng ĐỘC LẬP đủ chặt: chạy chính bộ tính này ở UTC+8 (cùng quy tắc với lịch Trung Quốc) rồi so với Intl.
+// (Phép so UTC+7 với UTC+8 cũ chỉ bắt được sai lệch cỡ vài % — lịch Việt và lịch Trung Quốc vốn khác nhau ~4% số ngày do múi giờ —
+// nên không thể phát hiện lỗi "lệch một kỳ sóc" cỡ 0,1% số ngày; đã thay bằng phép so cùng múi giờ dưới đây.)
+// Ở cùng múi giờ, mọi chỗ lệch với Intl phải giải thích được: sự kiện (sóc hoặc trung khí) nằm sát nửa đêm — nơi ICU,
+// vốn dùng thiên văn độ chính xác thấp, có thể chọn nhầm ngày. Xa nửa đêm hơn ngưỡng đó mà vẫn lệch ⇒ lỗi thật của ta.
+{
+  const TZ = 8, cn = createLunarCalendar(TZ);
+  const toMidnight = (jd: number): number => { const m = (((utcMsFromJd(jd) / 60000 + TZ * 60) % 1440) + 1440) % 1440; return Math.min(m, 1440 - m); };
+  let diff = 0, total = 0, prevDiff = false, episodes = 0, worstGap = 0;
+  for (let j = jdnOf(1950, 1, 1); j <= jdnOf(2060, 12, 31); j++) {
+    const c = fromJdn(j), a = cn.solarToLunar(c.y, c.m, c.d), b = lunarOfChineseIntl(new Date(Date.UTC(c.y, c.m - 1, c.d, 5)));
+    if (!b) continue;
+    total++;
+    const d = a.day !== b.day || a.month !== b.month || a.leap !== b.leap;
+    if (d) diff++;
+    if (d && !prevDiff) { // đầu mỗi đợt lệch: tìm sự kiện sát nửa đêm đầu ngày đó nhất
+      episodes++;
+      const t0 = j - 0.5 - TZ / 24; let best = Infinity;
+      const k0 = Math.floor((j - 2415021.077) / 29.530588853);
+      for (let k = k0 - 2; k <= k0 + 3; k++) { const jd = newMoonJD(k); if (Math.abs(jd - t0) < 45) best = Math.min(best, toMidnight(jd)); }
+      for (let l = 0; l < 360; l += 30) for (const yy of [c.y - 1, c.y, c.y + 1]) { const jd = solarLongitudeJD(yy, l); if (Math.abs(jd - t0) < 45) best = Math.min(best, toMidnight(jd)); }
+      worstGap = Math.max(worstGap, best);
+      ok(best <= 15, `${c.y}-${c.m}-${c.d}: lệch Intl nhưng không có sóc/trung khí nào cách nửa đêm ≤ 15 phút (gần nhất ${best.toFixed(1)} phút)`);
+    }
+    prevDiff = d;
+  }
+  console.log(`Âm lịch tính ở UTC+8 so với Intl 1950–2060: khác ${diff}/${total} ngày (${((100 * diff) / total).toFixed(2)}%) trong ${episodes} đợt; đợt lệch xa nửa đêm nhất: ${worstGap.toFixed(1)} phút`);
+  ok(diff / total < 0.01, 'UTC+8 phải khớp Intl gần hoàn toàn');
+  // hai mốc đã biết mà ICU nhầm: sóc 2018-11-07 16:02 UTC = 00:02 ngày 8 giờ Bắc Kinh; sóc 2030-02-02 16:09 UTC = 00:09 ngày 3
+  eq(cn.solarToLunar(2018, 11, 7).day, 30); eq(cn.solarToLunar(2018, 11, 8).day, 1); eq(cn.solarToLunar(2030, 2, 3).day, 1);
+}
+console.log(`OK — ${n} kiểm tra lịch pháp đạt`);
