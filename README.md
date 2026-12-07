@@ -30,7 +30,9 @@ npm test           # quy tắc Kinh Dịch (src/logic.ts), lịch pháp (src/cal
 | 10 | 關係 Quan hệ | Mạng nút Địa chi / Thiên can / Ngũ hành; chọn 2–3 nút xem Sinh, Khắc, Hợp, Xung, Hình, Hại, Phá; mỗi loại một “ngữ pháp” hình ảnh | Cơ sở tri thức có cấu trúc (`relations.ts`): định nghĩa, quy tắc, ví dụ, diễn giải, nguồn, trường phái, loại chứng cứ. Không có trong CSDL thì báo là không có |
 | 11 | 建除 Kiến Trừ | 12 trụ, vòng Chi quay để Chi tháng nằm dưới “Kiến”; hiện từng bước tính | `(chiNgày − chiTháng + 12) mod 12`, Chi tháng theo **tiết khí**; ngày đổi tháng lặp Trực |
 | 12 | 節氣 Tiết khí | Mặt Trời, Trái Đất nghiêng 23,44° (có chiếu sáng ngày/đêm), 24 mốc kinh độ, bốn mùa | Kinh độ Mặt Trời bằng VSOP87 rút gọn + chương động + quang sai; ΔT Espenak–Meeus |
-| 13 | 曆 Tra lịch | Lưới tháng 3D tô màu theo Trực; ngày, tuổi, việc định làm | Tách hai khối: **Tính toán lịch pháp** (kiểm chứng) và **Diễn giải truyền thống**; có mục dị bản |
+| 13 | 曆 Tra lịch | Lưới tháng 3D tô màu theo Trực, mỗi ô có kèm ngày âm lịch (mùng 1 ghi tháng); ngày, tuổi, việc định làm | Tách hai khối: **Tính toán lịch pháp** (kiểm chứng) và **Diễn giải truyền thống**; có mục dị bản |
+
+> Hiện tại chương **Lịch** tạm được đặt đầu thanh điều hướng và là chương mở mặc định (thứ tự ở `src/chapters/list.ts`).
 
 ## Chương 14 — Tử Vi Đẩu Số (紫微斗數)
 

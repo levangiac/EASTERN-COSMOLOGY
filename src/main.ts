@@ -326,7 +326,7 @@ function start(): void {
   stage.onFrame = (dt, t) => current?.update(dt, t);
 
   const startId = resolveId(location.hash.slice(1));
-  const firstId: ChapterId = LOADERS[startId] ? startId : 'taiji';
+  const firstId: ChapterId = LOADERS[startId] ? startId : CHAPTER_LIST[0].id;
   pendingQuery = { id: firstId, q: new URLSearchParams(location.search) };
   go(firstId, true);
   Promise.all([stageReady, ensure(firstId)]).then(twoFrames).then(boot).catch(() => {});

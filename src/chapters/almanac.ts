@@ -8,6 +8,7 @@ import { addDays, daysInMonth, jdnOf, weekdayOf, WEEKDAYS } from '../calendar/jd
 import { BRANCHES, dayPillar, pillarHan, pillarName, yearPillar } from '../calendar/sexagenary';
 import { termOnDate } from '../calendar/terms';
 import { lunarOf } from '../lunar';
+import { solarToLunarVN, type VnLunar } from '../calendar/lunar-vn';
 import type { Found, RelKind } from '../calendar/relations';
 import { btn, chip, dateBar, el, field, fmtDate, fmtTime, type DateBar } from '../ui';
 import { LINE_VALUE } from '../logic';
@@ -17,7 +18,7 @@ const SP = 2.05;
 const _o = new THREE.Object3D();
 const _c = new THREE.Color();
 type Verdict = 'nen' | 'ky' | 'neutral';
-interface Cell { d: number; officer: number; jie: boolean; khi: boolean; act: Verdict | null; rel: 'good' | 'bad' | 'mixed' | null; relHan: string }
+interface Cell { d: number; lunar: VnLunar; officer: number; jie: boolean; khi: boolean; act: Verdict | null; rel: 'good' | 'bad' | 'mixed' | null; relHan: string }
 const BAD: RelKind[] = ['xung', 'hinh', 'tuhinh', 'hai', 'pha'];
 const GOOD: RelKind[] = ['hop', 'tamhop', 'tamhoi'];
 const REL_HAN: Partial<Record<RelKind, string>> = { xung: '沖', hinh: '刑', tuhinh: '刑', hai: '害', pha: '破', hop: '合', tamhop: '合', tamhoi: '合' };
@@ -70,7 +71,7 @@ export class Almanac extends Chapter {
     this.tip = makeLabel('', 'tip'); this.tip.visible = false; this.root.add(this.tip);
 
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Mỗi ô là một ngày, tô màu theo <b>Trực</b>. Ứng dụng tách rõ hai tầng: <b>tính toán lịch pháp</b> (kiểm chứng được) và <b>diễn giải truyền thống</b> (không phải kết luận khoa học).</p>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Mỗi ô là một ngày, tô màu theo <b>Trực</b>. Số nhỏ cạnh ngày dương là <b>ngày âm lịch</b> (mùng 1 ghi kèm tháng, mùng 1 và rằm tô vàng). Ứng dụng tách rõ hai tầng: <b>tính toán lịch pháp</b> (kiểm chứng được) và <b>diễn giải truyền thống</b> (không phải kết luận khoa học).</p>`);
     this.bar = dateBar(app.date, () => this.refresh());
     this.birth.type = 'number'; this.birth.placeholder = 'tuỳ chọn, vd 1990'; this.birth.min = '1900'; this.birth.max = '2099';
     this.birth.addEventListener('input', () => { const v = Math.floor(Number(this.birth.value)); this.birthYear = v >= 1900 && v <= 2099 ? v : undefined; this.refresh(); });
@@ -109,7 +110,7 @@ export class Almanac extends Chapter {
       const t = termOnDate(c);
       const cr = classifyRel(a.traditional.birth?.relations);
       this.cells[offset + k] = {
-        d: k + 1, officer: a.verified.officer.index, jie: !!t && t.def.kind === 'tiet', khi: !!t && t.def.kind === 'khi',
+        d: k + 1, lunar: solarToLunarVN(c.y, c.m, c.d), officer: a.verified.officer.index, jie: !!t && t.def.kind === 'tiet', khi: !!t && t.def.kind === 'khi',
         act: a.traditional.activity?.verdict ?? null, rel: cr.rel, relHan: cr.han,
       };
     }
@@ -122,11 +123,29 @@ export class Almanac extends Chapter {
         const mk: string[] = [];
         if (cell.act === 'nen') mk.push('<i style="color:#5fe3b0">✓</i>'); else if (cell.act === 'ky') mk.push('<i style="color:#ff7a6a">✕</i>');
         if (cell.rel) mk.push(`<i style="color:${cell.rel === 'good' ? '#5fe3b0' : cell.rel === 'bad' ? '#ff7a6a' : '#f0b83c'};font-family:var(--han)">${cell.relHan}</i>`);
-        l.setHtml(`<b style="font-size:15px">${cell.d}</b><span class="s">${OFFICERS[cell.officer].vi}</span>${mk.length ? `<span class="mk">${mk.join(' ')}</span>` : ''}`);
+        l.setHtml(`<span class="dd"><b>${cell.d}</b>${this.lunarTag(cell.lunar)}</span><span class="s">${OFFICERS[cell.officer].vi}</span>${mk.length ? `<span class="mk">${mk.join(' ')}</span>` : ''}`);
       }
     });
-    this.title.setHtml(`<b>Tháng ${d.m} / ${d.y}</b>`);
+    this.title.setHtml(`<b>Tháng ${d.m} / ${d.y}</b><span class="s">${this.lunarSpan(d.y, d.m, n)}</span>`);
     this.shownMonth = key;
+  }
+
+  /** Ngày âm cạnh ngày dương: mùng 1 ghi kèm tháng (“1/11”, nhuận thêm “N”), mùng 1 và rằm tô vàng. */
+  private lunarTag(l: VnLunar): string {
+    const txt = l.day === 1 ? `${l.day}/${l.month}${l.leap ? 'N' : ''}` : String(l.day);
+    return `<span class="al${l.day === 1 || l.day === 15 ? ' key' : ''}">${txt}</span>`;
+  }
+
+  /** Các tháng âm lịch mà tháng dương này đi qua (có thể tới 3), vd “Âm lịch: tháng 10 – 11 Bính Ngọ”. */
+  private lunarSpan(y: number, m: number, n: number): string {
+    const ms: VnLunar[] = [];
+    for (let d = 1; d <= n; d++) {
+      const l = solarToLunarVN(y, m, d), p = ms[ms.length - 1];
+      if (!p || p.month !== l.month || p.leap !== l.leap) ms.push(l);
+    }
+    const yr = (l: VnLunar) => pillarName(yearPillar(l.year));
+    const parts = ms.map((l, i) => `${i ? '' : 'tháng '}${l.month}${l.leap ? ' nhuận' : ''}${ms[i + 1] && ms[i + 1].year !== l.year ? ` ${yr(l)}` : ''}`);
+    return `Âm lịch: ${parts.join(' – ')} ${yr(ms[ms.length - 1])}`;
   }
 
   private dayBtn(c: Cell): HTMLButtonElement {
@@ -322,7 +341,7 @@ export class Almanac extends Chapter {
       if (h >= 0) {
         const c = this.cells[h]!;
         const a = almanac({ y: d.y, m: d.m, d: c.d });
-        this.tip.setHtml(`<b>${c.d}/${d.m}</b> · ${pillarName(a.verified.day)} · Trực <b>${OFFICERS[c.officer].vi}</b>${c.jie || c.khi ? ' · ⚑ tiết khí' : ''}`);
+        this.tip.setHtml(`<b>${c.d}/${d.m}</b> · âm lịch ${c.lunar.day}/${c.lunar.month}${c.lunar.leap ? ' nhuận' : ''} · ${pillarName(a.verified.day)} · Trực <b>${OFFICERS[c.officer].vi}</b>${c.jie || c.khi ? ' · ⚑ tiết khí' : ''}`);
         this.tip.position.set(((h % 7) - 3) * SP, (2.4 - Math.floor(h / 7)) * SP + 1.4, 1.2);
       }
     }

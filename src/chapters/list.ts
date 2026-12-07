@@ -8,7 +8,10 @@ import type { ChapterId } from './chapter';
 export interface ChapterInfo { id: ChapterId; han: string; title: string; /** vạch ngăn nhóm đặt TRƯỚC chương này */ group?: boolean }
 
 export const CHAPTER_LIST: readonly ChapterInfo[] = [
-  { id: 'taiji', han: '太極', title: 'Thái cực' },
+  // Tạm thời đưa Lịch lên đầu (cũng là chương mở mặc định). Muốn trả về chỗ cũ: chuyển dòng này xuống trước 'tuvi',
+  // bỏ `group` ở 'taiji'.
+  { id: 'almanac', han: '曆', title: 'Lịch' },
+  { id: 'taiji', han: '太極', title: 'Thái cực', group: true },
   { id: 'genesis', han: '生成', title: 'Sinh thành' },
   { id: 'bagua', han: '八卦', title: 'Bát quái' },
   { id: 'wuxing', han: '五行', title: 'Ngũ hành' },
@@ -20,7 +23,6 @@ export const CHAPTER_LIST: readonly ChapterInfo[] = [
   { id: 'relations', han: '關係', title: 'Quan hệ' },
   { id: 'officers', han: '建除', title: 'Kiến Trừ' },
   { id: 'solar-terms', han: '節氣', title: 'Tiết khí' },
-  { id: 'almanac', han: '曆', title: 'Lịch' },
   { id: 'tuvi', han: '紫微', title: 'Tử Vi', group: true },
 ];
 
