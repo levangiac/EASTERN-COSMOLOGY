@@ -28,7 +28,7 @@ const TILE_HD = 0xe0a83a, TILE_HAC = 0x4a5378, TILE_DIM = 0x3a3d4e;
 const TILE_AGE: Record<AgeLevel, number> = { hop: 0x3fbf8c, ky: 0xd9584a, lan: 0xd99a2b, binh: 0x4f5368 };
 const TILE_ACT: Record<Verdict, number> = { nen: 0x3fbf8c, ky: 0xd9584a, neutral: 0x4f5368 };
 const GLOW_HD = new THREE.Color(0xffb840), GLOW_OK = new THREE.Color(0x46e0a4);
-const CAM_POS: [number, number, number] = [0, -10, 21], CAM_TARGET: [number, number, number] = [0, 0.3, 0];
+const CAM_POS: [number, number, number] = [0, -9.8, 21.8], CAM_TARGET: [number, number, number] = [0, 0.2, 0];
 /** Kinh độ Mặt Trời (độ) tại một giờ VN của một ngày. */
 const lambdaAt = (y: number, m: number, d: number, hVN: number): number => sunLongitude(jdFromUtcMs(Date.UTC(y, m - 1, d, hVN - 7)));
 const hex = (n: number): string => '#' + n.toString(16).padStart(6, '0');
@@ -65,6 +65,11 @@ export class Almanac extends Chapter {
   tileStates: TileState[] = Array.from({ length: 42 }, () => ({ x: 0, y: 0, z: 0, glow: null, visible: false }));
   todayIdx = -1;
   starTarget = 1;
+  /** Mật độ chữ trên ô: cỡ chữ co theo kích thước ô trên màn hình; ô nhỏ thì bớt dòng. */
+  private labelK = 0;
+  private labelDensity = '';
+  private _pa = new THREE.Vector3();
+  private _pb = new THREE.Vector3();
   colorSeg: Seg;
   legend = el('div', 'callegend');
 
@@ -76,7 +81,7 @@ export class Almanac extends Chapter {
     dl.position.set(-4, -6, 12);
     this.root.add(dl, this.tiles, this.marks, this.backdrop.group);
     this.tiles.frustumCulled = false; this.marks.frustumCulled = false;
-    for (let i = 0; i < 42; i++) { const l = makeLabel('', 'tri'); this.labels.push(l); this.root.add(l); this.tiles.setColorAt(i, _c.set(0x222222)); }
+    for (let i = 0; i < 42; i++) { const l = makeLabel('', 'tri cal'); this.labels.push(l); this.root.add(l); this.tiles.setColorAt(i, _c.set(0x222222)); }
     ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].forEach((t, c) => {
       const l = makeLabel(`<b>${t}</b>`, 'wk'); l.position.set((c - 3) * SP, 3.2 * SP, 0); this.head.push(l); this.root.add(l);
       l.element.style.color = c === 6 ? '#ff9a85' : '#9a9db4';
@@ -119,6 +124,23 @@ export class Almanac extends Chapter {
     this.render();
     this.renderPersonal();
     this.renderLegend();
+  }
+
+  /** Đo bước lưới trên màn hình (px) rồi co cỡ chữ của nhãn ô cho vừa; ô quá nhỏ thì ẩn bớt tên thần, Trực. */
+  private fitLabels(): void {
+    const cam = this.stage.camera, w = this.stage.renderer.domElement.clientWidth;
+    if (!w) return;
+    this._pa.set(-SP / 2, 0, 0).project(cam); this._pb.set(SP / 2, 0, 0).project(cam);
+    const step = Math.abs(this._pb.x - this._pa.x) * w / 2;
+    const k = Math.round(THREE.MathUtils.clamp(step / 112, 0.7, 1.12) * 50) / 50;
+    const density = step < 66 ? 'tiny' : step < 88 ? 'dense' : '';
+    if (k === this.labelK && density === this.labelDensity) return;
+    this.labelK = k; this.labelDensity = density;
+    for (const l of this.labels) {
+      l.element.style.fontSize = `${(13 * k).toFixed(1)}px`;
+      l.element.classList.toggle('dense', density !== '');
+      l.element.classList.toggle('tiny', density === 'tiny');
+    }
   }
 
   /** Quầng sáng sau ô: chỉ ngày "tốt" theo tiêu chí tô màu đang chọn (hoàng đạo / hợp tuổi / nên làm). */
@@ -474,6 +496,7 @@ export class Almanac extends Chapter {
       const st = this.tileStates[i];
       st.x = (col - 3) * SP; st.y = (2.4 - row) * SP; st.z = this.zs[i]; st.visible = !!cell; st.glow = cell ? this.glowOf(cell) : null;
     }
+    this.fitLabels();
     const calm = reducedMotion();
     this.backdrop.update(dt, t, this.tileStates, this.todayIdx, calm);
     const sb = this.stage.stars.material.uniforms.uBright;

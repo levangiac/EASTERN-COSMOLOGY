@@ -13,7 +13,8 @@ export const rowY = (row: number): number => (2.4 - row) * SP;
 const TITLE_Y = 3.85 * SP;
 
 const PLATE_FRONT = -0.3;
-const RING_Z = -4, RING_Y = 4.7, RING_R = 10.7;
+// Vành nằm ngay sau đế và đồng tâm với đế (xem layout): bán kính ngang ló khỏi mép đế ≈ 1.5, bán kính đứng theo chiều cao đế.
+const RING_Z = -0.95, RING_Y = 1.15, RING_R = 9.1;
 /** Vành hơi dẹt theo chiều đứng để vừa khung hình mà hai bên vẫn ló ra ngoài đế. */
 const RING_SQUASH = 0.9;
 const GOLD = 0xe3bd62;
@@ -159,6 +160,10 @@ export class AlmanacBackdrop {
     }
     this.plate.geometry = geo[0];
     this.rim.geometry = geo[1];
+    // vành đồng tâm với đế (tháng 5 hàng và 6 hàng có tâm khác nhau), bán kính đứng = nửa chiều cao đế + 1.1
+    const top = TITLE_Y + 0.95, bottom = rowY(rows - 1) - TILE / 2 - 0.55;
+    this.ring.position.y = (top + bottom) / 2;
+    this.ring.scale.y = ((top - bottom) / 2 + 1.1) / RING_R;
   }
 
   /** Vành tiết khí cho tháng dương lịch đang xem: cung [λ đầu tháng, λ cuối tháng], các tiết khí rơi trong tháng, tháng tiết khí hiện hành. */
