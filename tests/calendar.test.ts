@@ -306,6 +306,10 @@ eq(solarToLunarVN(2030, 2, 3).day, 2);
   const goodHours = (y: number, m: number, d: number) => almanac({ y, m, d }).traditional.hours.filter((h) => h.than.good).map((h) => h.branch);
   eq(pillarName(dayPillar(2025, 3, 2)), 'Canh Ngọ'); eq(goodHours(2025, 3, 2), B('Tý Sửu Mão Ngọ Thân Dậu'));
   eq(pillarName(dayPillar(2022, 8, 30)), 'Ất Mão'); eq(goodHours(2022, 8, 30), B('Tý Dần Mão Ngọ Mùi Dậu'));
+  // ngaydep.com + baolamdong.vn (12/2026), phủ nốt các nhóm Sửu/Mùi, Dần/Thân, Thìn/Tuất, Tỵ/Hợi
+  const REF: [number, string, string][] = [[17, 'Ất Sửu', 'Dần Mão Tỵ Thân Tuất Hợi'], [18, 'Bính Dần', 'Tý Sửu Thìn Tỵ Mùi Tuất'],
+    [20, 'Mậu Thìn', 'Dần Thìn Tỵ Thân Dậu Hợi'], [21, 'Kỷ Tỵ', 'Sửu Thìn Ngọ Mùi Tuất Hợi']];
+  for (const [d, name, hrs] of REF) { eq(pillarName(dayPillar(2026, 12, d)), name); eq(goodHours(2026, 12, d), B(hrs), `${d}/12/2026`); }
   // tháng nhuận dùng Chi của tháng chính: 2025 có tháng 6 nhuận (25/7 – 22/8)
   const lp = almanac({ y: 2025, m: 8, d: 1 }).traditional.hoangDao;
   eq([lp.lunarMonth, lp.leap, lp.monthBranch], [6, true, 7]);

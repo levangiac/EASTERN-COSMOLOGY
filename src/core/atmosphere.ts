@@ -76,6 +76,7 @@ const STAR_VS = /* glsl */ `
   uniform float uTime;
   uniform float uPixelRatio;
   uniform float uTwinkle;
+  uniform float uBright;
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
@@ -83,7 +84,7 @@ const STAR_VS = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mv;
     float tw = 1.0 - uTwinkle * (0.5 + 0.5 * sin(uTime * (0.6 + aPhase * 1.7) + aPhase * 40.0));
-    vAlpha = tw;
+    vAlpha = tw * uBright;
     // kích thước theo khoảng cách, chặn dưới 1.25px để sao nhỏ không nhấp nháy răng cưa
     gl_PointSize = max(1.25, aSize * uPixelRatio * (260.0 / -mv.z));
   }
@@ -137,6 +138,7 @@ export function makeStarField(count = 3600, reducedMotion = false): StarField {
       uTime: { value: 0 },
       uPixelRatio: { value: 1 },
       uTwinkle: { value: reducedMotion ? 0 : 0.45 },
+      uBright: { value: 1 }, // chương nào cần nền dịu (vd Tra lịch) thì hạ xuống
     },
     vertexColors: true,
     transparent: true,

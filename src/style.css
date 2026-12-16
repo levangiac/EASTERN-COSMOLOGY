@@ -279,7 +279,27 @@ details.acc[open] > :not(summary) { animation: rise 0.35s var(--ease-out) both; 
 .lbl.wk { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
 .lbl .mk { display: block; font-size: 11px; line-height: 1; margin-top: 1px; }
 .lbl .mk i { font-style: normal; font-weight: 700; }
-.lbl.tri .s .hd { font-style: normal; color: #ffd36b; margin-right: 2px; }
+.lbl.tri .th { display: block; font-size: 11.5px; color: #b9bdd6; font-weight: 500; }
+.lbl.tri .th.good { color: #ffe08a; font-weight: 600; }
+.lbl.tri .s .tk { color: #ffe2a0; }
+.lbl.ringchi { font-size: 11px; color: #8d8468; letter-spacing: 0.04em; line-height: 1.15; }
+.lbl.ringchi .hz { display: block; font: 700 15px var(--han); color: #a8915a; }
+.lbl.ringchi small { display: block; font-size: 10.5px; color: #ffe2a0; letter-spacing: 0; }
+.lbl.ringchi.on { color: #f3dfa8; }
+.lbl.ringchi.on .hz { color: var(--gold); text-shadow: 0 0 12px rgba(227, 189, 98, 0.8), 0 1px 3px #000; }
+.lbl.ringterm { font-size: 11px; line-height: 1.15; }
+.lbl.ringterm b { color: #ffe2a0; font-weight: 600; }
+.lbl.ringterm small { display: block; color: var(--muted); font-size: 10.5px; }
+.lbl.tri .dd b.today { background: var(--gold); color: #1b1407; border-radius: 999px; padding: 0 6px; text-shadow: none; box-shadow: 0 0 12px rgba(227, 189, 98, 0.7); }
+.callegend .sws { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 6px; }
+.callegend .sws.grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 5px 8px; }
+.callegend .sws li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.35; }
+.callegend .sws .sw { flex: none; width: 14px; height: 14px; margin-top: 2px; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.callegend .sws small { display: block; color: var(--muted); font-size: 11.5px; }
+.callegend .sws .n { color: var(--muted); font-size: 12px; }
+.callegend .howto { margin-top: 6px; font-size: 12.5px; }
+.callegend .howto summary { cursor: pointer; color: var(--gold); }
+.callegend .howto ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.5; }
 .hours { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0; }
 .hours .hr { display: inline-grid; grid-template-columns: auto auto; column-gap: 5px; align-items: baseline; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.03); font-size: 12px; line-height: 1.25; }
 .hours .hr small { color: var(--muted); font-size: 11px; }
@@ -386,6 +406,8 @@ details.acc[open] > :not(summary) { animation: rise 0.35s var(--ease-out) both; 
   .chapters button { padding: 7px 10px 7px 8px; } .chapters button .t { display: none; } .chapters button.on .t { display: inline; }
   .lbl.hero b { font-size: 34px; }
   .lbl .s, .lbl.dir, .lbl .lg, .lbl .nm { display: none; }
+  .lbl.tri .th { font-size: 0; } .lbl.tri .th.good::before { content: '✦'; font-size: 12px; }
+  .lbl.ringterm, .lbl.ringchi small { display: none; } .lbl.ringchi { font-size: 0; } .lbl.ringchi .hz { font-size: 13px; }
   .lbl.big { font-size: 12px; white-space: normal; width: 92px; }
   .lbl.line { font-size: 11px; width: auto; text-align: left; }
   .lbl.el .hz { font-size: 22px; }
