@@ -282,7 +282,13 @@ export function chuHiRule(lines: Lines, moving: number[], bien: Lines): ChuHi {
     case 0: return { n, text: `Không hào nào động: đọc lời quẻ của quẻ chủ — ${chu.fullName}.`, reads: [thoan('chu', true)] };
     case 1: return { n, text: `Một hào động: đọc lời của ${L(moving[0])} trong quẻ ${chu.name}.`, reads: [hao('chu', moving[0], true)] };
     case 2: return { n, text: `Hai hào động: đọc lời của ${L(moving[0])} và ${L(moving[1])}, lấy hào trên (${nm(moving[1])}) làm chính.`, reads: [hao('chu', moving[0], false), hao('chu', moving[1], true)] };
-    case 3: return { n, text: `Ba hào động: đọc lời quẻ của cả quẻ chủ (${chu.name}) và quẻ biến (${bh.name}); Chu Hi lấy quẻ chủ làm “trinh” (gốc), quẻ biến làm “hối” (ngọn).`, reads: [thoan('chu', false), thoan('bien', false)] };
+    case 3: {
+      // Dịch học khải mông, Khảo biến chiêm: 三爻變則占本卦及之卦之彖辭，即以本卦為貞，之卦為悔；前十卦主貞，後十卦主悔.
+      // Theo bảng quái biến (Hồ Phương Bình chú: Càn ba hào biến 自否至恒為前十卦，自益至泰為後十卦), "mười quẻ trước" đúng là
+      // những trường hợp có hào 1 động — áp chung cho mọi quẻ vì 32 bảng "悉如乾坤二卦變圖例".
+      const chuMain = moving.includes(0);
+      return { n, text: `Ba hào động: đọc lời quẻ của cả quẻ chủ (${chu.name}, “trinh” — gốc) và quẻ biến (${bh.name}, “hối” — ngọn); ${chuMain ? 'hào sơ có động nên lấy lời quẻ chủ làm chính' : 'hào sơ không động nên lấy lời quẻ biến làm chính'} (Dịch học khải mông: 前十卦主貞，後十卦主悔).`, reads: [thoan('chu', chuMain), thoan('bien', !chuMain)] };
+    }
     case 4: return { n, text: `Bốn hào động: đọc lời của hai hào không động trong quẻ biến ${bh.name} (hào ${nm(still[0])} và ${nm(still[1])}), lấy hào dưới (${nm(still[0])}) làm chính.`, reads: [hao('bien', still[0], true), hao('bien', still[1], false)] };
     case 5: return { n, text: `Năm hào động: đọc lời của hào không động (${L(still[0])}) trong quẻ biến ${bh.name}.`, reads: [hao('bien', still[0], true)] };
     default:

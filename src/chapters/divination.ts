@@ -5,7 +5,8 @@ import { GlyphField } from '../core/glyphfield';
 import { easeOutCubic, elColor, glowSprite, makeLabel, ringLine, type Label, type Vec3 } from '../core/util';
 import { LINE_VALUE, buildReading, readingFromValues, sumCoins, tossCoins, type Hex, type Reading } from '../logic';
 import { KINH_NGUON, TU_DOAN, kinhOf, linePassage, passageOf, songHtml, type Kinh } from '../kinh';
-import { btn, el, field, miniHex } from '../ui';
+import { DOMAINS, guessDomain, splitGiang, toneOf, type Domain } from '../kinh/plain';
+import { btn, chip, el, field, miniHex, seg } from '../ui';
 
 const PITCH = 0.26;
 const CHU_S = 2.8;
@@ -57,9 +58,21 @@ const GOLD = new THREE.Color(0xe3bd62);
 interface Coin { pivot: THREE.Group; tails: boolean; t: number; dur: number; from: number; to: number; x: number }
 interface Journal {
   id: number; at: string; method?: string; question: string; lines: number[]; moving: number[];
-  notes: Record<string, string>;
+  notes: Record<string, string>; domain?: Domain;
 }
 const KEY = 'dich.nhatky.v1';
+const HAN_KEY = 'dich.hienhan';
+const showHan = (): boolean => { try { return localStorage.getItem(HAN_KEY) !== '0'; } catch { return true; } };
+const htmlEsc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Lời dịch (dịch sát) + lời giảng tách riêng, để người đọc thấy ngay "nghĩa là gì". */
+const yaoViet = (viet: string): string => {
+  const { dich, giang } = splitGiang(viet);
+  return giang ? `${dich}<span class="giang">${giang}</span>` : dich;
+};
+const vietHtml = (viet: string): string => {
+  const { dich, giang } = splitGiang(viet);
+  return `<p>${dich}</p>${giang ? `<p class="giang"><b>Nghĩa là:</b> ${giang}</p>` : ''}`;
+};
 const loadJournal = (): Journal[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]') as Journal[]; } catch { return []; } };
 const saveJournal = (j: Journal[]): void => { try { localStorage.setItem(KEY, JSON.stringify(j)); } catch { /* bộ nhớ bị chặn */ } };
 
@@ -114,6 +127,8 @@ export class Divination extends Chapter {
   throws: { faces: number[] | null; sum: number }[] = [];
   pendingFaces: number[] | null = null;
   logBox = el('div');
+  /** Lĩnh vực câu hỏi để chọn lời ứng dụng ở thẻ "Đọc nhanh"; null = đoán theo câu hỏi. */
+  domain: Domain | null = null;
 
   constructor(stage: Stage, app: App) {
     super(stage, app, { id: 'divination', heading: 'Lập quẻ & giải quẻ', cam: { pos: [0, -1, 27] } });
@@ -226,6 +241,7 @@ export class Divination extends Chapter {
     cr.append(...this.btnsCoin);
     coin.append(cr);
     p.append(coin);
+    this.result.style.scrollMarginTop = '64px'; // tiêu đề chương dính ở đầu bảng không che mất phần đầu kết quả
     p.append(this.logBox, this.progress, this.result);
     p.insertAdjacentHTML('beforeend', '<h3>Nhật ký</h3>');
     p.append(this.journalBox);
@@ -237,6 +253,7 @@ export class Divination extends Chapter {
   reset(): void {
     this.values = [];
     this.reading = null;
+    this.domain = null;
     this.shown = 0;
     this.busy = false;
     this.queue = 0;
@@ -373,20 +390,58 @@ export class Divination extends Chapter {
     const reads = r.chuHi.reads.map((x) => ({ x, p: passageOf(x) }));
     const main = reads.find((e) => e.x.main) ?? reads[0];
 
-    box.insertAdjacentHTML('beforeend', `<h3>3–5 · Đọc quẻ</h3>`);
-    const steps = el('ol', 'steps');
-    steps.innerHTML = `
-      <li><b>Hiện trạng</b> — quẻ chủ <b>${r.chu.fullName}</b>: ${kc.y}</li>
-      <li><b>Điểm then chốt</b> — ${r.chuHi.text}</li>
-      <li><b>Xu hướng</b> — ${moved ? `quẻ biến <b>${r.bienHex.fullName}</b>: ${kb.y}` : 'không có hào động nên quẻ không biến: thế của quẻ chủ còn giữ nguyên, chưa có chuyển hướng rõ.'}</li>`;
-    box.append(steps);
+    // ---- 3 · Đọc nhanh: trả lời bằng lời thường trước, lời Kinh và quy tắc để ở phần chi tiết bên dưới ----
+    const keyReads = reads.filter((e) => e.x.main);
+    const tone = toneOf(keyReads.map((e) => e.p.han));
+    const keyHtml = keyReads.map(({ x, p }) => {
+      const { dich, giang } = splitGiang(p.viet);
+      const lead = keyReads.length > 1 ? `<span class="sub">${x.source === 'chu' ? 'Quẻ chủ' : 'Quẻ biến'}: </span>` : '';
+      return `<div class="kq">${lead}${giang ? `${giang} <span class="sub">(lời Kinh: “${dich}”)</span>` : dich}</div>`;
+    }).join('');
+    const q = this.question.value.trim();
+    const dom = this.domain ?? guessDomain(q);
+    const quick = el('div', 'card glow quick');
+    quick.innerHTML = `<div class="sub">Đọc nhanh${q ? ` · <i>${htmlEsc(q.length > 90 ? q.slice(0, 88) + '…' : q)}</i>` : ''}</div>
+      <div class="qhead">${miniHex(r.lines, r.moving)}<div><b>${r.chu.fullName}</b>${moved ? ` <span class="sub">→</span> <b>${r.bienHex.fullName}</b>` : ' <span class="sub">(không biến)</span>'}</div></div>
+      <div class="tone">${chip(tone.label, tone.color)}<span class="sub">${tone.note}</span></div>
+      ${tone.words.length ? `<div class="sub tw">Từ đoán trong lời chính: ${tone.words.map(([h, v]) => `<span class="hz">${h}</span> ${v}`).join(' · ')}</div>` : ''}
+      <dl class="kv tight qdl">
+        <dt>Bây giờ</dt><dd>${kc.y}</dd>
+        <dt>Mấu chốt</dt><dd>${keyHtml}</dd>
+        <dt>Sắp tới</dt><dd>${moved ? kb.y : 'Không có hào động: tình thế hiện tại còn giữ, chưa có chuyển hướng rõ.'}</dd>
+      </dl>`;
+    const apply = el('div', 'qapply');
+    const paint = (d: Domain) => {
+      apply.innerHTML = `<p>${kc.song[d]}</p><dl class="kv tight"><dt>Nên làm</dt><dd class="good">${kc.song.nen}</dd><dt>Nên tránh</dt><dd class="bad">${kc.song.tranh}</dd></dl>`;
+    };
+    const pick = seg(DOMAINS, dom, (d) => { this.domain = d as Domain; paint(d as Domain); });
+    const pr = el('div', 'qpick');
+    pr.append(el('span', 'sub', 'Áp vào việc của bạn:'), pick.root);
+    paint(dom);
+    quick.append(pr, apply);
+    quick.insertAdjacentHTML('beforeend', `<p class="hint qlegend"><b>Quẻ chủ</b> = tình hình bây giờ · <b>hào động</b> (vạch đỏ) = chỗ đang thay đổi · <b>quẻ biến</b> = hướng việc đi tới. Sắc thái lấy từ chữ tốt/xấu trong lời Kinh — là gợi ý để suy nghĩ, không phải phán quyết.</p>`);
+    box.insertAdjacentHTML('beforeend', '<h3>3 · Đọc nhanh</h3>');
+    box.append(quick);
+
+    // ---- 4 · Giải chi tiết ----
+    box.insertAdjacentHTML('beforeend', '<h3>4 · Giải chi tiết</h3>');
+    const hanToggle = el('label', 'hantoggle');
+    hanToggle.innerHTML = `<input type="checkbox"${showHan() ? ' checked' : ''}> Hiện nguyên văn chữ Hán`;
+    const cb = hanToggle.querySelector('input')!;
+    box.classList.toggle('hide-han', !cb.checked);
+    cb.addEventListener('change', () => {
+      box.classList.toggle('hide-han', !cb.checked);
+      try { localStorage.setItem(HAN_KEY, cb.checked ? '1' : '0'); } catch { /* bộ nhớ bị chặn */ }
+    });
+    box.append(hanToggle);
+    box.insertAdjacentHTML('beforeend', `<p class="hint" style="margin:0 0 4px"><b>Lời nào được đọc:</b> ${r.chuHi.text}</p>`);
 
     // lời Kinh cần đọc theo quy tắc Chu Hi — mục ★ là lời lấy làm chính
     box.insertAdjacentHTML('beforeend', reads.map(({ x, p }) => `<div class="card kinh${x.main ? ' glow' : ''}">
         <div class="sub">${x.main ? '★ Lấy làm chính · ' : ''}${x.source === 'chu' ? 'Quẻ chủ' : 'Quẻ biến'}</div>
         <div class="big" style="font-size:16px">${p.title}</div>
-        <div class="verse">${p.han}</div><p>${p.viet}</p></div>`).join('')
-      + `<p class="hint" style="margin-top:0">${r.chuHi.n} hào động → quy tắc Chu Hi cho ${r.chuHi.n} hào. ★ = lời lấy làm chính${r.chuHi.n === 3 ? '; với ba hào động, Dịch học khải mông lấy quẻ chủ làm trinh (gốc), quẻ biến làm hối (ngọn), không chọn một lời duy nhất' : ''}.</p>
+        <div class="verse han">${p.han}</div>${vietHtml(p.viet)}</div>`).join('')
+      + `<p class="hint" style="margin-top:0">${r.chuHi.n} hào động → quy tắc Chu Hi cho ${r.chuHi.n} hào. ★ = lời lấy làm chính${r.chuHi.n === 3 ? '; với ba hào động vẫn đọc cả hai lời quẻ, lời không có ★ là phần bổ sung' : ''}.</p>
       <details class="card"><summary>Từ đoán trong lời Kinh: cát, hung, hối, lận…</summary>
         <table class="t" style="margin-bottom:0"><tbody>${TU_DOAN.map(([h, n, y]) => `<tr><td style="font-family:var(--han);color:var(--gold);white-space:nowrap">${h}</td><td style="white-space:nowrap">${n}</td><td class="sub">${y}</td></tr>`).join('')}</tbody></table></details>`);
 
@@ -395,21 +450,21 @@ export class Divination extends Chapter {
     const mkHex = (label: string, h: Hex, k: Kinh, src: 'chu' | 'bien', mv: number[] = []) =>
       `<div class="card kinh"><div style="display:flex;gap:12px;align-items:center">${miniHex(h.lines, mv, 'lg')}<div><div class="sub">${label}</div><div class="big" style="font-size:17px">${h.fullName}</div><div class="sub">số ${h.num} · ${h.lower.name} dưới, ${h.upper.name} trên</div></div></div>
         <p class="yi" style="margin-top:8px">${k.y}</p>
-        ${shown.has(src) ? '' : `<div class="verse">${k.han}：${k.judg}</div><p>${k.que}</p>`}
-        <div class="tuong"><b>象曰：${k.xiang}</b><br>Đại tượng: ${k.tuong}</div></div>`;
+        ${shown.has(src) ? '' : `<div class="verse han">${k.han}：${k.judg}</div><p>${k.que}</p>`}
+        <div class="tuong"><b class="han">象曰：${k.xiang}<br></b>Đại tượng: ${k.tuong}</div></div>`;
     box.insertAdjacentHTML('beforeend', mkHex('Quẻ chủ — hiện trạng', r.chu, kc, 'chu', r.moving) + (moved ? mkHex('Quẻ biến — xu hướng', r.bienHex, kb, 'bien') : ''));
 
     // sáu hào của quẻ chủ, hào động tô đỏ
     const yao = r.chu.lines.map((_, i) => {
       const p = linePassage(r.chu, i);
-      return `<li${r.moving.includes(i) ? ' class="mv"' : ''}><span class="h">${p.han}</span><span class="v">${r.moving.includes(i) ? '<b class="bad">● động</b> · ' : ''}${p.viet}</span></li>`;
+      return `<li${r.moving.includes(i) ? ' class="mv"' : ''}><span class="h han">${p.han}</span><span class="v">${r.moving.includes(i) ? '<b class="bad">● động</b> · ' : ''}${yaoViet(p.viet)}</span></li>`;
     }).join('');
-    const yong = r.chuHi.n === 6 && kc.yong && kc.dung ? `<li class="mv"><span class="h">${kc.yong[0]}：${kc.yong[1]}</span><span class="v">${kc.dung}</span></li>` : '';
+    const yong = r.chuHi.n === 6 && kc.yong && kc.dung ? `<li class="mv"><span class="h han">${kc.yong[0]}：${kc.yong[1]}</span><span class="v">${yaoViet(kc.dung)}</span></li>` : '';
     box.insertAdjacentHTML('beforeend', `<details class="card kinh"${moved ? '' : ' open'}><summary>Sáu hào của quẻ ${r.chu.name} (từ hào 1 lên)</summary><ol class="yao">${yao}${yong}</ol></details>`);
 
-    box.insertAdjacentHTML('beforeend', `<h3>6 · Thác, tổng, hỗ</h3>
+    box.insertAdjacentHTML('beforeend', `<details class="card"><summary>Ba góc nhìn phụ: quẻ thác, quẻ tổng, hỗ quái (cho người muốn xem sâu)</summary>
       <ol class="steps">${([['Quẻ thác', 'mặt ngược', r.thacHex], ['Quẻ tổng', 'góc nhìn người kia', r.tongHex], ['Hỗ quái', 'điều đang ngầm diễn ra', r.hoHex]] as [string, string, Hex][])
-        .map(([n, hint, h]) => `<li><b>${n}</b> (${hint}): ${h.fullName} — <span class="sub">${kinhOf(h.num).y}</span></li>`).join('')}</ol>`);
+        .map(([n, hint, h]) => `<li><b>${n}</b> (${hint}): ${h.fullName} — <span class="sub">${kinhOf(h.num).y}</span></li>`).join('')}</ol></details>`);
 
     // ứng dụng vào đời sống: quẻ chủ (lúc này) và, nếu có hào động, quẻ biến (khi việc chuyển)
     box.insertAdjacentHTML('beforeend', `<h3>Ứng dụng vào đời sống</h3>
@@ -422,10 +477,10 @@ export class Divination extends Chapter {
     box.append(row);
 
     // kết luận + ghi sổ — chỗ trống gợi ý từ lời Kinh, người xem tự viết bằng lời của mình
-    box.insertAdjacentHTML('beforeend', '<h3>7 · Kết luận bằng lời của mình</h3><p class="hint">Đặt các ý trên vào đúng hoàn cảnh câu hỏi. Viết điều mình thấy, không thêm, không bớt; rồi chọn một việc cụ thể để làm.</p>');
+    box.insertAdjacentHTML('beforeend', '<h3>5 · Kết luận bằng lời của mình</h3><p class="hint">Đặt các ý trên vào đúng hoàn cảnh câu hỏi. Viết điều mình thấy, không thêm, không bớt; rồi chọn một việc cụ thể để làm.</p>');
     const labels: [string, string, string][] = [
       ['hientai', 'Hiện tại', kc.y],
-      ['thenchot', 'Then chốt', main.p.viet],
+      ['thenchot', 'Then chốt', splitGiang(main.p.viet).giang || main.p.viet],
       ['xuhuong', 'Xu hướng', moved ? kb.y : 'Quẻ không biến: giữ thế hiện tại.'],
       ['luuy', 'Cần lưu ý', `Hỗ quái ${r.hoHex.name}: ${kinhOf(r.hoHex.num).y}`],
       ['nenlam', 'Nên làm (một việc cụ thể)', kc.song.nen],
@@ -448,6 +503,7 @@ export class Divination extends Chapter {
     j.unshift({
       id: Date.now(), at: new Date().toLocaleString('vi-VN'), method: 'coin', question: this.question.value.trim(),
       lines: r.lines, moving: r.moving, notes: Object.fromEntries(Object.entries(this.notes).map(([k, t]) => [k, t.value])),
+      ...(this.domain ? { domain: this.domain } : {}),
     });
     saveJournal(j.slice(0, 60));
     this.renderJournal();
@@ -474,6 +530,7 @@ export class Divination extends Chapter {
     this.reset();
     const r = buildReading(e.lines, e.moving);
     this.question.value = e.question;
+    this.domain = e.domain ?? null;
     this.shown = 6;
     this.finish(r);
     this.syncScene(true);

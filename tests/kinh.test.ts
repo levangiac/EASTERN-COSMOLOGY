@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { HAN } from '../src/kinh/han';
 import { VIET } from '../src/kinh/viet';
 import { kinhOf, passageOf } from '../src/kinh';
+import { guessDomain, splitGiang, toneOf } from '../src/kinh/plain';
 import { hexByNum, readingFromValues } from '../src/logic';
 
 let n = 0;
@@ -78,7 +79,7 @@ let combos = 0;
 for (let m = 0; m < 4096; m++) {
   const values = [0, 1, 2, 3, 4, 5].map((i) => 6 + ((m >> (2 * i)) & 3));
   const r = readingFromValues(values);
-  ok(r.chuHi.reads.length > 0 && (r.chuHi.reads.some((x) => x.main) || r.chuHi.n === 3), `tổ hợp ${values}: thiếu mục chính`);
+  ok(r.chuHi.reads.length > 0 && r.chuHi.reads.filter((x) => x.main).length === 1, `tổ hợp ${values}: thiếu mục chính`);
   for (const it of r.chuHi.reads) {
     const p = passageOf(it);
     ok(p.han.length > 3 && p.viet.length > 3 && p.title, `tổ hợp ${values}: lời rỗng`);
@@ -91,5 +92,36 @@ eq(passageOf(readingFromValues([9, 9, 9, 9, 9, 9]).chuHi.reads[0]).han, '用九�
 eq(passageOf(readingFromValues([6, 6, 6, 6, 6, 6]).chuHi.reads[0]).han, '用六：利永貞。');
 // Một hào động: đọc đúng hào đó của quẻ chủ
 eq(passageOf(readingFromValues([7, 7, 7, 7, 9, 7]).chuHi.reads[0]).han, '九五：飛龍在天，利見大人。');
+
+// Lớp đọc dễ hiểu: mọi lời hào (và dụng cửu/lục) đều có phần giảng sau " — " để thẻ "Đọc nhanh" dùng
+for (let num = 1; num <= 64; num++) {
+  const k = kinhOf(num);
+  [...k.hao, ...(k.dung ? [k.dung] : [])].forEach((v, i) => {
+    const { dich, giang } = splitGiang(v);
+    ok(dich.length > 3 && giang.length > 3, `quẻ ${num} mục ${i + 1}: thiếu phần giảng sau " — "`);
+  });
+}
+eq(splitGiang('Lời quẻ không giảng.'), { dich: 'Lời quẻ không giảng.', giang: '' });
+// Sắc thái từ đoán: cụm dài trước chữ đơn
+eq(toneOf(['九五：飛龍在天，利見大人。']).id, 'none');
+eq(toneOf(['用九：見羣龍无首，吉。']).id, 'good');
+eq(toneOf(['九三：君子終日乾乾，夕惕若，厲无咎。']).id, 'care');
+eq(toneOf(['九四：悔亡。']).id, 'ok', '悔亡 không bị đếm là 悔');
+eq(toneOf(['上九：亢龍有悔。']).id, 'warn');
+eq(toneOf(['初六：…貞凶。']).id, 'bad');
+eq(toneOf(['…終吉。', '…凶。']).id, 'mixed');
+eq(toneOf(['六三：…无攸利。']).id, 'warn', '无攸利 không bị đếm là lợi');
+eq(toneOf(['…无不利。']).id, 'good');
+eq(toneOf(['初九：潛龍勿用。']).id, 'warn', '勿用 = chớ làm');
+eq(toneOf(['六五：…无不利。']).words.map(([w]) => w), ['无不利'], '无不利 không bị đếm thêm 不利');
+eq(toneOf(['九五：…无眚。']).id, 'ok', '无眚 không bị đếm là 眚');
+eq(toneOf(['上六：…凶，有災眚。']).words.map(([w]) => w), ['災眚', '凶']);
+// Đoán lĩnh vực câu hỏi
+eq(guessDomain('Trong ba tháng tới, việc hợp tác với A có nên tiếp tục không?'), 'quanhe');
+eq(guessDomain('Có nên nhận lời mời phỏng vấn ở công ty mới?'), 'viec');
+eq(guessDomain('Tôi và người yêu có nên tính chuyện cưới năm sau?'), 'quanhe');
+eq(guessDomain('Làm sao giữ được thói quen luyện tập đều?'), 'than');
+eq(guessDomain(''), 'viec');
+eq(guessDomain('Còn nên đợi không?'), 'viec', '"còn" không bị nhận là "con"');
 
 console.log(`OK — ${n} kiểm tra lời Kinh đạt`);

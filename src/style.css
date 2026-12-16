@@ -443,3 +443,22 @@ select:focus-visible, input:focus-visible, textarea:focus-visible { outline: non
 @keyframes veil-bar { 0% { background-position: -100% 0; } 100% { background-position: 200% 0; } }
 .loader.failed i { display: none; }
 .loader.failed span { color: var(--rose); letter-spacing: 0.08em; }
+
+/* ---- giải quẻ: thẻ "Đọc nhanh" và chế độ ẩn chữ Hán ---- */
+.quick .qhead { display: flex; gap: 10px; align-items: center; margin: 8px 0 6px; font-size: 15px; }
+.quick .tone { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 2px; }
+.quick .tone .chip { font-size: 13px; font-weight: 600; padding: 3px 11px; }
+.quick .tw { margin-top: 4px; }
+.quick .hz { font-family: var(--han); color: var(--gold); }
+.quick .qdl { margin-top: 10px; } .quick .qdl dt { font-weight: 600; color: var(--gold-dim); }
+.quick .kq + .kq { margin-top: 4px; }
+.quick .qpick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 12px 0 4px; }
+.quick .qpick .seg { margin: 0; }
+.quick .qapply p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.6; }
+.quick .qlegend { margin: 10px 0 0; font-size: 12px; }
+.kinh p.giang, ol.yao .giang { color: var(--text-2); }
+.kinh p.giang { margin-top: 6px; font-size: 13px; }
+.kinh p.giang b { color: var(--gold-dim); font-weight: 600; }
+ol.yao .giang { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.hantoggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; margin: 0 0 6px; }
+.hide-han .han { display: none; }

@@ -90,7 +90,7 @@ export const VIET: VietText[] = [
     hao: [
       'Không theo đuổi mãi việc tranh; hơi có lời ra tiếng vào, cuối cùng tốt. — Âm nhu ở dưới, không đủ sức kiện đến cùng; chịu chút lời qua lại rồi thôi nên cuối cùng tốt.',
       'Kiện không thắng, về mà lánh đi; ấp ba trăm nhà không bị vạ. — Dương cứng muốn kiện, nhưng ở dưới mà chống ngôi tôn thì thế không địch nổi; lui về, tự thu nhỏ thì tránh được vạ.',
-      'Sống nhờ đức cũ; giữ chính tuy nguy mà cuối cùng tốt. Có lúc theo việc vua thì không thành công. — Âm nhu, không kiện nổi: giữ phần cũ, ở chính thì dù nguy cũng tốt; theo người được, tự làm chủ không thành.',
+      'Sống nhờ đức cũ; giữ chính tuy nguy mà cuối cùng tốt. Có lúc theo việc vua thì không thành công. — Âm nhu, không kiện nổi: giữ phần cũ, ở chính thì dù nguy cuối cùng cũng tốt; nếu ra theo việc người trên thì cũng không nên công: giữ nếp thường, không ra là hơn.',
       'Kiện không thắng, quay về theo lẽ phải, đổi ý; yên giữ chính thì tốt. — Dương cứng không trung nên muốn kiện, nhưng ở ngôi âm nên dừng được, về theo lẽ phải mà yên ở chính.',
       'Xử kiện: rất tốt. — Dương cương trung chính ở ngôi tôn, xử kiện công bằng; ai có lý gặp được ắt được minh oan.',
       'Hoặc được ban đai lớn, một buổi sáng bị tước ba lần. — Cứng ở cuối thời kiện, kiện đến cùng mà thắng; được nhờ tranh thì ắt lại mất.',
@@ -790,8 +790,8 @@ export const VIET: VietText[] = [
     que: 'Hanh thông. Tiết chế đến mức khổ thì không thể cố giữ làm lẽ chính.',
     tuong: 'Trên đầm có nước: Tiết. Quân tử theo đó đặt số lượng, mức độ, bàn về đức hạnh.',
     hao: [
-      'Không ra khỏi sân trong: không lỗi. — Dương cương đắc chính, ở đầu thời Tiết, chưa nên đi: biết dừng đúng lúc nên không lỗi.',
-      'Không ra khỏi sân ngoài: xấu. — Đã đến lúc nên đi mà dương ở ngôi âm, không ứng: chỉ biết tiết chế mà không biết thông, lỡ thời.',
+      'Không ra khỏi sân ngoài cửa buồng (hộ đình): không lỗi. — Dương cương đắc chính, ở đầu thời Tiết, chưa nên đi: biết dừng đúng lúc nên không lỗi.',
+      'Không ra khỏi sân trong cổng (môn đình): xấu. — Đã đến lúc nên đi mà dương ở ngôi âm, không ứng: chỉ biết tiết chế mà không biết thông, lỡ thời.',
       'Không tiết chế thì phải than thở: không trách ai được. — Âm nhu không trung chính, gặp thời Tiết mà không biết tiết chế: tự chuốc than thở, không trách ai được.',
       'Yên với tiết chế: hanh thông. — Âm nhu đắc chính, thuận theo hào năm ở trên: tiết chế tự nhiên, yên ổn nên hanh thông.',
       'Tiết chế một cách dễ chịu: tốt; đi thì được quý. — Dương ở ngôi chính giữa, tiết chế đúng mực mà thông suốt: mình thấy ngọt nên đi đâu cũng được quý.',
@@ -844,7 +844,7 @@ export const VIET: VietText[] = [
     hao: [
       'Ướt đuôi: đáng tiếc. — Âm ở dưới cùng lúc việc chưa thành, chưa đủ sức tự tiến: liều qua thì ướt đuôi, đáng tiếc.',
       'Kéo bánh xe lại; giữ chính thì tốt. — Dương ở ngôi nhu, được trung, ứng hào năm: biết tự hãm lại không vội tiến, giữ đúng phận dưới nên tốt.',
-      'Chưa qua sông, tiến thì xấu; lợi vượt sông lớn. — Âm nhu không trung chính lúc chưa xong: tiến bừa thì xấu; nhưng sắp ra khỏi hiểm, nương nước mà đi thì lợi.',
+      'Chưa qua sông, tiến thì xấu; lợi vượt sông lớn (Chu Hi ngờ trước chữ 利 sót chữ 不: “không lợi vượt sông lớn”). — Âm nhu không trung chính lúc chưa xong: tiến bừa thì xấu; nhưng sắp ra khỏi hiểm, nương nước mà đi thì lợi.',
       'Giữ chính thì tốt, hối mất; dùng uy đánh nước Quỷ Phương, ba năm được thưởng nước lớn. — Dương ở ngôi âm, không chính nên có hối; gắng giữ chính thì hối mất, nhưng phải dốc sức lâu như đánh xa ba năm.',
       'Giữ chính thì tốt, không hối; ánh sáng của quân tử, có lòng tin: tốt. — Âm ở ngôi tôn vốn không chính, nhưng sáng, trung, khiêm hư tìm người giúp: chính mà tốt, đức sáng tỏa rộng.',
       'Có lòng tin mà uống rượu (thong thả chờ thời): không lỗi; (buông thả đến) ướt cả đầu thì có lòng tin mà mất lẽ phải. — Dương cương sáng ở cuối thời chưa xong, sắp làm được việc: tự tin chờ thời thì được, buông thả thì hỏng.',

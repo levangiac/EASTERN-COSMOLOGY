@@ -162,8 +162,9 @@ import { secureRandom, tossCoins, sumCoins, readingFromValues as rfv, LINE_VALUE
     const mains = rd.filter((x) => x.main);
     if (n === 2) eq(mains.map((x) => x.line), [r.moving[1]]);
     if (n === 4) { const still = [0, 1, 2, 3, 4, 5].filter((i) => !r.moving.includes(i)); eq(mains.map((x) => x.line), [still[0]]); eq(rd.map((x) => x.line), still); }
-    if (n === 3) { eq(mains.length, 0); eq(rd.map((x) => x.source), ['chu', 'bien']); }
-    if (n === 0 || n === 1 || n === 5 || n === 6) eq(mains.length, 1);
+    // 3 hào: đọc hai lời quẻ; hào sơ động ⇒ quẻ chủ (trinh) làm chính, không ⇒ quẻ biến (hối) làm chính
+    if (n === 3) { eq(rd.map((x) => x.source), ['chu', 'bien']); eq(mains.map((x) => x.source), [r.moving.includes(0) ? 'chu' : 'bien']); }
+    if (n === 0 || n === 1 || n === 3 || n === 5 || n === 6) eq(mains.length, 1);
     if (n === 6) { if (values.every((v) => v === 9)) eq(rd[0].kind, 'dungcuu'); else if (values.every((v) => v === 6)) eq(rd[0].kind, 'dungluc'); else eq(rd[0].source, 'bien'); }
     seen.set(n, (seen.get(n) ?? 0) + 1);
   }
