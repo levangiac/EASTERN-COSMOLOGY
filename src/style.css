@@ -282,6 +282,7 @@ details.acc[open] > :not(summary) { animation: rise 0.35s var(--ease-out) both; 
 .lbl.tri .th { display: block; font-size: 11.5px; color: #b9bdd6; font-weight: 500; }
 .lbl.tri .th.good { color: #ffe08a; font-weight: 600; }
 .lbl.tri .s .tk { color: #ffe2a0; }
+.lbl.tri .s .le { color: #ffd27a; font-weight: 600; }
 .lbl.ringchi { font-size: 11px; color: #8d8468; letter-spacing: 0.04em; line-height: 1.15; }
 .lbl.ringchi .hz { display: block; font: 700 15px var(--han); color: #a8915a; }
 .lbl.ringchi small { display: block; font-size: 10.5px; color: #ffe2a0; letter-spacing: 0; }

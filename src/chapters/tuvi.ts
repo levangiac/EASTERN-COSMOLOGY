@@ -5,7 +5,7 @@ import { makeLabel, type Label } from '../core/util';
 import { BRANCHES, STEMS } from '../calendar/sexagenary';
 import { HOA, PALACES, STAR, flowYear, tamPhuong, tuvi, type FlowYear, type Gender, type HoaId, type Palace, type PlacedStar, type TuviChart } from '../calendar/tuvi';
 import { NOT_INCLUDED, PALACE_INFO, STAR_INFO, VARIANTS } from '../calendar/tuvi-text';
-import { todayVN } from '../calendar/jdn';
+import { parseCivil, todayVN } from '../calendar/jdn';
 import { btn, chip, dateBar, el, field, fmtDate, seg, type DateBar } from '../ui';
 
 const SP = 2.9;
@@ -217,7 +217,7 @@ export class Tuvi extends Chapter {
 
   override query(q: URLSearchParams): void {
     const d = q.get('b');
-    if (d) { const [y, m, dd] = d.split('-').map(Number); if (y >= 1901 && y <= 2099 && m >= 1 && m <= 12 && dd >= 1 && dd <= 31) Object.assign(this.birth, { y, m, d: dd }); }
+    const pd = parseCivil(d); if (pd) Object.assign(this.birth, pd);
     const h = Number(q.get('h')); if (q.get('h') !== null && h >= 0 && h <= 23) this.birth.h = Math.floor(h);
     if (q.get('g') === 'nu' || q.get('g') === 'nam') this.gender = q.get('g') as Gender;
     this.bar.sync();

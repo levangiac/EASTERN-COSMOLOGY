@@ -3,7 +3,7 @@ import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { glowSprite, makeLabel, type Label } from '../core/util';
 import { sunLongitude, norm360 } from '../calendar/astronomy';
-import { addDays, dateKey, jdnOf } from '../calendar/jdn';
+import { addDays, dateKey, jdnOf, parseCivil } from '../calendar/jdn';
 import { TERMS, termsInYear, minutesFromMidnight, type TermInstant } from '../calendar/terms';
 import { BRANCHES } from '../calendar/sexagenary';
 import { btn, dateBar, el, fmtDate, fmtTime, type DateBar } from '../ui';
@@ -181,7 +181,7 @@ export class SolarTerms extends Chapter {
 
   override query(q: URLSearchParams): void {
     const d = q.get('d');
-    if (d) { const [y, m, dd] = d.split('-').map(Number); Object.assign(this.app.date, { y, m, d: dd }); this.bar.sync(); this.refresh(); }
+    const pd = parseCivil(d); if (pd) { Object.assign(this.app.date, pd); this.bar.sync(); this.refresh(); }
     this.stage.flyTo([0, -27, 29], [0, 0, 0], 0);
   }
 

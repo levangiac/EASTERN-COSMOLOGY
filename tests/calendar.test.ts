@@ -10,7 +10,9 @@ import { INSTANCES, RELATION_TYPES, chiId, canId, findRelations, instancesOf } f
 import { almanac, ageVerdict } from '../src/calendar/almanac';
 import { newMoonJD, solarToLunarVN, createLunarCalendar } from '../src/calendar/lunar-vn';
 import { lunarOfChineseIntl } from '../src/lunar';
-import { THAN_12, dayGod, hourGods, lunarMonthBranch, thanhLongStart, xungTuoi } from '../src/calendar/hoangdao';
+import { THAN_12, dayGod, hourGods, lunarMonthBranch, thanhLongStart } from '../src/calendar/hoangdao';
+import { TU_28, huongXuatHanh, kyNgay, leOf, napAmOf, tuOf, xungNgay } from '../src/calendar/ngay';
+import { parseCivil, addMonths } from '../src/calendar/jdn';
 
 let n = 0;
 const eq = (a: unknown, b: unknown, m = '') => { assert.deepEqual(a, b, m); n++; };
@@ -322,23 +324,32 @@ eq(solarToLunarVN(2030, 2, 3).day, 2);
   }
   ok(same / total > 0.4 && same < total, `mốc âm lịch và tiết khí trùng ${same}/${total} ngày`);
 
-  // tuổi xung: Chi đối xung, 5 Can cùng âm dương; 2 tuổi Can khắc nhau (thiên khắc địa xung)
-  const gt = xungTuoi(pillarFromStemBranch(0, 0)!); // Giáp Tý
-  eq(gt.heavy.map(pillarName), ['Mậu Ngọ', 'Canh Ngọ']); eq(gt.chiOnly.map(pillarName), ['Giáp Ngọ', 'Bính Ngọ', 'Nhâm Ngọ']);
-  eq(xungTuoi(pillarFromStemBranch(6, 6)!).heavy.map(pillarName), ['Giáp Tý', 'Bính Tý'], 'ngày Canh Ngọ');
+  // tuổi xung: 5 tuổi Chi đối xung (cùng âm dương), 2 trong đó thiên khắc địa xung
   for (let i = 0; i < 60; i++) {
-    const p = pillarFromIdx(i), x = xungTuoi(p);
-    eq([x.heavy.length, x.chiOnly.length], [2, 3]);
-    for (const q of [...x.heavy, ...x.chiOnly]) eq((q.branch.idx - p.branch.idx + 12) % 12, 6);
-    eq(new Set([...x.heavy, ...x.chiOnly].map((q) => q.stem.idx)).size, 5);
+    const p = pillarFromIdx(i), x = xungNgay(p);
+    eq([x.chi.length, x.heavy.length], [5, 2]);
+    for (const q of x.chi) eq((q.branch.idx - p.branch.idx + 12) % 12, 6);
+    eq(new Set(x.chi.map((q) => q.stem.idx)).size, 5);
+    ok(x.heavy.every((q) => x.chi.includes(q)));
+    ok(x.list.length >= 1 && x.list.length <= 6, `${pillarName(p)}: ${x.list.length} tuổi`);
+    eq(new Set(x.list.map(pillarName)).size, x.list.length);
   }
-  // năm sinh: 1990 Canh Ngọ gặp ngày Giáp Tý là xung nặng; 1966 Bính Ngọ chỉ xung Chi; 1991 Tân Mùi không xung
+  eq(xungNgay(pillarFromStemBranch(0, 0)!).heavy.map(pillarName), ['Mậu Ngọ', 'Canh Ngọ']);
+  // Can xung là cặp hai chiều Giáp–Canh, Ất–Tân, Bính–Nhâm, Đinh–Quý: tuổi Can-xung của ngày Canh phải là Giáp (không phải Bính)
+  for (let i = 0; i < 60; i++) {
+    const p = pillarFromIdx(i), x = xungNgay(p), opp = (p.branch.idx + 6) % 12;
+    for (const q of x.list) if (q.branch.idx !== opp) eq([q.stem.idx, p.stem.idx].sort((a, b) => a - b).join(), [Math.min(p.stem.idx, q.stem.idx), Math.min(p.stem.idx, q.stem.idx) + 6].join(), pillarName(p));
+  }
+  // năm sinh: 1990 Canh Ngọ gặp ngày Giáp Tý là thiên khắc địa xung; 1966 Bính Ngọ chỉ xung Chi; 1991 Tân Mùi không xung
   let j0 = jdnOf(2026, 1, 1); while (pillarName(dayPillar(fromJdn(j0).y, fromJdn(j0).m, fromJdn(j0).d)) !== 'Giáp Tý') j0++;
   const gtDay = fromJdn(j0);
-  eq(almanac({ ...gtDay, birthYear: 1990 }).traditional.birthXung, 'heavy');
-  eq(almanac({ ...gtDay, birthYear: 1966 }).traditional.birthXung, 'chi');
-  eq(almanac({ ...gtDay, birthYear: 1991 }).traditional.birthXung, null);
-  eq(almanac(gtDay).traditional.birthXung, null);
+  // Canh Ngọ (Lộ Bàng Thổ) sinh Hải Trung Kim của ngày, không khắc → lịch Việt không ghi vào danh sách dù thiên khắc địa xung
+  eq(almanac({ ...gtDay, birthYear: 1990 }).traditional.birthXung, { list: false, chi: true, heavy: true });
+  eq(almanac({ ...gtDay, birthYear: 1978 }).traditional.birthXung, { list: true, chi: true, heavy: true }); // Mậu Ngọ
+  eq(almanac({ ...gtDay, birthYear: 1950 }).traditional.birthXung, { list: true, chi: false, heavy: false }); // Canh Dần: Can xung
+  eq(almanac({ ...gtDay, birthYear: 1966 }).traditional.birthXung?.heavy, false);
+  eq(almanac({ ...gtDay, birthYear: 1966 }).traditional.birthXung?.chi, true);
+  eq(almanac({ ...gtDay, birthYear: 1991 }).traditional.birthXung, { list: false, chi: false, heavy: false });
 }
 // ---- Kinh độ Mặt Trăng (dùng để vẽ trăng trên vành hoàng đạo): lúc sóc phải trùng kinh độ Mặt Trời ----
 {
@@ -353,5 +364,83 @@ eq(solarToLunarVN(2030, 2, 3).day, 2);
   // rằm (giữa hai kỳ sóc) Trăng gần đối xứng Mặt Trời
   const jd = (newMoonJD(1500) + newMoonJD(1501)) / 2, e = ((moonLongitude(jd) - sunLongitude(jd)) % 360 + 360) % 360;
   ok(Math.abs(e - 180) < 15, `vọng: góc cách ${e.toFixed(1)}°`);
+}
+// ---- Xem ngày: đối chiếu 10 ngày liền 16–25/12/2026 với ngaydep.com (mục Hỏi đáp của từng ngày) ----
+{
+  const REF: [string, string[], string, string, string][] = [
+    // Can Chi ngày, tuổi xung, Hỷ thần, Tài thần, nạp âm
+    ['Giáp Tý', ['Mậu Ngọ', 'Nhâm Ngọ', 'Canh Dần', 'Canh Thân'], 'Đông Bắc', 'Đông Nam', 'Hải Trung Kim'],
+    ['Ất Sửu', ['Kỷ Mùi', 'Quý Mùi', 'Tân Mão', 'Tân Dậu'], 'Tây Bắc', 'Đông Nam', 'Hải Trung Kim'],
+    ['Bính Dần', ['Giáp Thân', 'Nhâm Thân', 'Nhâm Tuất', 'Nhâm Thìn'], 'Tây Nam', 'Chính Đông', 'Lư Trung Hỏa'],
+    ['Đinh Mão', ['Ất Dậu', 'Quý Dậu', 'Quý Tỵ', 'Quý Hợi'], 'Chính Nam', 'Chính Đông', 'Lư Trung Hỏa'],
+    ['Mậu Thìn', ['Canh Tuất', 'Bính Tuất'], 'Đông Nam', 'Chính Bắc', 'Đại Lâm Mộc'],
+    ['Kỷ Tỵ', ['Tân Hợi', 'Đinh Hợi'], 'Đông Bắc', 'Chính Nam', 'Đại Lâm Mộc'],
+    ['Canh Ngọ', ['Nhâm Tý', 'Bính Tý', 'Giáp Thân', 'Giáp Dần'], 'Tây Bắc', 'Tây Nam', 'Lộ Bàng Thổ'],
+    ['Tân Mùi', ['Quý Sửu', 'Đinh Sửu', 'Ất Dậu', 'Ất Mão'], 'Tây Nam', 'Tây Nam', 'Lộ Bàng Thổ'],
+    ['Nhâm Thân', ['Bính Dần', 'Canh Dần', 'Bính Thân'], 'Chính Nam', 'Chính Tây', 'Kiếm Phong Kim'],
+    ['Quý Dậu', ['Đinh Mão', 'Tân Mão', 'Đinh Dậu'], 'Đông Nam', 'Chính Tây', 'Kiếm Phong Kim'],
+  ];
+  REF.forEach(([name, xung, hy, tai, na], k) => {
+    const c = { y: 2026, m: 12, d: 16 + k }, p = dayPillar(c.y, c.m, c.d);
+    eq(pillarName(p), name, `${c.d}/12/2026`);
+    eq(xungNgay(p).list.map(pillarName).sort(), [...xung].sort(), `tuổi xung ${name}`);
+    eq(huongXuatHanh(p), { hyThan: hy, taiThan: tai }, `hướng ${name}`);
+    eq(napAmOf(p).name, na, `nạp âm ${name}`);
+  });
+  // ngày kỵ: 21/12/2026 (13/11 âm) Tam nương, 22/12/2026 (14/11 âm) Nguyệt kỵ
+  eq(almanac({ y: 2026, m: 12, d: 21 }).traditional.kyDays.map((x) => x.id), ['tamnuong']);
+  eq(almanac({ y: 2026, m: 12, d: 22 }).traditional.kyDays.map((x) => x.id), ['nguyetky']);
+  eq(almanac({ y: 2026, m: 12, d: 20 }).traditional.kyDays, []);
+  eq(kyNgay({ day: 29, month: 7, year: 2026, leap: false } as never).map((x) => x.id), ['duongcong']);
+  // Dương công kỵ đủ 13 ngày mỗi năm (không kể tháng nhuận)
+  let dc = 0; for (let m = 1; m <= 12; m++) for (let d = 1; d <= 30; d++) dc += kyNgay({ day: d, month: m, year: 2026, leap: false } as never).filter((x) => x.id === 'duongcong').length;
+  eq(dc, 13);
+}
+// ---- Nhị thập bát tú: mốc 16/12/2025 là Vĩ; tú gắn thất diệu nên thứ trong tuần cố định theo tú ----
+{
+  eq(tuOf({ y: 2025, m: 12, d: 16 }).vi, 'Vĩ');
+  eq(tuOf({ y: 2026, m: 12, d: 16 }).vi, 'Cơ');
+  eq(TU_28.filter((t) => t.good).length, 14);
+  // thất diệu của tú i: Mộc, Kim, Thổ, Nhật, Nguyệt, Hỏa, Thủy lặp lại → Chủ nhật = tú thứ 3 (Phòng Nhật Thố)
+  const DIEU = ['Mộc', 'Kim', 'Thổ', 'Nhật', 'Nguyệt', 'Hỏa', 'Thủy'], WD = [4, 5, 6, 0, 1, 2, 3];
+  TU_28.forEach((t, i) => eq(t.full.split(' ')[1], DIEU[i % 7], t.full));
+  for (let j = jdnOf(1901, 1, 1); j <= jdnOf(2099, 12, 31); j += 13) {
+    const c = fromJdn(j), i = TU_28.indexOf(tuOf(c));
+    eq((j + 1) % 7, WD[i % 7], `${c.d}/${c.m}/${c.y} ${TU_28[i].full}`);
+  }
+}
+// ---- Ngày lễ ----
+{
+  const le = (y: number, m: number, d: number) => almanac({ y, m, d }).traditional.le.map((x) => x.short);
+  eq(le(2026, 2, 17), ['Tết']);
+  eq(le(2026, 2, 16), ['Giao thừa']); // tháng Chạp năm Ất Tỵ chỉ có 29 ngày
+  eq(le(2025, 1, 28), ['Giao thừa']);
+  eq(le(2026, 9, 25), ['Trung thu']);
+  eq(le(2026, 9, 2), ['Quốc khánh']);
+  eq(le(2026, 4, 26), ['Giỗ Tổ']);
+  eq(le(2026, 12, 17), []);
+  // tháng nhuận không có lễ âm lịch: năm 2025 nhuận tháng 6 → không trùng lễ; 2028 nhuận tháng 5 → Đoan ngọ chỉ một lần
+  let doan = 0; for (let j = jdnOf(2028, 1, 1); j <= jdnOf(2028, 12, 31); j++) { const c = fromJdn(j); doan += le(c.y, c.m, c.d).includes('Đoan ngọ') ? 1 : 0; }
+  eq(doan, 1);
+  // mỗi năm âm lịch đúng một Giao thừa
+  for (let y = 1902; y <= 2098; y++) {
+    let g = 0; for (let j = jdnOf(y, 1, 10); j <= jdnOf(y, 2, 25); j++) { const c = fromJdn(j); g += leOf(c, solarToLunarVN(c.y, c.m, c.d), solarToLunarVN(...(Object.values(fromJdn(j + 1)) as [number, number, number]))).some((x) => x.short === 'Giao thừa') ? 1 : 0; }
+    eq(g, 1, `Giao thừa ${y}`);
+  }
+}
+// ---- Tham số ngày và nút đổi tháng ----
+{
+  eq(parseCivil('2026-12-16'), { y: 2026, m: 12, d: 16 });
+  eq(parseCivil('2026-2-31'), null); eq(parseCivil('2024-2-29'), { y: 2024, m: 2, d: 29 }); eq(parseCivil('2025-2-29'), null);
+  eq(parseCivil('1900-12-31'), null); eq(parseCivil('2100-1-1'), null); eq(parseCivil('abc'), null); eq(parseCivil(null), null); eq(parseCivil('2026-13-1'), null);
+  eq(addMonths({ y: 2026, m: 3, d: 31 }, 1), { y: 2026, m: 4, d: 30 });
+  eq(addMonths({ y: 2024, m: 1, d: 31 }, 1), { y: 2024, m: 2, d: 29 });
+  eq(addMonths({ y: 2026, m: 1, d: 15 }, -1), { y: 2025, m: 12, d: 15 });
+  eq(addMonths({ y: 2026, m: 12, d: 5 }, 1), { y: 2027, m: 1, d: 5 });
+}
+// ---- Sóc sát nửa đêm: cảnh báo ngày âm lịch có thể lệch một ngày với lịch in theo công thức gần đúng ----
+{
+  ok(almanac({ y: 2072, m: 12, d: 9 }).verified.warnings.some((w) => /sóc/i.test(w)), 'cảnh báo sóc 9/12/2072');
+  ok(!almanac({ y: 2026, m: 12, d: 16 }).verified.warnings.some((w) => /sóc/i.test(w)));
 }
 console.log(`OK — ${n} kiểm tra lịch pháp đạt`);

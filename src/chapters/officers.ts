@@ -4,7 +4,7 @@ import type { Stage } from '../core/stage';
 import { glowSprite, makeLabel, type Label } from '../core/util';
 import { almanac, type AlmanacResult } from '../calendar/almanac';
 import { ACTIVITIES, OFFICERS } from '../calendar/officers';
-import { addDays, jdnOf, WEEKDAYS, weekdayOf } from '../calendar/jdn';
+import { addDays, jdnOf, WEEKDAYS, weekdayOf, parseCivil } from '../calendar/jdn';
 import { BRANCHES, pillarName } from '../calendar/sexagenary';
 import { monthOfDate, termOnDate } from '../calendar/terms';
 import { btn, chip, dateBar, el, fmtDate, fmtTime, type DateBar } from '../ui';
@@ -182,7 +182,7 @@ export class Officers extends Chapter {
 
   override query(q: URLSearchParams): void {
     const d = q.get('d');
-    if (d) { const [y, m, dd] = d.split('-').map(Number); Object.assign(this.app.date, { y, m, d: dd }); this.bar.sync(); this.refresh(); this.offset = this.cur.verified.officer.monthBranch * (TAU / 12); }
+    const pd = parseCivil(d); if (pd) { Object.assign(this.app.date, pd); this.bar.sync(); this.refresh(); this.offset = this.cur.verified.officer.monthBranch * (TAU / 12); }
     if (q.get('o')) { this.sel = Number(q.get('o')); this.renderDetail(); }
     this.stage.flyTo([0, 26, 19], [0, 0.5, 0], 0);
   }

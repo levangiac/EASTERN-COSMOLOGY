@@ -1,5 +1,5 @@
 import type { Lines } from './logic';
-import { addDays, daysInMonth, todayVN } from './calendar/jdn';
+import { addDays, addMonths, daysInMonth, todayVN, YEAR_MAX, YEAR_MIN, type CivilDate } from './calendar/jdn';
 import type { DateSel } from './chapters/chapter';
 
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = ''): HTMLElementTagNameMap[K] {
@@ -71,17 +71,21 @@ export function dateBar(date: DateSel, onChange: () => void, withHour = true): D
   year.inputMode = 'numeric';
   const hour = el('select');
   for (let h = 0; h < 24; h++) hour.append(new Option(`${pad(h)}h`, String(h)));
-  const set = (c: { y: number; m: number; d: number }) => { date.y = c.y; date.m = c.m; date.d = c.d; sync(); onChange(); };
+  // Mọi nút đều đi qua đây: ra ngoài 1901–2099 (bảng âm lịch, tiết khí không phủ) thì đứng yên ở biên.
+  const set = (c: CivilDate) => {
+    if (c.y < YEAR_MIN) c = { y: YEAR_MIN, m: 1, d: 1 }; else if (c.y > YEAR_MAX) c = { y: YEAR_MAX, m: 12, d: 31 };
+    date.y = c.y; date.m = c.m; date.d = c.d; sync(); onChange();
+  };
   const sync = () => { inp.value = `${pad(date.y, 4)}-${pad(date.m)}-${pad(date.d)}`; year.value = String(date.y); hour.value = String(date.h); };
   // Đổi năm, giữ nguyên tháng/ngày (29/2 lùi về ngày cuối tháng nếu năm đích không nhuận).
   const setYear = (y: number) => {
-    if (!Number.isInteger(y) || y < 1901 || y > 2099) { sync(); return; }
+    if (!Number.isInteger(y) || y < YEAR_MIN || y > YEAR_MAX) { sync(); return; }
     set({ y, m: date.m, d: Math.min(date.d, daysInMonth(y, date.m)) });
   };
   inp.addEventListener('change', () => {
     const [y, m, d] = inp.value.split('-').map(Number);
     // Đang gõ dở (năm mới là 0002, 0020…) thì đừng ghi đè giá trị; khôi phục khi rời ô.
-    if (!y || !m || !d || y < 1901 || y > 2099) { if (document.activeElement !== inp) sync(); return; }
+    if (!y || !m || !d || y < YEAR_MIN || y > YEAR_MAX) { if (document.activeElement !== inp) sync(); return; }
     set({ y, m, d: Math.min(d, daysInMonth(y, m)) });
   });
   inp.addEventListener('blur', () => sync());
@@ -92,8 +96,9 @@ export function dateBar(date: DateSel, onChange: () => void, withHour = true): D
   row.append(
     btn('‹', () => set(addDays(date, -1)), 'sm'), btn('›', () => set(addDays(date, 1)), 'sm'),
     btn('Hôm nay', () => { const t = todayVN(); date.h = t.h; set(t); }, 'sm'),
-    btn('‹ Tháng', () => set(addDays({ y: date.y, m: date.m, d: 1 }, -1)), 'sm'),
-    btn('Tháng ›', () => set(addDays({ y: date.y, m: date.m, d: daysInMonth(date.y, date.m) }, 1)), 'sm'),
+    // Sang tháng giữ nguyên ngày trong tháng (31/3 → 30/4), như đổi năm.
+    btn('‹ Tháng', () => set(addMonths(date, -1)), 'sm'),
+    btn('Tháng ›', () => set(addMonths(date, 1)), 'sm'),
     btn('‹ Năm', () => setYear(date.y - 1), 'sm'), btn('Năm ›', () => setYear(date.y + 1), 'sm'),
   );
   const g = el('div', 'grid2');

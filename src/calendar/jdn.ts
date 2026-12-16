@@ -41,3 +41,18 @@ export function todayVN(now: Date = new Date()): CivilDate & { h: number } {
 }
 export const addDays = (c: CivilDate, n: number): CivilDate => fromJdn(jdnOf(c.y, c.m, c.d) + n);
 export const daysInMonth = (y: number, m: number): number => jdnOf(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - jdnOf(y, m, 1);
+/** Khoảng năm các bảng lịch hỗ trợ (âm lịch, tiết khí đã kiểm 1901–2099). */
+export const YEAR_MIN = 1901, YEAR_MAX = 2099;
+/** Đọc "YYYY-M-D" (tham số ?d= trên URL); trả null nếu sai định dạng, ngoài 1901–2099 hoặc ngày không có thật (vd 31/2). */
+export function parseCivil(s: string | null | undefined): CivilDate | null {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec((s ?? '').trim());
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (y < YEAR_MIN || y > YEAR_MAX || mo < 1 || mo > 12 || d < 1 || d > daysInMonth(y, mo)) return null;
+  return { y, m: mo, d };
+}
+/** Cộng n tháng, giữ ngày trong tháng (31/1 + 1 tháng → 28 hoặc 29/2). */
+export function addMonths(c: CivilDate, n: number): CivilDate {
+  const k = c.y * 12 + (c.m - 1) + n, y = Math.floor(k / 12), m = k - y * 12 + 1;
+  return { y, m, d: Math.min(c.d, daysInMonth(y, m)) };
+}

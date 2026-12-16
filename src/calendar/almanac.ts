@@ -1,10 +1,11 @@
 // Bộ máy tra lịch: tách bạch phần TÍNH TOÁN LỊCH PHÁP (kiểm chứng được) và phần DIỄN GIẢI TRUYỀN THỐNG.
-import { jdnOf, weekdayOf, WEEKDAYS, type CivilDate } from './jdn';
+import { addDays, jdnOf, utcMsFromJd, vnLocal, weekdayOf, WEEKDAYS, type CivilDate } from './jdn';
 import { ACTIVITIES, OFFICERS, officerOf, type Activity, type OfficerCalc } from './officers';
 import { findRelations, chiId, type Found } from './relations';
 import { BRANCHES, dayPillar, hourPillarAt, monthPillar, yearPillar, type Pillar } from './sexagenary';
-import { dayGod, hourGods, lunarMonthBranch, xungTuoi, type DayGod, type HourGod, type XungTuoi } from './hoangdao';
-import { solarToLunarVN } from './lunar-vn';
+import { dayGod, hourGods, lunarMonthBranch, type DayGod, type HourGod } from './hoangdao';
+import { newMoonJD, solarToLunarVN, type VnLunar } from './lunar-vn';
+import { huongXuatHanh, kyNgay, leOf, napAmOf, tuOf, xungNgay, type KyNgay, type Le, type Tu, type XungNgay } from './ngay';
 import { baziYearOf, minutesFromMidnight, monthOfDate, termOnDate, type MonthInfo, type TermInstant } from './terms';
 
 export interface AlmanacInput extends CivilDate { h?: number; birthYear?: number; activity?: Activity }
@@ -61,6 +62,7 @@ export interface AlmanacResult {
   input: AlmanacInput;
   verified: {
     jdn: number; weekday: string;
+    lunar: VnLunar;
     baziYear: number;
     year: Pillar; month: Pillar; day: Pillar; hour: Pillar | null;
     month_: MonthInfo;
@@ -81,9 +83,14 @@ export interface AlmanacResult {
       byTerm: DayGod;
     };
     hours: HourGod[];
-    xung: XungTuoi;
-    /** Người xem có thuộc tuổi xung ngày không (cần năm sinh). */
-    birthXung: 'heavy' | 'chi' | null;
+    xung: XungNgay;
+    /** Tuổi người xem so với ngày (cần năm sinh): có trong danh sách tuổi xung, có Chi đối xung, có bị thiên khắc địa xung. */
+    birthXung: { list: boolean; chi: boolean; heavy: boolean } | null;
+    tu: Tu;
+    napAm: { name: string; el: string };
+    kyDays: KyNgay[];
+    huong: { hyThan: string; taiThan: string };
+    le: Le[];
   };
 }
 
@@ -105,6 +112,9 @@ export function almanac(inp: AlmanacInput): AlmanacResult {
       + (termToday.def.kind === 'tiet' ? ` Tháng tiết khí đổi sang tháng ${BRANCHES[month_.branch].name} ngay từ đầu ngày này (quy ước lịch thông dụng); vì vậy Trực của hôm nay lặp lại Trực của hôm trước.` : ''));
     if (mins < 5) warnings.push(`Tiết khí rơi sát nửa đêm (cách ${mins} phút): kết quả phụ thuộc độ chính xác thiên văn (sai số ước tính < 1 phút nhưng chưa kiểm chứng độc lập cho mọi năm).`);
   }
+  const lun = solarToLunarVN(inp.y, inp.m, inp.d);
+  const nmWarn = newMoonNearMidnight(jdn);
+  if (nmWarn) warnings.push(nmWarn);
   if (inp.h === 23) warnings.push('Giờ Tý 23h–24h ("Tý muộn", 夜子時): trụ ngày giữ ngày dương hiện tại, Can giờ lấy theo ngày hôm sau (nối tiếp vòng 60). Phái đổi ngày từ 23h thì chuyển cả trụ ngày sang hôm sau.');
 
   const o = OFFICERS[officer.index];
@@ -113,19 +123,19 @@ export function almanac(inp: AlmanacInput): AlmanacResult {
     ? (() => { const b = ((inp.birthYear - 4) % 12 + 12) % 12; return { branch: BRANCHES[b].name, relations: findRelations([chiId(day.branch.idx), chiId(b)]), verdict: ageVerdict(day.branch.idx, b) }; })()
     : null;
 
-  const lun = solarToLunarVN(inp.y, inp.m, inp.d);
   const hoangDao = { ...dayGod(lunarMonthBranch(lun.month), day.branch.idx), lunarMonth: lun.month, leap: lun.leap, byTerm: dayGod(month_.branch, day.branch.idx) };
-  const xung = xungTuoi(day);
+  const xung = xungNgay(day);
   const birthXung = inp.birthYear === undefined ? null
     : (() => {
       const s = ((inp.birthYear - 4) % 10 + 10) % 10, b = ((inp.birthYear - 4) % 12 + 12) % 12;
       const hit = (p: Pillar) => p.stem.idx === s && p.branch.idx === b;
-      return xung.heavy.some(hit) ? 'heavy' as const : xung.chiOnly.some(hit) ? 'chi' as const : null;
+      return { list: xung.list.some(hit), chi: xung.chi.some(hit), heavy: xung.heavy.some(hit) };
     })();
+  const nx = addDays(inp, 1);
 
   return {
     input: inp,
-    verified: { jdn, weekday: WEEKDAYS[weekdayOf(jdn)], baziYear, year, month, day, hour, month_, termToday, officer, warnings },
+    verified: { jdn, weekday: WEEKDAYS[weekdayOf(jdn)], lunar: lun, baziYear, year, month, day, hour, month_, termToday, officer, warnings },
     traditional: {
       officerNote: o.summary,
       activity: inp.activity ? { id: inp.activity, label: ACTIVITIES[inp.activity], verdict: verdict(inp.activity) } : null,
@@ -133,6 +143,25 @@ export function almanac(inp: AlmanacInput): AlmanacResult {
       birth,
       dayVsMonth: findRelations([chiId(day.branch.idx), chiId(month_.branch)]),
       hoangDao, hours: hourGods(day.branch.idx), xung, birthXung,
+      tu: tuOf(inp), napAm: napAmOf(day), kyDays: kyNgay(lun), huong: huongXuatHanh(day),
+      le: leOf(inp, lun, solarToLunarVN(nx.y, nx.m, nx.d)),
     },
   };
+}
+
+/**
+ * Cảnh báo khi kỳ sóc (trăng mới) rơi sát nửa đêm đầu hoặc cuối ngày này (giờ VN): ngày mùng 1 phụ thuộc vài phút sai số,
+ * các lịch dùng công thức gần đúng (vd thuật toán Hồ Ngọc Đức) có thể lệch một ngày. Trong 1901–2099 có 6 lần lệch như vậy.
+ */
+function newMoonNearMidnight(jdn: number): string | null {
+  const k0 = Math.round((jdn - 2415021.077) / 29.530588853);
+  for (let k = k0 - 1; k <= k0 + 1; k++) {
+    const t = vnLocal(utcMsFromJd(newMoonJD(k))), tj = jdnOf(t.y, t.m, t.d), mins = t.hh * 60 + t.mm;
+    // phút tính tới nửa đêm đầu ngày `jdn` và nửa đêm cuối ngày `jdn`
+    const toStart = Math.abs((tj - jdn) * 1440 + mins), toEnd = Math.abs((tj - jdn - 1) * 1440 + mins);
+    const gap = Math.min(toStart, toEnd);
+    if (gap >= 20) continue;
+    return `Kỳ sóc lúc ${String(t.hh).padStart(2, '0')}:${String(t.mm).padStart(2, '0')} ngày ${t.d}/${t.m}/${t.y} (giờ VN), chỉ cách nửa đêm ${gap} phút: ngày mùng 1 phụ thuộc vài phút sai số, lịch dùng công thức gần đúng có thể ghi lệch một ngày quanh đây. Ứng dụng dùng chuỗi Meeus đầy đủ (sai số dưới 20 giây).`;
+  }
+  return null;
 }

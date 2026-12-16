@@ -1,3 +1,4 @@
+import { parseCivil } from '../calendar/jdn';
 import * as THREE from 'three';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
@@ -178,7 +179,7 @@ export class GanZhi extends Chapter {
 
   override query(q: URLSearchParams): void {
     const d = q.get('d');
-    if (d) { const [y, m, dd] = d.split('-').map(Number); Object.assign(this.app.date, { y, m, d: dd }); this.bar.sync(); this.refresh(); }
+    const pd = parseCivil(d); if (pd) { Object.assign(this.app.date, pd); this.bar.sync(); this.refresh(); }
     const p = q.get('p');
     if (p !== null) this.selectPillar(pillarFromIdx(Number(p)));
     this.stage.flyTo([0, -9, 36], [0, 0, 0], 0);
