@@ -1,7 +1,7 @@
 // Kiểm thử lớp lịch pháp bằng DỮ LIỆU THAM CHIẾU ĐỘC LẬP (mốc thiên văn USNO/NASA, ngày Can Chi đã biết) và các tính chất toán học.
 import assert from 'node:assert/strict';
 import { jdnOf, fromJdn, jdFromUtcMs, addDays, daysInMonth } from '../src/calendar/jdn';
-import { solarLongitudeJD, sunLongitude, deltaT, norm360 } from '../src/calendar/astronomy';
+import { solarLongitudeJD, sunLongitude, moonLongitude, deltaT, norm360 } from '../src/calendar/astronomy';
 import { utcMsFromJd } from '../src/calendar/jdn';
 import { BRANCHES, STEMS, dayPillar, hourPillar, monthPillar, pillarFromIdx, pillarFromStemBranch, pillarName, yearPillar, hourBranchOf } from '../src/calendar/sexagenary';
 import { TERMS, baziYearOf, monthOfDate, termsInYear, termOnDate } from '../src/calendar/terms';
@@ -339,5 +339,19 @@ eq(solarToLunarVN(2030, 2, 3).day, 2);
   eq(almanac({ ...gtDay, birthYear: 1966 }).traditional.birthXung, 'chi');
   eq(almanac({ ...gtDay, birthYear: 1991 }).traditional.birthXung, null);
   eq(almanac(gtDay).traditional.birthXung, null);
+}
+// ---- Kinh độ Mặt Trăng (dùng để vẽ trăng trên vành hoàng đạo): lúc sóc phải trùng kinh độ Mặt Trời ----
+{
+  let worst = 0;
+  const k0 = Math.floor((jdnOf(1950, 1, 1) - 2415021.077) / 29.530588853), k1 = Math.floor((jdnOf(2060, 1, 1) - 2415021.077) / 29.530588853);
+  for (let k = k0; k <= k1; k++) {
+    const jd = newMoonJD(k), d = Math.abs(((moonLongitude(jd) - sunLongitude(jd)) % 360 + 540) % 360 - 180);
+    worst = Math.max(worst, d);
+  }
+  console.log(`Mặt Trăng lúc sóc 1950–2060: lệch kinh độ Mặt Trời tối đa ${worst.toFixed(2)}°`);
+  ok(worst < 0.6, 'sóc: kinh độ Trăng ≈ kinh độ Mặt Trời');
+  // rằm (giữa hai kỳ sóc) Trăng gần đối xứng Mặt Trời
+  const jd = (newMoonJD(1500) + newMoonJD(1501)) / 2, e = ((moonLongitude(jd) - sunLongitude(jd)) % 360 + 360) % 360;
+  ok(Math.abs(e - 180) < 15, `vọng: góc cách ${e.toFixed(1)}°`);
 }
 console.log(`OK — ${n} kiểm tra lịch pháp đạt`);

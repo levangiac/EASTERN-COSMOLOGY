@@ -49,6 +49,23 @@ export function sunLongitude(jdUT: number): number {
 }
 
 /**
+ * Kinh độ hoàng đạo địa tâm của Mặt Trăng (độ, 0–360) tại JD(UT): 10 số hạng lớn nhất của chuỗi ELP (Meeus, ch. 47, bảng 47.A).
+ * Sai số cỡ 0,2–0,3° — đủ để đặt Mặt Trăng lên vành hoàng đạo và vẽ pha trăng, không dùng để tính ngày sóc
+ * (ngày sóc lấy từ newMoonJD, chính xác tới phút).
+ */
+export function moonLongitude(jdUT: number): number {
+  const jde = jdUT + deltaT(2000 + (jdUT - 2451545) / 365.25) / 86400;
+  const T = (jde - 2451545) / 36525;
+  const Lp = 218.3164477 + 481267.88123421 * T;
+  const D = (297.8501921 + 445267.1114034 * T) * RAD, M = (357.5291092 + 35999.0502909 * T) * RAD;
+  const Mp = (134.9633964 + 477198.8675055 * T) * RAD, F = (93.272095 + 483202.0175233 * T) * RAD;
+  const dl = 6.288774 * Math.sin(Mp) + 1.274027 * Math.sin(2 * D - Mp) + 0.658314 * Math.sin(2 * D) + 0.213618 * Math.sin(2 * Mp)
+    - 0.185116 * Math.sin(M) - 0.114332 * Math.sin(2 * F) + 0.058793 * Math.sin(2 * D - 2 * Mp) + 0.057066 * Math.sin(2 * D - M - Mp)
+    + 0.053322 * Math.sin(2 * D + Mp) + 0.045758 * Math.sin(2 * D - M);
+  return norm360(Lp + dl);
+}
+
+/**
  * Tốc độ góc tức thời của Mặt Trời (độ/ngày) theo dị thường trung bình: n·(1 + 2e·cos M).
  * Trái Đất nhanh nhất ở cận nhật (đầu tháng 1: ≈1,019°/ngày), chậm nhất ở viễn nhật (đầu tháng 7: ≈0,953°/ngày);
  * dùng hằng số 0,9856° thì mỗi vòng Newton chỉ thu hẹp sai số ~30 lần, còn dùng tốc độ này thì ~1000 lần.

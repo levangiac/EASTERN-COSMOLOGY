@@ -286,6 +286,8 @@ details.acc[open] > :not(summary) { animation: rise 0.35s var(--ease-out) both; 
 .lbl.ringchi .hz { display: block; font: 700 15px var(--han); color: #a8915a; }
 .lbl.ringchi small { display: block; font-size: 10.5px; color: #ffe2a0; letter-spacing: 0; }
 .lbl.ringchi.on { color: #f3dfa8; }
+.lbl.ringchi i { display: block; font-style: normal; font-size: 10.5px; letter-spacing: 0.06em; opacity: 0.9; }
+.callegend .sky { margin: 6px 0 0; }
 .lbl.ringchi.on .hz { color: var(--gold); text-shadow: 0 0 12px rgba(227, 189, 98, 0.8), 0 1px 3px #000; }
 .lbl.ringterm { font-size: 11px; line-height: 1.15; }
 .lbl.ringterm b { color: #ffe2a0; font-weight: 600; }
@@ -414,7 +416,7 @@ details.acc[open] > :not(summary) { animation: rise 0.35s var(--ease-out) both; 
   .lbl.hero b { font-size: 34px; }
   .lbl .s, .lbl.dir, .lbl .lg, .lbl .nm { display: none; }
   .lbl.tri .th { font-size: 0; } .lbl.tri .th.good::before { content: '✦'; font-size: 12px; }
-  .lbl.ringterm, .lbl.ringchi small { display: none; } .lbl.ringchi { font-size: 0; } .lbl.ringchi .hz { font-size: 13px; }
+  .lbl.ringterm, .lbl.ringchi small, .lbl.ringchi i { display: none; } .lbl.ringchi { font-size: 0; } .lbl.ringchi .hz { font-size: 13px; }
   .lbl.big { font-size: 12px; white-space: normal; width: 92px; }
   .lbl.line { font-size: 11px; width: auto; text-align: left; }
   .lbl.el .hz { font-size: 22px; }

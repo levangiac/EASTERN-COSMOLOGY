@@ -13,11 +13,20 @@ export const rowY = (row: number): number => (2.4 - row) * SP;
 const TITLE_Y = 3.85 * SP;
 
 const PLATE_FRONT = -0.3;
-// Vành nằm ngay sau đế và đồng tâm với đế (xem layout): bán kính ngang ló khỏi mép đế ≈ 1.5, bán kính đứng theo chiều cao đế.
-const RING_Z = -0.95, RING_Y = 1.15, RING_R = 9.1;
-/** Vành hơi dẹt theo chiều đứng để vừa khung hình mà hai bên vẫn ló ra ngoài đế. */
-const RING_SQUASH = 0.9;
+/** Bề ngang đế; đế 6 hàng có nửa đường chéo ≈ 10,6 nên vành hoàng đạo (11) ôm trọn cả bốn góc. */
+const PLATE_W = 7 * SP + 0.5;
+// Các vòng đồng tâm với đế (tâm đặt trong layout), nằm ngay sau đế:
+//   RING_R   vòng hoàng đạo: thước độ, 24 vạch tiết khí, Mặt Trời, Mặt Trăng, cung tháng
+//   R_SEASON vòng mùa – ngũ hành
+//   R_LABEL  nhãn 12 Chi và tên tiết khí trong tháng
+const RING_Z = -0.95, RING_Y = 1.15, RING_R = 11, R_SEASON = 11.6, R_LABEL = 12.15;
 const GOLD = 0xe3bd62;
+type El = 'moc' | 'hoa' | 'tho' | 'kim' | 'thuy';
+const ELEMENT_COLOR: Record<El, string> = { moc: '#4fe3a0', hoa: '#ff5b3d', tho: '#f0b83c', kim: '#c4d0ee', thuy: '#4c86ff' };
+/** [λ đầu, λ cuối, hành]: mùa bắt đầu ở tiết Lập (315°, 45°, 135°, 225°); 18° (≈ 18 ngày) trước mỗi tiết Lập là Thổ vượng. */
+const SEASONS: [number, number, El][] = [[315, 27, 'moc'], [27, 45, 'tho'], [45, 117, 'hoa'], [117, 135, 'tho'], [135, 207, 'kim'], [207, 225, 'tho'], [225, 297, 'thuy'], [297, 315, 'tho']];
+/** Chi ở giữa mùa: Tý – Đông, Mão – Xuân, Ngọ – Hạ, Dậu – Thu. */
+const CARDINAL: Partial<Record<number, [string, El]>> = { 0: ['Đông', 'thuy'], 3: ['Xuân', 'moc'], 6: ['Hạ', 'hoa'], 9: ['Thu', 'kim'] };
 
 /** Góc trên vành của kinh độ Mặt Trời λ (độ): Tý / Đông chí ở dưới, Ngọ / Hạ chí ở trên, Mão bên trái, Dậu bên phải;
  *  Mặt Trời đi theo chiều kim đồng hồ — cách vẽ vòng 12 Chi truyền thống (phương Nam ở trên). */
@@ -63,6 +72,33 @@ function radial(size = 256): THREE.CanvasTexture {
   return new THREE.CanvasTexture(c);
 }
 
+/** Kết cấu pha trăng: đĩa tối + phần sáng theo góc cách Mặt Trời `e` (rad, 0 = sóc, π = vọng); trăng non sáng bên phải. */
+function phaseTexture(size = 128): { tex: THREE.CanvasTexture; draw(e: number): void } {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d')!, tex = new THREE.CanvasTexture(c), m = size / 2, r = size * 0.42;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  let last = -1;
+  return {
+    tex,
+    draw(e: number) {
+      const q = Math.round(((e % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI) * 120) % 120;
+      if (q === last) return;
+      last = q;
+      const a = (q / 120) * 2 * Math.PI, waxing = a <= Math.PI, lit = (1 - Math.cos(a)) / 2;
+      ctx.clearRect(0, 0, size, size);
+      const glow = ctx.createRadialGradient(m, m, r * 0.9, m, m, m);
+      glow.addColorStop(0, `rgba(200,215,255,${0.25 * lit + 0.05})`); glow.addColorStop(1, 'rgba(200,215,255,0)');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#20243a'; ctx.beginPath(); ctx.arc(m, m, r, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = '#eef0ff'; ctx.beginPath(); ctx.arc(m, m, r, -Math.PI / 2, Math.PI / 2, !waxing); ctx.fill();
+      ctx.fillStyle = lit > 0.5 ? '#eef0ff' : '#20243a';
+      ctx.beginPath(); ctx.ellipse(m, m, Math.max(0.01, r * Math.abs(Math.cos(a))), r, 0, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = 'rgba(238,240,255,0.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(m, m, r, 0, 2 * Math.PI); ctx.stroke();
+      tex.needsUpdate = true;
+    },
+  };
+}
+
 export interface TileState { x: number; y: number; z: number; glow: THREE.Color | null; visible: boolean }
 
 export class AlmanacBackdrop {
@@ -82,6 +118,11 @@ export class AlmanacBackdrop {
   private termLabels: Label[] = [];
   private sunAngle = NaN;
   private sunTarget = 0;
+  private elong = 0;
+  private elongTarget = 0;
+  private moon!: THREE.Mesh;
+  private moonTex!: ReturnType<typeof phaseTexture>;
+  private elongArc!: THREE.Mesh;
   private o = new THREE.Object3D();
   private c = new THREE.Color();
 
@@ -114,9 +155,23 @@ export class AlmanacBackdrop {
   private buildRing(): THREE.Group {
     const R = RING_R, g = this.ring;
     g.position.set(0, RING_Y, RING_Z);
-    g.scale.y = RING_SQUASH;
-    const line = (r: number, w: number, op: number) => new THREE.Mesh(new THREE.RingGeometry(r - w, r + w, 360), new THREE.MeshBasicMaterial({ color: 0xc9a75a, transparent: true, opacity: op, depthWrite: false }));
-    g.add(line(R, 0.03, 0.55), line(R - 0.55, 0.012, 0.22), line(R + 0.55, 0.012, 0.16));
+    const line = (r: number, w: number, op: number, color = 0xc9a75a) => new THREE.Mesh(new THREE.RingGeometry(r - w, r + w, 360), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false }));
+    g.add(line(R, 0.03, 0.6), line(R - 0.32, 0.01, 0.25), line(R_SEASON + 0.32, 0.012, 0.2));
+    // thước độ: vạch nhỏ mỗi 5°, như mặt la bàn / bàn thiên văn
+    const minor = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x8a7a50, transparent: true, opacity: 0.55, depthWrite: false }), 72);
+    minor.frustumCulled = false;
+    for (let i = 0; i < 72; i++) {
+      const a = THREE.MathUtils.degToRad(i * 5), len = i % 2 ? 0.14 : 0.22;
+      this.o.position.set(Math.cos(a) * (R - 0.03 - len / 2), Math.sin(a) * (R - 0.03 - len / 2), 0);
+      this.o.rotation.set(0, 0, a); this.o.scale.set(len, 0.025, 1); this.o.updateMatrix(); minor.setMatrixAt(i, this.o.matrix);
+    }
+    // vòng mùa – ngũ hành: Mộc/Xuân, Hỏa/Hạ, Kim/Thu, Thủy/Đông bắt đầu ở bốn tiết Lập; Thổ vượng 18 ngày cuối mỗi mùa (tứ quý)
+    for (const [l1, l2, el] of SEASONS) {
+      const span = ((l2 - l1) % 360 + 360) % 360 - 0.8;
+      const arc = new THREE.Mesh(new THREE.RingGeometry(R_SEASON - 0.07, R_SEASON + 0.07, 32, 1, ringAngle(l1 + 0.4 + span), THREE.MathUtils.degToRad(span)),
+        new THREE.MeshBasicMaterial({ color: ELEMENT_COLOR[el], transparent: true, opacity: 0.6, depthWrite: false }));
+      g.add(arc);
+    }
     // cung của tháng dương lịch đang xem trên hoàng đạo
     const band = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: new THREE.Color(GOLD).multiplyScalar(0.9), transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }));
     band.name = 'band';
@@ -124,8 +179,8 @@ export class AlmanacBackdrop {
     const ticks = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, depthWrite: false }), 24);
     ticks.name = 'ticks'; ticks.frustumCulled = false;
     TERMS.forEach((t, i) => {
-      const len = t.kind === 'tiet' ? 0.9 : 0.5, a = ringAngle(t.lambda);
-      this.o.position.set(Math.cos(a) * (R + 0.05), Math.sin(a) * (R + 0.05), 0);
+      const len = t.kind === 'tiet' ? 0.8 : 0.45, a = ringAngle(t.lambda);
+      this.o.position.set(Math.cos(a) * (R + len / 2 - 0.1), Math.sin(a) * (R + len / 2 - 0.1), 0);
       this.o.rotation.set(0, 0, a); this.o.scale.set(len, t.kind === 'tiet' ? 0.06 : 0.04, 1); this.o.updateMatrix();
       ticks.setMatrixAt(i, this.o.matrix); ticks.setColorAt(i, this.c.set(0x7a6a40));
     });
@@ -134,23 +189,27 @@ export class AlmanacBackdrop {
     sun.name = 'sun';
     const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ color: 0xffc860, map: radial(), transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     halo.name = 'halo';
-    g.add(band, ticks, sun, halo);
-    // 12 Chi ở giữa mỗi tháng tiết khí (trung khí): Tý ở 270° … ; nhãn đặt ngoài vành để không đè lên lưới ngày
+    // Mặt Trăng (vẽ pha theo góc cách Mặt Trời) và cung bạc nối hai vầng: độ dài cung = tuổi trăng ≈ ngày âm × 12,2°
+    this.moonTex = phaseTexture();
+    this.moon = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.85), new THREE.MeshBasicMaterial({ map: this.moonTex.tex, transparent: true, depthWrite: false, toneMapped: false, color: new THREE.Color(1.25, 1.25, 1.3) }));
+    this.elongArc = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdfe6ff).multiplyScalar(0.95), transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false }));
+    g.add(minor, band, ticks, this.elongArc, sun, halo, this.moon);
+    // 12 Chi ở giữa mỗi tháng tiết khí (trung khí): Tý ở 270° … ; nhãn đặt ngoài cùng để không đè lên lưới ngày.
+    // Bốn Chi chính giữa mùa (Tý, Mão, Ngọ, Dậu) ghi thêm tên mùa theo màu hành.
     BRANCHES.forEach((b, i) => {
       const a = ringAngle(270 + 30 * i), l = makeLabel('', 'ringchi');
-      l.position.set(Math.cos(a) * (R + 1.05), Math.sin(a) * (R + 1.05), 0);
-      l.setHtml(`<span class="hz">${b.han}</span>${b.name}`);
+      l.position.set(Math.cos(a) * R_LABEL, Math.sin(a) * R_LABEL, 0);
       this.chiLabels.push(l); g.add(l);
     });
     for (let i = 0; i < 3; i++) { const l = makeLabel('', 'ringterm'); l.visible = false; this.termLabels.push(l); g.add(l); }
     return g;
   }
 
-  /** Đặt đế theo số hàng của tháng (4–6). */
+  /** Đặt đế theo số hàng của tháng (4–6); vành là đường tròn thật, đồng tâm với đế và ôm trọn cả bốn góc đế. */
   layout(rows: number): void {
+    const top = TITLE_Y + 0.75, bottom = rowY(rows - 1) - TILE / 2 - 0.4, w = PLATE_W, h = top - bottom;
     let geo = this.plateGeo.get(rows);
     if (!geo) {
-      const top = TITLE_Y + 0.95, bottom = rowY(rows - 1) - TILE / 2 - 0.55, w = 7 * SP + 0.75, h = top - bottom;
       const plate = new THREE.ExtrudeGeometry(roundedRect(w, h, 0.7), { depth: 0.25, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3, curveSegments: 12 });
       plate.translate(0, (top + bottom) / 2, PLATE_FRONT - 0.31);
       const rim = frameGeometry(w + 0.1, h + 0.1, 0.75, 0.035);
@@ -160,10 +219,7 @@ export class AlmanacBackdrop {
     }
     this.plate.geometry = geo[0];
     this.rim.geometry = geo[1];
-    // vành đồng tâm với đế (tháng 5 hàng và 6 hàng có tâm khác nhau), bán kính đứng = nửa chiều cao đế + 1.1
-    const top = TITLE_Y + 0.95, bottom = rowY(rows - 1) - TILE / 2 - 0.55;
     this.ring.position.y = (top + bottom) / 2;
-    this.ring.scale.y = ((top - bottom) / 2 + 1.1) / RING_R;
   }
 
   /** Vành tiết khí cho tháng dương lịch đang xem: cung [λ đầu tháng, λ cuối tháng], các tiết khí rơi trong tháng, tháng tiết khí hiện hành. */
@@ -174,11 +230,12 @@ export class AlmanacBackdrop {
     const inMonth = new Set(terms.map((t) => t.def.idx));
     TERMS.forEach((t, i) => this.ticks.setColorAt(i, this.c.set(inMonth.has(t.idx) ? 0xffd27a : 0x7a6a40).multiplyScalar(inMonth.has(t.idx) ? 1.6 : 1)));
     this.ticks.instanceColor!.needsUpdate = true;
-    this.chiLabels.forEach((l, i) => l.element.classList.toggle('on', i === monthBranch));
     // tên tiết khí trong tháng: trung khí trùng chỗ nhãn Chi nên ghi gộp vào nhãn Chi; tiết đặt nhãn riêng
     this.chiLabels.forEach((l, i) => {
+      l.element.classList.toggle('on', i === monthBranch);
       const khi = terms.find((t) => t.def.kind === 'khi' && Math.round(((t.def.lambda - 270 + 360) % 360) / 30) % 12 === i);
-      l.setHtml(`<span class="hz">${BRANCHES[i].han}</span>${BRANCHES[i].name}${khi ? `<small>${khi.def.vi} ${khi.vn.d}/${khi.vn.m}</small>` : ''}`);
+      const season = CARDINAL[i];
+      l.setHtml(`<span class="hz">${BRANCHES[i].han}</span>${BRANCHES[i].name}${season ? `<i style="color:${ELEMENT_COLOR[season[1]]}">${season[0]}</i>` : ''}${khi ? `<small>${khi.def.vi} ${khi.vn.d}/${khi.vn.m}</small>` : ''}`);
     });
     const tiet = terms.filter((t) => t.def.kind === 'tiet');
     this.termLabels.forEach((l, i) => {
@@ -186,15 +243,23 @@ export class AlmanacBackdrop {
       l.visible = !!t;
       if (!t) return;
       const a = ringAngle(t.def.lambda);
-      l.position.set(Math.cos(a) * (RING_R + 1.05), Math.sin(a) * (RING_R + 1.05), 0);
+      l.position.set(Math.cos(a) * R_LABEL, Math.sin(a) * R_LABEL, 0);
       l.setHtml(`<b>${t.def.vi}</b><small>${t.vn.d}/${t.vn.m}</small>`);
     });
   }
 
-  /** Kinh độ Mặt Trời của ngày đang chọn (độ). */
-  setSun(lambda: number): void {
-    this.sunTarget = ringAngle(lambda);
-    if (Number.isNaN(this.sunAngle)) this.sunAngle = this.sunTarget;
+  /** Kinh độ Mặt Trời và Mặt Trăng của ngày đang chọn (độ). */
+  setSky(sunLambda: number, moonLambda: number): void {
+    this.sunTarget = ringAngle(sunLambda);
+    this.elongTarget = THREE.MathUtils.degToRad(((moonLambda - sunLambda) % 360 + 360) % 360);
+    if (Number.isNaN(this.sunAngle)) { this.sunAngle = this.sunTarget; this.elong = this.elongTarget; this.drawElong(); }
+  }
+
+  /** Vẽ lại cung Mặt Trời → Mặt Trăng và pha trăng theo góc cách hiện tại. */
+  private drawElong(): void {
+    this.elongArc.geometry.dispose();
+    this.elongArc.geometry = new THREE.RingGeometry(RING_R - 0.5, RING_R - 0.42, 96, 1, 0, Math.max(0.001, this.elong));
+    this.moonTex.draw(this.elong);
   }
 
   update(dt: number, t: number, tiles: TileState[], todayIdx: number, calm: boolean): void {
@@ -227,6 +292,17 @@ export class AlmanacBackdrop {
     this.sunAngle += calm ? d : d * (1 - Math.exp(-6 * dt));
     const p = new THREE.Vector3(Math.cos(this.sunAngle) * RING_R, Math.sin(this.sunAngle) * RING_R, 0.02);
     this.sun.position.copy(p); this.halo.position.copy(p).setZ(0.01);
+    // Mặt Trăng đi trước Mặt Trời một góc = tuổi trăng (theo chiều λ tăng, tức chiều kim đồng hồ trên vành)
+    let de = this.elongTarget - this.elong;
+    de = Math.atan2(Math.sin(de), Math.cos(de));
+    if (Math.abs(de) > 1e-4) {
+      this.elong += calm ? de : de * (1 - Math.exp(-6 * dt));
+      this.elong = ((this.elong % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      this.drawElong();
+    }
+    const ma = this.sunAngle - this.elong;
+    this.moon.position.set(Math.cos(ma) * RING_R, Math.sin(ma) * RING_R, 0.04);
+    this.elongArc.rotation.z = ma;
     this.halo.scale.setScalar(calm ? 1 : 1 + 0.06 * Math.sin(t * 1.7));
   }
 }

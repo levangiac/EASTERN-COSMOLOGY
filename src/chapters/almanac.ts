@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Chapter, type App } from './chapter';
 import { reducedMotion, type Stage } from '../core/stage';
 import { AlmanacBackdrop, type TileState } from './almanac-backdrop';
-import { sunLongitude } from '../calendar/astronomy';
+import { moonLongitude, sunLongitude } from '../calendar/astronomy';
 import { makeLabel, type Label } from '../core/util';
 import { almanac, type AgeLevel, type AgeVerdict, type AlmanacResult } from '../calendar/almanac';
 import { ACTIVITIES, OFFICERS, PICKABLE, type Activity } from '../calendar/officers';
@@ -28,9 +28,12 @@ const TILE_HD = 0xe0a83a, TILE_HAC = 0x4a5378, TILE_DIM = 0x3a3d4e;
 const TILE_AGE: Record<AgeLevel, number> = { hop: 0x3fbf8c, ky: 0xd9584a, lan: 0xd99a2b, binh: 0x4f5368 };
 const TILE_ACT: Record<Verdict, number> = { nen: 0x3fbf8c, ky: 0xd9584a, neutral: 0x4f5368 };
 const GLOW_HD = new THREE.Color(0xffb840), GLOW_OK = new THREE.Color(0x46e0a4);
-const CAM_POS: [number, number, number] = [0, -9.8, 21.8], CAM_TARGET: [number, number, number] = [0, 0.2, 0];
+// Nhìn chếch từ dưới 31°, cách 28,4: thông số tìm bằng cách chiếu thử cả cụm vòng (đường kính nhãn ≈ 25,8) cho tháng 5 và 6 hàng
+// vào vùng nhìn 1,19 : 1 — vừa khung, chừa thanh chương ở dưới, ô lịch lớn nhất có thể và hàng ô không bị ép dẹt quá 0,8.
+const CAM_POS: [number, number, number] = [0, -17.23, 24.34], CAM_TARGET: [number, number, number] = [0, -2.6, 0];
 /** Kinh độ Mặt Trời (độ) tại một giờ VN của một ngày. */
-const lambdaAt = (y: number, m: number, d: number, hVN: number): number => sunLongitude(jdFromUtcMs(Date.UTC(y, m - 1, d, hVN - 7)));
+const jdVN = (y: number, m: number, d: number, hVN: number): number => jdFromUtcMs(Date.UTC(y, m - 1, d, hVN - 7));
+const lambdaAt = (y: number, m: number, d: number, hVN: number): number => sunLongitude(jdVN(y, m, d, hVN));
 const hex = (n: number): string => '#' + n.toString(16).padStart(6, '0');
 /** Màu theo mức hợp/kỵ tuổi: dùng chung cho chữ trên ô lịch, nút ngày và chú thích. */
 const AGE_COLOR: Record<AgeLevel, string> = { hop: '#5fe3b0', ky: '#ff7a6a', lan: '#f0b83c', binh: '#9a9db4' };
@@ -65,6 +68,8 @@ export class Almanac extends Chapter {
   tileStates: TileState[] = Array.from({ length: 42 }, () => ({ x: 0, y: 0, z: 0, glow: null, visible: false }));
   todayIdx = -1;
   starTarget = 1;
+  sunLam = 0;
+  moonLam = 0;
   /** Mật độ chữ trên ô: cỡ chữ co theo kích thước ô trên màn hình; ô nhỏ thì bớt dòng. */
   private labelK = 0;
   private labelDensity = '';
@@ -120,7 +125,9 @@ export class Almanac extends Chapter {
     const d = this.app.date;
     this.res = almanac({ ...d, birthYear: this.birthYear, activity: this.activity });
     this.buildMonth();
-    this.backdrop.setSun(lambdaAt(d.y, d.m, d.d, 12));
+    this.sunLam = lambdaAt(d.y, d.m, d.d, 12);
+    this.moonLam = moonLongitude(jdVN(d.y, d.m, d.d, 12));
+    this.backdrop.setSky(this.sunLam, this.moonLam);
     this.render();
     this.renderPersonal();
     this.renderLegend();
@@ -133,7 +140,7 @@ export class Almanac extends Chapter {
     this._pa.set(-SP / 2, 0, 0).project(cam); this._pb.set(SP / 2, 0, 0).project(cam);
     const step = Math.abs(this._pb.x - this._pa.x) * w / 2;
     const k = Math.round(THREE.MathUtils.clamp(step / 112, 0.7, 1.12) * 50) / 50;
-    const density = step < 66 ? 'tiny' : step < 88 ? 'dense' : '';
+    const density = step < 60 ? 'tiny' : step < 76 ? 'dense' : '';
     if (k === this.labelK && density === this.labelDensity) return;
     this.labelK = k; this.labelDensity = density;
     for (const l of this.labels) {
@@ -187,13 +194,19 @@ export class Almanac extends Chapter {
       const n = (v: Verdict) => cells.filter((c) => c.act === v).length;
       body = `<ul class="sws">${sw(TILE_ACT.nen, `Nên ${ACTIVITIES[this.activity].toLowerCase()}`, n('nen'))}${sw(TILE_ACT.ky, 'Kỵ', n('ky'))}${sw(TILE_ACT.neutral, 'Không nói đến', n('neutral'))}</ul><p class="sub">Chỉ theo Trực của ngày.</p>`;
     }
-    this.legend.innerHTML = body + `<details class="howto"><summary>Trong mỗi ô có gì?</summary><ul>
+    const lun = solarToLunarVN(d.y, d.m, d.d), el = Math.round(((this.moonLam - this.sunLam) % 360 + 360) % 360);
+    const sky = `<p class="sub sky">Ngày ${d.d}/${d.m}: <b style="color:${HD_COLOR}">☉</b> Mặt Trời ở ${this.sunLam.toFixed(1)}° · <b>☾</b> trăng mùng ${lun.day}, đi trước Mặt Trời ${el}° (cung bạc trên vành).</p>`;
+    this.legend.innerHTML = body + sky + `<details class="howto"><summary>Trong mỗi ô có gì?</summary><ul>
         <li><b>Số lớn</b>: ngày dương lịch; <b>số nhỏ</b> bên cạnh: ngày âm lịch (mùng 1 ghi kèm tháng, mùng 1 và rằm tô vàng).</li>
         <li><b>Dòng giữa</b>: thần trực ngày, <span style="color:${HD_COLOR}">✦ vàng</span> là hoàng đạo.</li>
         <li><b>Dòng dưới</b>: Trực của ngày; ngày có tiết khí ghi thêm tên tiết, kèm viên kim cương sáng ở góc ô.</li>
         <li>Chữ màu nhỏ cuối ô: hợp/kỵ tuổi và nên ✓ / kỵ ✕ việc định làm (khi đã nhập ở mục Cá nhân hoá).</li>
         <li>Ngày hôm nay có số khoanh vàng và khung sáng; ô đang chọn nổi cao hơn.</li>
-        <li><b>Vành ngoài</b>: đường hoàng đạo chia 24 tiết khí (vạch dài: tiết mở đầu tháng, vạch ngắn: trung khí), Tý / Đông chí ở dưới, Ngọ / Hạ chí ở trên. <span style="color:${HD_COLOR}">Mặt Trời</span> nằm đúng kinh độ của ngày đang chọn; cung sáng là đoạn Mặt Trời đi qua trong tháng dương lịch này; Chi sáng là tháng tiết khí hiện hành (dùng để tính Trực và trụ tháng).</li></ul></details>`;
+      </ul><p class="sub" style="margin:6px 0 2px"><b>Các vòng tròn quanh lịch</b> (đồng tâm, từ trong ra):</p><ul>
+        <li><b>Vòng hoàng đạo</b> 360°: thước chia mỗi 5°, 24 vạch tiết khí (vạch dài: tiết mở đầu tháng, vạch ngắn: trung khí); Tý / Đông chí ở dưới, Ngọ / Hạ chí ở trên, Mặt Trời đi theo chiều kim đồng hồ. <span style="color:${HD_COLOR}">☉ Mặt Trời</span> ở đúng kinh độ của ngày đang chọn; cung vàng là đoạn Mặt Trời đi trong tháng dương lịch này.</li>
+        <li><b>☾ Mặt Trăng</b> trên cùng vòng, vẽ đúng pha. <b>Cung bạc</b> nối Mặt Trăng với Mặt Trời: Trăng đi nhanh hơn ~12,2°/ngày nên độ dài cung chính là tuổi trăng — mùng 1 hai vầng trùng nhau (sóc), rằm đối nhau (vọng). Đây là lý do ngày âm lịch đi theo Mặt Trăng, còn tháng tiết khí đi theo Mặt Trời.</li>
+        <li><b>Vòng mùa – ngũ hành</b>: <span style="color:#4fe3a0">Mộc</span> Xuân, <span style="color:#ff5b3d">Hỏa</span> Hạ, <span style="color:#c4d0ee">Kim</span> Thu, <span style="color:#4c86ff">Thủy</span> Đông, mỗi mùa bắt đầu ở tiết Lập; <span style="color:#f0b83c">Thổ</span> vượng khoảng 18 ngày cuối mỗi mùa (tứ quý).</li>
+        <li><b>12 Chi</b> ngoài cùng, đặt ở giữa mỗi tháng tiết khí; Chi sáng là tháng tiết khí hiện hành (dùng để tính Trực và trụ tháng).</li></ul></details>`;
   }
 
   private buildMonth(): void {
