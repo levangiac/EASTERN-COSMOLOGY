@@ -65,20 +65,21 @@ export const PALACE_INFO: Record<PalaceId, string> = {
 
 /** Những chỗ các trường phái / sách khác nhau, hoặc ứng dụng chọn một quy ước. */
 export const VARIANTS: string[] = [
-  'Hỏa Tinh – Linh Tinh: ứng dụng dùng cách phổ biến trong giáo trình tiếng Việt (khởi cung theo Chi năm; Dương nam–Âm nữ: Hỏa thuận, Linh nghịch; Âm nam–Dương nữ: ngược lại). Đắc Lộc đổi cung khởi của tuổi Tỵ–Dậu–Sửu thành Tuất–Mão; Việt Viêm Tử cho cả hai đếm thuận không phân âm dương; Nguyễn Mạnh Long an theo năm sinh, không đếm giờ.',
-  'Tứ hóa theo Can năm: ứng dụng dùng một bảng phổ biến (Nam phái). Một số sách ghi khác ở vài Can (như Canh, Mậu, Nhâm, Quý); chưa đối chiếu từng sách.',
-  'Thiên Khôi – Thiên Việt: Can Canh ở đây dùng cùng cặp Sửu–Mùi với Giáp, Mậu; một số sách xếp Canh cùng Tân (Ngọ–Dần).',
+  'Hỏa Tinh – Linh Tinh: ứng dụng dùng cách phổ biến trong giáo trình tiếng Việt (khởi cung theo Chi năm; Dương nam–Âm nữ: Hỏa thuận, Linh nghịch; Âm nam–Dương nữ: ngược lại). Đắc Lộc đổi cung khởi của tuổi Tỵ–Dậu–Sửu thành Tuất–Mão; Việt Viêm Tử cho cả hai đếm thuận không phân âm dương; Nguyễn Mạnh Long an theo năm sinh, không đếm giờ. 《紫微斗數全書》 chỉ cho cặp cung khởi (寅午戌人丑卯方…), không nói đếm theo giờ hay chiều thuận nghịch.',
+  'Tứ hóa theo Can năm: bảng của ứng dụng khớp khẩu quyết 《紫微斗數全書》 ở 39/40 ô. Chỗ khác duy nhất: Nhâm hóa Khoa, ứng dụng dùng Tả Phụ, còn 全書 ghi Thiên Phủ (壬梁紫府武). Mậu hóa Khoa thì 全書 chỉ ghi 弼 (Hữu Bật). Sách đời sau còn ghi khác ở Canh, Mậu, Quý; sách tiếng Việt chưa đối chiếu.',
+  'Thiên Khôi – Thiên Việt: Can Canh dùng cặp Sửu–Mùi cùng Giáp, Mậu, theo 《紫微斗數全書》 (甲戊庚牛羊…六辛逢虎馬). Một số sách xếp Canh cùng Tân (Ngọ–Dần) theo khẩu quyết quý nhân của Tử Bình.',
   'Giờ Tý 23h–24h: tính theo ngày âm của ngày sinh (phái "Tý muộn", 夜子時). Phái đổi ngày từ 23h lấy ngày hôm sau, có thể đổi Cục, Tử Vi và các sao an theo ngày.',
-  'Tháng nhuận: sinh từ ngày 16 trở đi tính sang tháng sau; có phái tính theo tháng nhuận như tháng thường trước đó.',
+  'Tháng nhuận: sinh từ ngày 16 trở đi tính sang tháng sau. Có phái tính cả tháng nhuận như tháng thường trước đó; 《紫微斗數全書》 lại tính cả tháng nhuận sang tháng sau (閏月正月生者要在二月內起安身命).',
   'Năm sinh theo năm âm lịch (Tết), khác với Tử Bình (Lập xuân). Đại hạn tính theo tuổi mụ (sinh ra là 1 tuổi).',
-  'Tiểu hạn: ứng dụng dùng cách Việt Nam (khởi cung 1 tuổi theo nhóm Chi năm, nam thuận nữ nghịch); các phái khác an Tiểu hạn theo cách khác.',
+  'Vòng Trường Sinh: ứng dụng đi thuận với Dương nam – Âm nữ, nghịch với Âm nam – Dương nữ (cách của sách tiếng Việt). 《紫微斗數全書》 ghi 男命順數、女命逆數, tức chỉ xét giới tính; hai cách cho kết quả khác nhau với Âm nam và Dương nữ.',
+  'Tiểu hạn: ứng dụng dùng cách Việt Nam (khởi cung 1 tuổi theo nhóm Chi năm, nam thuận nữ nghịch), trùng với khẩu quyết 安小限 của 《紫微斗數全書》; các phái khác an Tiểu hạn theo cách khác.',
   'Tuần và Triệt là cách an đặc trưng của Việt Nam; sách Trung Hoa không dùng cặp này theo cùng nghĩa.',
 ];
 
 /** Phần ứng dụng chưa làm (để người dùng không tưởng là đã đủ). */
 export const NOT_INCLUDED: string[] = [
-  'Độ sáng của chính tinh (Miếu, Vượng, Đắc, Bình, Hãm): không tìm được bảng đầy đủ dạng chữ từ hai nguồn độc lập, và các phái chia mức khác nhau (Tân Biên 5 mức, Chân Thuyên chỉ 2 mức) nên chưa đưa vào thay vì chép từ trí nhớ.',
-  'Một số phụ tinh khác (Thiên Quan, Thiên Phúc, Đào Hoa, Thiên Đức, Nguyệt Đức, vòng Lưu Hà…) và Lục bại tinh theo cách an riêng của từng phái.',
+  'Độ sáng của chính tinh (Miếu, Vượng, Đắc, Bình, Hãm): 《紫微斗數全書》 có hai bảng (lưới ở quyển 2, dòng từng sao ở quyển 3), khớp nhau trừ 2 ô, đã chép vào tài liệu đối chiếu của dự án. Chưa đưa lên lá số vì sách tiếng Việt chia mức khác (Tân Biên 5 mức, Chân Thuyên 2 mức) và chưa đối chiếu được bảng tiếng Việt.',
+  'Một số phụ tinh khác (Thiên Quan, Thiên Phúc, Đào Hoa, Thiên Thương, Thiên Sứ, Thai Phụ, Phong Cáo, Thiên Đức, Nguyệt Đức, Giải Thần, Đẩu Quân, Lưu Hà…) và Lục bại tinh theo cách an riêng của từng phái.',
   'Lưu tháng–ngày–giờ, Cung hóa (Phi hóa), Tiểu hạn theo các cách khác ngoài một cách đã chọn, và các sao lưu khác ngoài Thái Tuế, Lộc Tồn, Kình, Đà, Tứ hóa.',
   'Phần luận đoán: ứng dụng chỉ nêu ý nghĩa tóm lược của sao và cung, không ghép các sao thành lời tiên đoán.',
 ];

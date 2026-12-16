@@ -49,7 +49,7 @@ export const HOA: Record<HoaId, { name: string; han: string }> = {
   loc: { name: 'Hóa Lộc', han: '化祿' }, quyen: { name: 'Hóa Quyền', han: '化權' }, khoa: { name: 'Hóa Khoa', han: '化科' }, ky: { name: 'Hóa Kỵ', han: '化忌' },
 };
 
-/** Tứ hóa theo Can năm sinh: [Lộc, Quyền, Khoa, Kỵ]. Quy ước phổ biến; có dị bản ở Canh, Mậu, Nhâm, Quý (xem VARIANTS). */
+/** Tứ hóa theo Can năm sinh: [Lộc, Quyền, Khoa, Kỵ]. Khớp 《紫微斗數全書》 trừ Nhâm hóa Khoa (全書: Thiên Phủ); có dị bản ở Canh, Mậu, Nhâm, Quý (xem VARIANTS, docs/tu-vi-doi-chieu.md). */
 export const TU_HOA: string[][] = [
   ['liemtrinh', 'phaquan', 'vukhuc', 'thaiduong'],   // Giáp
   ['thienco', 'thienluong', 'tuvi', 'thaiam'],       // Ất
@@ -188,8 +188,8 @@ export function tuvi(inp: TuviInput): TuviChart {
   const lun = solarToLunarVN(inp.y, inp.m, inp.d);
   let monthUsed = lun.month;
   if (lun.leap) {
-    if (lun.day > 15) { monthUsed = lun.month === 12 ? 1 : lun.month + 1; warnings.push(`Sinh trong tháng ${lun.month} nhuận, từ ngày 16: tính sang tháng ${monthUsed} (quy ước phổ biến; có phái tính theo tháng ${lun.month} cả tháng nhuận).`); }
-    else warnings.push(`Sinh trong tháng ${lun.month} nhuận, ngày 1–15: tính theo tháng ${lun.month} (quy ước phổ biến).`);
+    if (lun.day > 15) { monthUsed = lun.month === 12 ? 1 : lun.month + 1; warnings.push(`Sinh trong tháng ${lun.month} nhuận, từ ngày 16: tính sang tháng ${monthUsed} (quy ước phổ biến; có phái tính theo tháng ${lun.month} cả tháng nhuận, 《紫微斗數全書》 thì tính cả tháng nhuận sang tháng sau).`); }
+    else warnings.push(`Sinh trong tháng ${lun.month} nhuận, ngày 1–15: tính theo tháng ${lun.month} (quy ước phổ biến; 《紫微斗數全書》 tính cả tháng nhuận sang tháng sau, khi đó Mệnh, Thân và các sao theo tháng sẽ dời một cung).`);
   }
   if (inp.h === 23) warnings.push('Giờ Tý 23h–24h: tính theo ngày âm lịch của ngày sinh (phái "Tý muộn"). Phái đổi ngày từ 23h dùng ngày hôm sau; khi đó Cục–Tử Vi và các sao theo ngày có thể khác.');
   if (inp.y < 1968) warnings.push('Trước 1968 Việt Nam từng dùng hai múi giờ khác nhau (Bắc/Nam); giờ sinh theo giờ địa phương thời đó có thể lệch giờ UTC+7 tới 1 giờ.');

@@ -1,7 +1,7 @@
 // Kiểm thử lá số Tử Vi bằng các sự thật ĐỘC LẬP với mã: bảng "đồng cung" kinh điển của 14 chính tinh, bảng Tử Vi theo Cục,
 // kiểm chéo nạp âm (bảng tên ↔ công thức số), các ví dụ trong giáo trình, và các tính chất cấu trúc của lá số.
 import assert from 'node:assert/strict';
-import { PALACES, STARS, STAR, NAP_AM, napAm, napAmElementByNumbers, tuViPosition, tuvi, tamPhuong, palaceStem, TU_HOA, flowYear, THAI_TUE_RING, LOC_TON, type Gender } from '../src/calendar/tuvi';
+import { PALACES, STARS, STAR, NAP_AM, napAm, napAmElementByNumbers, tuViPosition, tuvi, tamPhuong, palaceStem, TU_HOA, flowYear, THAI_TUE_RING, LOC_TON, KHOI_VIET, THIEN_MA, HOA_LINH_START, TRIET, TIEU_HAN_START, TRUONG_SINH_START, MENH_CHU, THAN_CHU, BAC_SI_RING, type Gender } from '../src/calendar/tuvi';
 import { BRANCHES, mod, pillarFromIdx, pillarFromStemBranch } from '../src/calendar/sexagenary';
 import { jdnOf, fromJdn } from '../src/calendar/jdn';
 
@@ -32,6 +32,23 @@ for (let d = 1; d <= 30; d++) eq(tuViPosition(2, d).pos, mod(d % 2 ? (d + 1) / 2
 for (const c of [2, 3, 4, 5, 6]) for (let q = 1; q <= 30 / c; q++) eq(tuViPosition(c, q * c).pos, mod(2 + q - 1, 12));
 // Ngày liền nhau không bao giờ cách quá 1 cung... trừ khi qua ranh nhóm; kiểm: sau c ngày Tử Vi tiến đúng 1 cung
 for (const c of [2, 3, 4, 5, 6]) for (let d = 1; d + c <= 30; d++) eq(mod(tuViPosition(c, d + c).pos - tuViPosition(c, d).pos, 12), 1, `Cục ${c} ngày ${d}`);
+
+// ---- Đối chiếu nguyên văn 《紫微斗數全書》 quyển 2 (Wikisource) — xem docs/tu-vi-doi-chieu.md ----
+// Năm bảng 起紫微 (水二局…火六局) chép thành chuỗi: ký tự thứ d = Chi của Tử Vi ngày d. '?' = chỗ bản chép hỏng:
+// 木三局 ô Dần ghi 「初三、初九」 (初九 đã có ở ô Thìn, thiếu 初五 → chép nhầm 五 thành 九); 金四局 không ghi ngày 30.
+const QS_TUVI: Record<number, string> = {
+  2: '丑寅寅卯卯辰辰巳巳午午未未申申酉酉戌戌亥亥子子丑丑寅寅卯卯辰',
+  3: '辰丑寅巳?卯午卯辰未辰巳申巳午酉午未戌未申亥申酉子酉戌丑戌亥',
+  4: '亥辰丑寅子巳寅卯丑午卯辰寅未辰巳卯申巳午辰酉午未巳戌未申午?',
+  5: '午亥辰丑寅未子巳寅卯申丑午卯辰酉寅未辰巳戌卯申巳午亥辰酉午未',
+  6: '酉午亥辰丑寅戌未子巳寅卯亥申丑午卯辰子酉寅未辰巳丑戌卯申巳午',
+};
+const HZ = '子丑寅卯辰巳午未申酉戌亥';
+let qsChecked = 0;
+for (const c of [2, 3, 4, 5, 6]) [...QS_TUVI[c]].forEach((ch, i) => { if (ch !== '?') { eq(tuViPosition(c, i + 1).pos, HZ.indexOf(ch), `全書 Cục ${c} ngày ${i + 1}`); qsChecked++; } });
+eq(qsChecked, 148);
+// 「如是正月初一生者是火局，酉宮起初一日，就從酉宮起紫微」
+eq(tuViPosition(6, 1).pos, B('Dậu'));
 
 // ---- bảng "đồng cung" kinh điển của chính tinh (nguồn: giáo trình Tử Vi, độc lập với công thức trong mã) ----
 const PAIRS: Record<string, [string, string][]> = {
@@ -266,6 +283,44 @@ for (const ch of charts) {
 }
 // Tiểu hạn 1 tuổi: Dần Ngọ Tuất → Thìn; Thân Tý Thìn → Tuất; Tỵ Dậu Sửu → Mùi; Hợi Mão Mùi → Sửu
 eq([1998, 1984, 1989, 1983].map((y) => flowYear(byYear(y, 'nam'), y).tieuHan), [B('Thìn'), B('Tuất'), B('Mùi'), B('Sửu')]);
+
+// ---- Bảng an sao ↔ khẩu quyết 《紫微斗數全書》 quyển 2 (chép tay từ nguyên văn; chỗ app chọn khác được khai báo rõ) ----
+{
+  const C = (s: string) => [...s].map((ch) => HZ.indexOf(ch));
+  // 「甲生祿存在寅宮，乙生在卯丙戊巳，丁己祿存停午方，庚祿居申辛祿酉，壬祿在亥癸祿子」
+  eq(LOC_TON, C('寅卯巳午巳午申酉亥子'));
+  // 「甲戊庚牛羊，乙己鼠猴鄉，六辛逢虎馬，壬癸兔蛇藏，丙丁豬[雞]位」— Wikisource chép 豬狗; các bản khác và mọi sách đời sau ghi 豬雞 (Hợi–Dậu)
+  eq(KHOI_VIET.map(([k, v]) => [k, v].sort((a, b) => a - b)), ['丑未', '子申', '酉亥', '酉亥', '丑未', '子申', '丑未', '寅午', '卯巳', '卯巳'].map(C));
+  // 「寅午戌人馬居申，申子辰人馬居寅，巳酉丑人馬居亥，亥卯未人馬居巳」(chỉ số theo Chi mod 4: Tý, Sửu, Dần, Mão)
+  eq(THIEN_MA, C('寅亥申巳'));
+  // 「寅午戌人丑卯方，申子辰人寅戌揚，巳酉丑人卯戌位，亥卯未人酉戌房」— cung khởi [Hỏa, Linh]; 全書 không nói chiều đếm theo giờ
+  eq(HOA_LINH_START, [C('寅戌'), C('卯戌'), C('丑卯'), C('酉戌')]);
+  // 截路空亡: 「甲己申酉宮，乙庚午未宮，丙辛辰巳宮，丁壬寅卯宮，戊癸子丑宮」
+  eq(TRIET, [C('申酉'), C('午未'), C('辰巳'), C('寅卯'), C('子丑')]);
+  // 「寅午戌人起辰宮，申子辰人自戌宮，巳酉丑人起未宮，亥卯未人起丑宮」(小限, nam thuận nữ nghịch)
+  eq(TIEU_HAN_START, C('戌未辰丑'));
+  // 長生: 「火局命寅…木局命亥…水局命申…金局命巳…土局命申」
+  eq(TRUONG_SINH_START, { hoa: B('Dần'), moc: B('Hợi'), thuy: B('Thân'), kim: B('Tỵ'), tho: B('Thân') });
+  // 安命主 / 安身主
+  eq(MENH_CHU, ['thamlang', 'cumon', 'locton', 'vankhuc', 'liemtrinh', 'vukhuc', 'phaquan', 'vukhuc', 'liemtrinh', 'vankhuc', 'locton', 'cumon']);
+  eq(THAN_CHU.slice(0, 6), ['hoatinh', 'thientuong', 'thienluong', 'thiendong', 'vanxuong', 'thienco']);
+  // 博士 力士 青龍 小耗 將軍 奏書 蜚廉 喜神 病符 天耗(Đại Hao) 伏兵 官府
+  eq(BAC_SI_RING, ['Bác Sĩ', 'Lực Sĩ', 'Thanh Long', 'Tiểu Hao', 'Tướng Quân', 'Tấu Thư', 'Phi Liêm', 'Hỷ Thần', 'Bệnh Phù', 'Đại Hao', 'Phục Binh', 'Quan Phủ']);
+  // 「假如己丑流年流祿在午、流羊在未、流陀在巳」
+  const f = flowYear(byYear(1990, 'nam'), 2009); // 2009 = Kỷ Sửu
+  eq([f.luuLocTon, f.luuKinhDuong, f.luuDaLa], C('午未巳'));
+  // Tứ hóa: 「甲廉破武陽…乙機梁紫月…丙同機昌廉…丁月同機巨…戊貪月弼機…己武貪梁曲…庚日武陰同…辛巨陽曲昌…壬梁紫府武…癸破巨陰貪」
+  const QS_HOA = [['liemtrinh', 'phaquan', 'vukhuc', 'thaiduong'], ['thienco', 'thienluong', 'tuvi', 'thaiam'], ['thiendong', 'thienco', 'vanxuong', 'liemtrinh'],
+    ['thaiam', 'thiendong', 'thienco', 'cumon'], ['thamlang', 'thaiam', 'huubat', 'thienco'], ['vukhuc', 'thamlang', 'thienluong', 'vankhuc'],
+    ['thaiduong', 'vukhuc', 'thaiam', 'thiendong'], ['cumon', 'thaiduong', 'vankhuc', 'vanxuong'], ['thienluong', 'tuvi', 'thienphu', 'vukhuc'],
+    ['phaquan', 'cumon', 'thaiam', 'thamlang']];
+  // Chỗ app cố ý khác 全書 (phải khớp danh sách trong docs/tu-vi-doi-chieu.md): Nhâm hóa Khoa dùng Tả Phụ thay Thiên Phủ.
+  const DEVIATE = new Set(['8.2']);
+  for (let s = 0; s < 10; s++) for (let k = 0; k < 4; k++) {
+    if (DEVIATE.has(`${s}.${k}`)) ok(TU_HOA[s][k] !== QS_HOA[s][k], `dị bản đã khai báo ${s}.${k}`);
+    else eq(TU_HOA[s][k], QS_HOA[s][k], `Tứ hóa Can ${s} hóa ${k}`);
+  }
+}
 
 // ---- Tam phương tứ chính ----
 eq(tamPhuong(B('Dần')), { self: 2, doi: 8, hoi: [6, 10] }); // Dần: đối Thân; hội Ngọ, Tuất
