@@ -7,7 +7,7 @@ import { BRANCHES, STEMS, dayPillar, hourPillar, monthPillar, pillarFromIdx, pil
 import { TERMS, baziYearOf, monthOfDate, termsInYear, termOnDate } from '../src/calendar/terms';
 import { OFFICERS, officerOf } from '../src/calendar/officers';
 import { INSTANCES, RELATION_TYPES, chiId, canId, findRelations, instancesOf } from '../src/calendar/relations';
-import { almanac } from '../src/calendar/almanac';
+import { almanac, ageVerdict } from '../src/calendar/almanac';
 import { newMoonJD, solarToLunarVN, createLunarCalendar } from '../src/calendar/lunar-vn';
 import { lunarOfChineseIntl } from '../src/lunar';
 
@@ -154,6 +154,32 @@ eq([pillarName(a.verified.year), pillarName(a.verified.month), pillarName(a.veri
 eq(a.verified.weekday, 'Thứ bảy'); // 10/02/2024 là thứ bảy
 eq(a.traditional.birth!.branch, 'Tý'); ok(a.traditional.birth!.relations.some((f) => f.type.kind === 'hinh' || f.type.kind === 'khac' || f.type.kind === 'sinh'));
 eq(almanac({ y: 2026, m: 11, d: 19 }).verified.weekday, 'Thứ năm');
+
+// ---- Ngày so với tuổi (Chi ngày ↔ Chi năm sinh) ----
+{
+  const C = (name: string) => BRANCHES.findIndex((b) => b.name === name);
+  const lv = (day: string, age: string) => ageVerdict(C(day), C(age)).level;
+  // tuổi Ngọ: Mùi lục hợp; Dần, Tuất tam hợp; Tý xung; Sửu hại; Mão phá; Ngọ tự hình; còn lại bình thường (Tỵ chỉ là tam hội: không tính)
+  eq(['Mùi', 'Dần', 'Tuất', 'Tý', 'Sửu', 'Mão', 'Ngọ', 'Thân', 'Dậu', 'Hợi', 'Thìn', 'Tỵ'].map((d) => lv(d, 'Ngọ')),
+    ['hop', 'hop', 'hop', 'ky', 'ky', 'ky', 'ky', 'binh', 'binh', 'binh', 'binh', 'binh']);
+  eq(ageVerdict(C('Tý'), C('Ngọ')).label, 'Kỵ tuổi (xung)');
+  eq(lv('Hợi', 'Dần'), 'lan', 'Dần–Hợi vừa lục hợp vừa lục phá');
+  eq(lv('Thân', 'Tỵ'), 'lan', 'Tỵ–Thân vừa lục hợp vừa phá, hình');
+  eq(ageVerdict(C('Thân'), C('Dần')).tags.map((t) => t.kind), ['xung', 'hinh'], 'Dần–Thân: xung nặng hơn hình, xếp trước');
+  eq(ageVerdict(C('Tỵ'), C('Dần')).label, 'Kỵ tuổi (hình)', 'Dần–Tỵ: hình xếp trước hại');
+  eq(lv('Tý', 'Tý'), 'binh', 'Tý không tự hình');
+  for (let a = 0; a < 12; a++) {
+    const all = Array.from({ length: 12 }, (_, d) => ageVerdict(d, a));
+    // mỗi tuổi có đúng 3 ngày có "hợp" (1 lục hợp + 2 tam hợp) và đúng 1 ngày xung (cách 6)
+    eq(all.filter((v) => v.level === 'hop' || v.level === 'lan').length, 3, `3 Chi hợp tuổi ${a}`);
+    eq(all.map((v, d) => v.tags.some((t) => t.kind === 'xung') ? d : -1).filter((d) => d >= 0), [(a + 6) % 12], `xung tuổi ${a}`);
+    // quan hệ đối xứng: ngày A với tuổi B cùng mức như ngày B với tuổi A
+    for (let d = 0; d < 12; d++) eq(ageVerdict(d, a).level, ageVerdict(a, d).level, `đối xứng ${d}–${a}`);
+  }
+  // nối vào almanac: 2/12/2026 là ngày Tuất, tuổi Canh Ngọ (1990) → hợp (tam hợp Dần Ngọ Tuất)
+  const v = almanac({ y: 2026, m: 12, d: 2, birthYear: 1990 }).traditional.birth!.verdict;
+  eq([v.level, v.tags[0].kind], ['hop', 'tamhop']);
+}
 
 // ---- Âm lịch Việt Nam (UTC+7) ----
 // Kỳ sóc. (1) Ví dụ có lời giải của Meeus (49.a): sóc tháng 2/1977, k = −283 so với 2000 ⇒ JDE 2443192.65118 (TT).

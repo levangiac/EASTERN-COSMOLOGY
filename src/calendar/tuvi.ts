@@ -2,6 +2,7 @@
 // Chỉ là số học theo quy tắc an sao của trường phái Việt Nam phổ biến; không có lời đoán ở đây (xem STAR_INFO / PALACE_INFO cho phần diễn giải).
 // Vị trí = chỉ số Địa chi 0..11 (0 = Tý … 11 = Hợi). Trên lá số, chiều THUẬN (kim đồng hồ) là chiều tăng chỉ số: Tỵ→Ngọ→Mùi→Thân…
 import { solarToLunarVN } from './lunar-vn';
+import { addDays } from './jdn';
 import { BRANCHES, STEMS, mod, monthPillar, pillarFromStemBranch, yearPillar, type ElementKey, type Pillar } from './sexagenary';
 
 export type Gender = 'nam' | 'nu';
@@ -107,8 +108,11 @@ export function tuViPosition(cuc: number, day: number): { pos: number; n: number
 
 /** Lộc Tồn theo Can năm: Giáp Dần, Ất Mão, Bính·Mậu Tỵ, Đinh·Kỷ Ngọ, Canh Thân, Tân Dậu, Nhâm Hợi, Quý Tý. */
 export const LOC_TON = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0];
-/** [Thiên Khôi, Thiên Việt] theo Can năm: Giáp·Mậu·Canh Sửu–Mùi; Ất·Kỷ Tý–Thân; Bính·Đinh Hợi–Dậu; Tân Ngọ–Dần; Nhâm·Quý Mão–Tỵ. */
-export const KHOI_VIET: [number, number][] = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [1, 7], [6, 2], [3, 5], [3, 5]];
+/**
+ * [Thiên Khôi, Thiên Việt] theo Can năm: Giáp·Mậu Sửu–Mùi; Ất·Kỷ Tý–Thân; Bính·Đinh Hợi–Dậu; Canh·Tân Ngọ–Dần; Nhâm·Quý Mão–Tỵ.
+ * Canh theo sách Việt (Tân Biên, Nghiệm Lý); 《紫微斗數全書》 xếp Canh cùng Giáp Mậu ở Sửu–Mùi (xem VARIANTS).
+ */
+export const KHOI_VIET: [number, number][] = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [6, 2], [6, 2], [3, 5], [3, 5]];
 /** Thiên Mã theo Chi năm (nhóm Chi cách nhau 4): Dần·Ngọ·Tuất Thân; Thân·Tý·Thìn Dần; Tỵ·Dậu·Sửu Hợi; Hợi·Mão·Mùi Tỵ. Chỉ số theo (Chi mod 4). */
 export const THIEN_MA = [2, 11, 8, 5];
 /** [cung khởi Hỏa Tinh, cung khởi Linh Tinh] theo (Chi năm mod 4): 0 = Thân·Tý·Thìn, 1 = Tỵ·Dậu·Sửu, 2 = Dần·Ngọ·Tuất, 3 = Hợi·Mão·Mùi. */
@@ -185,13 +189,15 @@ const bn = (i: number): string => BRANCHES[mod(i, 12)].name;
 
 export function tuvi(inp: TuviInput): TuviChart {
   const warnings: string[] = [];
-  const lun = solarToLunarVN(inp.y, inp.m, inp.d);
+  // Ngày mới bắt đầu từ giờ Tý (23h), theo sách Việt (Tân Biên: "từ 23 giờ (ngày hôm trước)"; Nghiệm Lý: "Tí là khởi điểm ngày hôm sau").
+  const day = inp.h === 23 ? addDays(inp, 1) : { y: inp.y, m: inp.m, d: inp.d };
+  const lun = solarToLunarVN(day.y, day.m, day.d);
   let monthUsed = lun.month;
   if (lun.leap) {
     if (lun.day > 15) { monthUsed = lun.month === 12 ? 1 : lun.month + 1; warnings.push(`Sinh trong tháng ${lun.month} nhuận, từ ngày 16: tính sang tháng ${monthUsed} (quy ước phổ biến; có phái tính theo tháng ${lun.month} cả tháng nhuận, 《紫微斗數全書》 thì tính cả tháng nhuận sang tháng sau).`); }
     else warnings.push(`Sinh trong tháng ${lun.month} nhuận, ngày 1–15: tính theo tháng ${lun.month} (quy ước phổ biến; 《紫微斗數全書》 tính cả tháng nhuận sang tháng sau, khi đó Mệnh, Thân và các sao theo tháng sẽ dời một cung).`);
   }
-  if (inp.h === 23) warnings.push('Giờ Tý 23h–24h: tính theo ngày âm lịch của ngày sinh (phái "Tý muộn"). Phái đổi ngày từ 23h dùng ngày hôm sau; khi đó Cục–Tử Vi và các sao theo ngày có thể khác.');
+  if (inp.h === 23) warnings.push(`Giờ Tý 23h–24h: ngày mới bắt đầu từ giờ Tý, nên tính theo ngày âm của hôm sau (${day.d}/${day.m}/${day.y} dương), theo sách Việt. Phái "Tý muộn" (夜子時) vẫn lấy ngày ${inp.d}/${inp.m}; khi đó Cục–Tử Vi và các sao theo ngày có thể khác.`);
   if (inp.y < 1968) warnings.push('Trước 1968 Việt Nam từng dùng hai múi giờ khác nhau (Bắc/Nam); giờ sinh theo giờ địa phương thời đó có thể lệch giờ UTC+7 tới 1 giờ.');
 
   const yearP = yearPillar(lun.year);
@@ -274,7 +280,7 @@ export function tuvi(inp: TuviInput): TuviChart {
   const thuanLy = yang === (menh % 2 === 0);
 
   const steps: Step[] = [
-    { label: 'Âm lịch', formula: `${inp.d}/${inp.m}/${inp.y} dương → âm lịch Việt Nam (thiên văn, UTC+7)`, result: `${lun.day}/${lun.month}${lun.leap ? ' nhuận' : ''}/${lun.year} · năm ${yearP.stem.name} ${yearP.branch.name}` },
+    { label: 'Âm lịch', formula: `${day.d}/${day.m}/${day.y} dương${inp.h === 23 ? ' (sinh 23h: tính sang hôm sau)' : ''} → âm lịch Việt Nam (thiên văn, UTC+7)`, result: `${lun.day}/${lun.month}${lun.leap ? ' nhuận' : ''}/${lun.year} · năm ${yearP.stem.name} ${yearP.branch.name}` },
     { label: 'Giờ sinh', formula: `${inp.h}h → Chi giờ (Tý = 23h–1h)`, result: `${bn(h)} (số thứ tự ${h})` },
     { label: 'An Mệnh', formula: `Dần + (tháng − 1) = ${bn(2 + monthUsed - 1)}, rồi lùi ${h} cung (Tý = 0) về giờ sinh`, result: `Mệnh tại ${bn(menh)}` },
     { label: 'An Thân', formula: `Dần + (tháng − 1) = ${bn(2 + monthUsed - 1)}, rồi tiến ${h} cung`, result: `Thân cư ${bn(than)}` },

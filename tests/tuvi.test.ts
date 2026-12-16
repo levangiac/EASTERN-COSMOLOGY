@@ -1,7 +1,7 @@
 // Kiểm thử lá số Tử Vi bằng các sự thật ĐỘC LẬP với mã: bảng "đồng cung" kinh điển của 14 chính tinh, bảng Tử Vi theo Cục,
 // kiểm chéo nạp âm (bảng tên ↔ công thức số), các ví dụ trong giáo trình, và các tính chất cấu trúc của lá số.
 import assert from 'node:assert/strict';
-import { PALACES, STARS, STAR, NAP_AM, napAm, napAmElementByNumbers, tuViPosition, tuvi, tamPhuong, palaceStem, TU_HOA, flowYear, THAI_TUE_RING, LOC_TON, KHOI_VIET, THIEN_MA, HOA_LINH_START, TRIET, TIEU_HAN_START, TRUONG_SINH_START, MENH_CHU, THAN_CHU, BAC_SI_RING, type Gender } from '../src/calendar/tuvi';
+import { PALACES, STARS, STAR, NAP_AM, CUC, napAm, napAmElementByNumbers, tuViPosition, tuvi, tamPhuong, palaceStem, TU_HOA, flowYear, THAI_TUE_RING, LOC_TON, KHOI_VIET, THIEN_MA, HOA_LINH_START, TRIET, TIEU_HAN_START, TRUONG_SINH_START, MENH_CHU, THAN_CHU, BAC_SI_RING, type Gender } from '../src/calendar/tuvi';
 import { BRANCHES, mod, pillarFromIdx, pillarFromStemBranch } from '../src/calendar/sexagenary';
 import { jdnOf, fromJdn } from '../src/calendar/jdn';
 
@@ -290,7 +290,13 @@ eq([1998, 1984, 1989, 1983].map((y) => flowYear(byYear(y, 'nam'), y).tieuHan), [
   // 「甲生祿存在寅宮，乙生在卯丙戊巳，丁己祿存停午方，庚祿居申辛祿酉，壬祿在亥癸祿子」
   eq(LOC_TON, C('寅卯巳午巳午申酉亥子'));
   // 「甲戊庚牛羊，乙己鼠猴鄉，六辛逢虎馬，壬癸兔蛇藏，丙丁豬[雞]位」— Wikisource chép 豬狗; các bản khác và mọi sách đời sau ghi 豬雞 (Hợi–Dậu)
-  eq(KHOI_VIET.map(([k, v]) => [k, v].sort((a, b) => a - b)), ['丑未', '子申', '酉亥', '酉亥', '丑未', '子申', '丑未', '寅午', '卯巳', '卯巳'].map(C));
+  // App chọn Canh theo sách Việt (Ngọ–Dần) → khai báo dị bản ở Can 6.
+  const QS_KV = ['丑未', '子申', '酉亥', '酉亥', '丑未', '子申', '丑未', '寅午', '卯巳', '卯巳'].map(C);
+  KHOI_VIET.forEach(([k, v], s) => {
+    const sorted = [k, v].sort((a, b) => a - b);
+    if (s === 6) ok(sorted.join() !== QS_KV[s].join(), 'dị bản đã khai báo: Canh Khôi–Việt (全書 Sửu–Mùi)');
+    else eq(sorted, QS_KV[s], `全書 Khôi–Việt Can ${s}`);
+  });
   // 「寅午戌人馬居申，申子辰人馬居寅，巳酉丑人馬居亥，亥卯未人馬居巳」(chỉ số theo Chi mod 4: Tý, Sửu, Dần, Mão)
   eq(THIEN_MA, C('寅亥申巳'));
   // 「寅午戌人丑卯方，申子辰人寅戌揚，巳酉丑人卯戌位，亥卯未人酉戌房」— cung khởi [Hỏa, Linh]; 全書 không nói chiều đếm theo giờ
@@ -320,6 +326,151 @@ eq([1998, 1984, 1989, 1983].map((y) => flowYear(byYear(y, 'nam'), y).tieuHan), [
     if (DEVIATE.has(`${s}.${k}`)) ok(TU_HOA[s][k] !== QS_HOA[s][k], `dị bản đã khai báo ${s}.${k}`);
     else eq(TU_HOA[s][k], QS_HOA[s][k], `Tứ hóa Can ${s} hóa ${k}`);
   }
+}
+
+// ---- Đối chiếu Vân Đằng Thái Thứ Lang, 《Tử Vi Đẩu Số Tân Biên》 (Sài Gòn, Tín Đức Thư Xã; bản quét) — xem docs/tu-vi-doi-chieu.md mục 9 ----
+{
+  // Bảng lập Cục: theo cặp Can năm × nhóm cung Mệnh [Tý Sửu, Dần Mão Tuất Hợi, Thìn Tỵ, Ngọ Mùi, Thân Dậu]
+  const TB_CUC = [[2, 6, 3, 5, 4], [6, 5, 4, 3, 2], [5, 3, 2, 4, 6], [3, 4, 6, 2, 5], [4, 2, 5, 6, 3]]; // Giáp Kỷ, Ất Canh, Bính Tân, Đinh Nhâm, Mậu Quý
+  const GROUP = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 1, 1]; // Chi → nhóm
+  for (let s = 0; s < 10; s++) for (let b = 0; b < 12; b++) {
+    const p = pillarFromStemBranch(palaceStem(s, b), b)!;
+    eq(CUC[napAm(p).el].n, TB_CUC[s % 5][GROUP[b]], `Tân Biên lập Cục: Can ${s}, Mệnh ${BRANCHES[b].name}`);
+  }
+  // Bảng an Tử Vi khớp trọn 150 ngày, kể cả hai ô bản Wikisource của 全書 chép hỏng:
+  eq(tuViPosition(3, 5).pos, B('Dần'), 'Tân Biên: Mộc tam cục mùng 5 → Dần');
+  eq(tuViPosition(4, 30).pos, B('Hợi'), 'Tân Biên: Kim tứ cục ngày 30 → Hợi');
+  // Vòng Thái Tuế 12 sao: nguồn in cho 8 sao mà 全書 không có
+  eq(THAI_TUE_RING, ['Thái Tuế', 'Thiếu Dương', 'Tang Môn', 'Thiếu Âm', 'Quan Phù', 'Tử Phù', 'Tuế Phá', 'Long Đức', 'Bạch Hổ', 'Phúc Đức', 'Điếu Khách', 'Trực Phù']);
+  // Khôi – Việt: Tân Biên xếp Canh cùng Tân (Khôi Ngọ, Việt Dần); app theo cách này. Khớp 10/10 Can.
+  const TB_KV: [number, number][] = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [6, 2], [6, 2], [3, 5], [3, 5]];
+  eq(KHOI_VIET, TB_KV, 'Tân Biên Khôi–Việt');
+  // Giờ Tý: 「từ 23 giờ (ngày hôm trước) đến 1 giờ」 → sinh 23h tính như giờ Tý của ngày hôm sau: cả lá số phải trùng.
+  for (let j = jdnOf(1990, 1, 1); j < jdnOf(1992, 1, 1); j += 1) {
+    const c = fromJdn(j), nx = fromJdn(j + 1);
+    for (const g of ['nam', 'nu'] as Gender[]) {
+      const late = tuvi({ ...c, h: 23, gender: g }), next = tuvi({ ...nx, h: 0, gender: g });
+      eq([late.lunar, late.hourBranch, late.menhBranch, late.cuc.n, late.tuVi.pos], [next.lunar, next.hourBranch, next.menhBranch, next.cuc.n, next.tuVi.pos], `23h ${c.d}/${c.m}/${c.y}`);
+      eq([...late.where], [...next.where], `23h ${c.d}/${c.m}/${c.y}: mọi sao`);
+    }
+  }
+  // Đêm giao thừa Kỷ Tỵ → Canh Ngọ (26/1/1990 dương là 30 tháng Chạp): sinh 22h còn năm Kỷ Tỵ, sinh 23h đã là mùng 1 Giêng Canh Ngọ.
+  { const g = tuvi({ y: 1990, m: 1, d: 26, h: 22, gender: 'nam' }); eq([g.lunar.day, g.lunar.month, g.yearP.stem.name, g.yearP.branch.name], [30, 12, 'Kỷ', 'Tỵ']); }
+  { const g = tuvi({ y: 1990, m: 1, d: 26, h: 23, gender: 'nam' }); eq([g.lunar.day, g.lunar.month, g.yearP.stem.name, g.yearP.branch.name], [1, 1, 'Canh', 'Ngọ']); }
+  // Tứ hóa (tr. 22). Nhâm: 「Lương Vi Phụ Vũ」 → Tả Phụ hóa Khoa, khớp app (khác 全書). Ô Tân hóa Quyền mờ trên bản quét → bỏ qua.
+  const TB_HOA = [['liemtrinh', 'phaquan', 'vukhuc', 'thaiduong'], ['thienco', 'thienluong', 'tuvi', 'thaiam'], ['thiendong', 'thienco', 'vanxuong', 'liemtrinh'],
+    ['thaiam', 'thiendong', 'thienco', 'cumon'], ['thamlang', 'thaiam', 'huubat', 'thienco'], ['vukhuc', 'thamlang', 'thienluong', 'vankhuc'],
+    ['thaiduong', 'vukhuc', 'thaiam', 'thiendong'], ['cumon', '?', 'vankhuc', 'vanxuong'], ['thienluong', 'tuvi', 'taphu', 'vukhuc'],
+    ['phaquan', 'cumon', 'thaiam', 'thamlang']];
+  for (let s = 0; s < 10; s++) for (let k = 0; k < 4; k++) if (TB_HOA[s][k] !== '?') eq(TU_HOA[s][k], TB_HOA[s][k], `Tân Biên Tứ hóa Can ${s} hóa ${k}`);
+  // Các câu của sách đổi thành tính chất kiểm trên mọi lá số của một năm:
+  // 「Cung an Thân chỉ có thể ở Mệnh, Phúc Đức, Quan Lộc, Thiên Di, Tài Bạch hoặc Phu Thê」; 「Thiên Hư bao giờ cũng đồng cung với Tuế Phá」;
+  // Thiên Y an cùng cung Thiên Riêu.
+  const THAN_OK = new Set(['menh', 'phucduc', 'quanloc', 'thiendi', 'taibach', 'phuthe']);
+  for (let j = jdnOf(1990, 1, 1); j < jdnOf(1991, 1, 1); j += 5) for (let h = 0; h < 24; h += 2) {
+    const s = fromJdn(j);
+    const ch = tuvi({ y: s.y, m: s.m, d: s.d, h, gender: h % 4 ? 'nam' : 'nu' });
+    ok(THAN_OK.has(ch.palaces.find((p) => p.isThan)!.id), 'cung an Thân');
+    eq(ch.palaces.find((p) => p.branch === ch.where.get('thienhu'))!.thaiTue, 'Tuế Phá', 'Hư cùng Tuế Phá');
+    eq(ch.where.get('thieny'), ch.where.get('thienrieu'), 'Y cùng Riêu');
+  }
+  // Lá số mẫu A ở phụ lục (tr. 353–356): nữ, Giáp Thìn, 10/9 âm, giờ Ngọ = 18/10/1904. Mọi sao đọc được trên bản quét, theo cung.
+  const A = tuvi({ y: 1904, m: 10, d: 18, h: 12, gender: 'nu' });
+  eq([A.lunar.day, A.lunar.month, A.lunar.year, A.cuc.n, A.menhBranch, A.thanBranch], [10, 9, 1904, 3, B('Thìn'), B('Thìn')]);
+  const BOOK_A: Record<string, string> = {
+    Tý: 'cumon taphu anquang', Sửu: 'thientuong thienkhoi dala quatu',
+    Dần: 'thiendong thienluong huubat locton thienma thienkhoc thienquy', Mão: 'vukhuc:khoa thatsat kinhduong',
+    Thìn: 'thaiduong:ky vanxuong linhtinh', Tỵ: 'diakhong diakiep thienhi thienhinh cothan battoa', Ngọ: 'thienco phuongcac',
+    Mùi: 'tuvi phaquan:quyen thienviet', Thân: 'hoatinh longtri', Dậu: 'thienphu thienrieu thieny tamthai',
+    Tuất: 'thaiam vankhuc thienhu', Hợi: 'liemtrinh:loc thamlang hongloan',
+  };
+  for (const [br, list] of Object.entries(BOOK_A)) {
+    const p = A.palaces.find((x) => x.branch === B(br))!;
+    eq(p.stars.map((s) => s.id + (s.hoa ? ':' + s.hoa : '')).sort(), list.split(' ').sort(), `lá số mẫu A, cung ${br}`);
+  }
+  eq(A.palaces.find((p) => p.branch === B('Thìn'))!.daiHan, [3, 12], 'mẫu A: Đại hạn đầu ở Mệnh, 3–12');
+  eq(A.palaces.find((p) => p.branch === B('Mão'))!.daiHan, [13, 22], 'mẫu A: Dương nữ đi nghịch');
+  // Lá số mẫu B ở phụ lục: nam, Tân Mùi, 30/11 âm, giờ Dần = 7/1/1932. Sao sách ghi phải có trong cung tương ứng của app.
+  const Bc = tuvi({ y: 1932, m: 1, d: 7, h: 4, gender: 'nam' });
+  eq([Bc.cuc.n, Bc.menhBranch, Bc.thanBranch], [3, B('Tuất'), B('Dần')]);
+  const BOOK_B: Record<string, string> = {
+    Hợi: 'tuvi thatsat', Ngọ: 'thaiam thiendong thienkhoi vankhuc:khoa', Mùi: 'thamlang vukhuc hoatinh thienhinh tamthai battoa',
+    Thân: 'thaiduong:quyen cumon:loc vanxuong:ky dala hongloan cothan', Dậu: 'thientuong locton diakhong', Dần: 'thienviet taphu thienquy',
+    Mão: 'liemtrinh phaquan phuongcac', Tỵ: 'thienphu thienma', Tuất: 'thienco thienluong',
+  };
+  for (const [br, list] of Object.entries(BOOK_B)) {
+    const have = new Set(Bc.palaces.find((x) => x.branch === B(br))!.stars.map((s) => s.id + (s.hoa ? ':' + s.hoa : '')));
+    for (const id of list.split(' ')) ok(have.has(id), `lá số mẫu B, cung ${br}: ${id}`);
+  }
+}
+
+// ---- Đối chiếu Thiên Lương, 《Tử Vi Nghiệm Lý Toàn Thư》 (bản hải ngoại 1985, bản gõ 2007) — xem docs/tu-vi-doi-chieu.md mục 10 ----
+{
+  // Tứ hóa (bài 「Tứ Hóa đem lại sắc thái gì trong 10 Can」): khớp app 38/40 ô. Canh: sách ghi Nhật Vũ ĐỒNG ÂM (Đồng hóa Khoa,
+  // Âm hóa Kỵ) và nói 「có thuyết」 Nhật Vũ Âm Đồng (cách của app, 全書, Tân Biên) → khai báo dị bản ở hai ô đó.
+  const TL_HOA = [['liemtrinh', 'phaquan', 'vukhuc', 'thaiduong'], ['thienco', 'thienluong', 'tuvi', 'thaiam'], ['thiendong', 'thienco', 'vanxuong', 'liemtrinh'],
+    ['thaiam', 'thiendong', 'thienco', 'cumon'], ['thamlang', 'thaiam', 'huubat', 'thienco'], ['vukhuc', 'thamlang', 'thienluong', 'vankhuc'],
+    ['thaiduong', 'vukhuc', 'thiendong', 'thaiam'], ['cumon', 'thaiduong', 'vankhuc', 'vanxuong'], ['thienluong', 'tuvi', 'taphu', 'vukhuc'],
+    ['phaquan', 'cumon', 'thaiam', 'thamlang']];
+  for (let s = 0; s < 10; s++) for (let k = 0; k < 4; k++) {
+    if (s === 6 && k >= 2) ok(TU_HOA[s][k] !== TL_HOA[s][k], `dị bản đã khai báo: Canh hóa ${k} (Thiên Lương: Đồng Khoa, Âm Kỵ)`);
+    else eq(TU_HOA[s][k], TL_HOA[s][k], `Thiên Lương Tứ hóa Can ${s} hóa ${k}`);
+  }
+  // Khôi – Việt (hai bài về Thiên Ất Quý Nhân): Canh Tân cùng Ngọ – Dần, như Tân Biên và app; sách ghi 「có sách lại ghi Giáp Mậu Canh cùng ở Sửu Mùi」.
+  const TL_KV: [number, number][] = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [6, 2], [6, 2], [3, 5], [3, 5]];
+  eq(KHOI_VIET, TL_KV, 'Thiên Lương Khôi–Việt');
+  // Trường Sinh (bài 「Người thuộc Thổ ngũ cục…」): Thủy Thân, Mộc Hợi, Kim Tỵ, Hỏa Dần; Thổ 「được cho đứng chung với Thủy」 (Thân).
+  // Sách đề nghị riêng Thổ khởi ở Ngọ: chỉ là kiến giải của tác giả, không theo.
+  eq(TRUONG_SINH_START, { thuy: B('Thân'), tho: B('Thân'), moc: B('Hợi'), kim: B('Tỵ'), hoa: B('Dần') });
+
+  // Các câu của sách đổi thành tính chất, kiểm trên mọi lá số (cách 3 ngày, đủ 12 giờ, cả hai giới) của hai năm 1990–1991:
+  const at = (ch: ReturnType<typeof tuvi>, id: string) => ch.palaces.find((p) => p.branch === ch.where.get(id))!;
+  // 「Kỹ thuật ổn định của vài tinh đẩu」 (Lê Hồng Đức, cuối sách): Văn Xương theo THÁNG và Tả Phù theo GIỜ luôn rơi vào cùng một cung chức.
+  const XUONG_BY_MONTH = ['taibach', 'tatach', 'thiendi', 'nobo', 'quanloc', 'dientrach', 'phucduc', 'phumau', 'menh', 'huynhde', 'phuthe', 'tutuc'];
+  const TA_BY_HOUR = ['phucduc', 'dientrach', 'quanloc', 'nobo', 'thiendi', 'tatach', 'taibach', 'tutuc', 'phuthe', 'huynhde', 'menh', 'phumau'];
+  // Thiên Hình gắn với cung an Thân: 「Thân cư Mệnh thì Thiên Hình ở Ách hay Phụ Mẫu; cư Quan → Tử hay Điền; cư Tài → Bào hay Nô;
+  // cư Di → Phối hay Quan; cư Phúc → Tài hay Phúc」; 「sinh giờ Tý thì cung Ách có Thiên Hình, sinh giờ Tỵ thì Mệnh có Thiên Hình」.
+  const HINH_BY_THAN: Record<string, string[]> = {
+    menh: ['tatach', 'phumau'], quanloc: ['tutuc', 'dientrach'], taibach: ['huynhde', 'nobo'], thiendi: ['phuthe', 'quanloc'], phucduc: ['taibach', 'phucduc'],
+  };
+  const STRONG = new Set(['menh', 'quanloc', 'taibach', 'phucduc', 'thiendi', 'phuthe']);
+  for (let j = jdnOf(1990, 1, 1); j < jdnOf(1992, 1, 1); j += 3) for (let h = 0; h < 24; h += 2) {
+    const s = fromJdn(j);
+    const ch = tuvi({ y: s.y, m: s.m, d: s.d, h, gender: (j + h) % 2 ? 'nam' : 'nu' });
+    const m = ch.lunar.monthUsed, hb = ch.hourBranch, than = ch.palaces.find((p) => p.isThan)!.id;
+    eq(at(ch, 'vanxuong').id, XUONG_BY_MONTH[m - 1], `Văn Xương tháng ${m}`);
+    eq(at(ch, 'taphu').id, TA_BY_HOUR[hb], `Tả Phù giờ ${hb}`);
+    if (HINH_BY_THAN[than]) ok(HINH_BY_THAN[than].includes(at(ch, 'thienhinh').id), `Thiên Hình khi Thân cư ${than}`);
+    if (hb === B('Tý')) eq(at(ch, 'thienhinh').id, 'tatach', 'giờ Tý: Ách có Thiên Hình');
+    if (hb === B('Tỵ')) eq(at(ch, 'thienhinh').id, 'menh', 'giờ Tỵ: Mệnh có Thiên Hình');
+    if (hb === B('Sửu')) eq(at(ch, 'thienhinh').id, 'taibach', 'giờ Sửu: Thiên Hình ở Tài Bạch');
+    if (hb === B('Mùi')) eq(at(ch, 'thienhinh').id, 'phucduc', 'giờ Mùi: Thiên Hình ở Phúc Đức');
+    // 「sinh vào các tháng âm (tháng chẵn) thì Địa Không luôn bám trụ ở Mệnh – Quan – Tài và Phúc – Di – Phối」
+    if (m % 2 === 0) ok(STRONG.has(at(ch, 'diakhong').id), `tháng ${m}: Địa Không ở cung mạnh`);
+    // Vòng Thái Tuế: 「tam hợp Thái Tuế luôn có Long… tuổi Dương chỉ có 1 Long, tuổi âm đủ cả Long Phượng」;
+    // 「chỉ có tam hợp Tuế Phá – Tang Môn – Điếu Khách bất cứ tuổi nào đều có Mã」; 「Cô Thần Quả Tú không bao giờ… chung với Thái Tuế」.
+    const ring = (id: string) => at(ch, id).thaiTue;
+    const TT = ['Thái Tuế', 'Quan Phù', 'Bạch Hổ'];
+    ok(TT.includes(ring('longtri')), 'Long Trì trong tam hợp Thái Tuế');
+    eq(TT.includes(ring('phuongcac')), !ch.yearYang, 'Phượng Các trong tam hợp Thái Tuế chỉ với tuổi âm');
+    ok(['Tuế Phá', 'Tang Môn', 'Điếu Khách'].includes(ring('thienma')), 'Thiên Mã trong tam hợp Tuế Phá');
+    ok(!TT.includes(ring('cothan')) && !TT.includes(ring('quatu')), 'Cô Quả ngoài tam hợp Thái Tuế');
+  }
+  // Hai lá số ví dụ trong bài Cô Thần Quả Tú (sách không ghi năm dương; lấy 60 năm sau cho nằm trong khoảng lịch đã kiểm):
+  // a) Đinh Mão, 11/5 âm, giờ Sửu: 「Cô Quả nhập mệnh ở Tỵ… mệnh ở vị trí Tang Môn… Thân ở vị trí Quan Phù」.
+  const a = tuvi({ y: 1987, m: 6, d: 6, h: 2, gender: 'nam' });
+  eq([a.lunar.day, a.lunar.month, a.menhBranch, a.where.get('cothan')], [11, 5, B('Tỵ'), B('Tỵ')], 'ví dụ Đinh Mão');
+  eq([at(a, 'cothan').thaiTue, a.palaces.find((p) => p.isThan)!.thaiTue], ['Tang Môn', 'Quan Phù']);
+  // b) Mậu Ngọ, 9/4 âm, giờ Mùi: 「Hỏa mệnh vô chính diệu ở vị trí Quan Phù… THÂN ở Tuế Phá」.
+  const bb = tuvi({ y: 1978, m: 5, d: 15, h: 14, gender: 'nam' });
+  const mp = bb.palaces.find((p) => p.branch === bb.menhBranch)!;
+  eq([bb.lunar.day, bb.lunar.month, bb.banMenh.element, mp.thaiTue, bb.palaces.find((p) => p.isThan)!.thaiTue], [9, 4, 'hoa', 'Quan Phù', 'Tuế Phá'], 'ví dụ Mậu Ngọ');
+  ok(mp.stars.length > 0 && mp.stars.every((s) => STAR.get(s.id)!.kind !== 'chinh'), 'ví dụ Mậu Ngọ: Mệnh vô chính diệu');
+  // Tiểu sử tác giả: sinh 12/7/1910 「nhằm ngày 06 tháng 06」; mất 22/8 Giáp Tý (sách in năm 1985, nhưng 22/8 Giáp Tý là 17/9/1984).
+  const tl = tuvi({ y: 1910, m: 7, d: 12, h: 6, gender: 'nam' });
+  eq([tl.lunar.day, tl.lunar.month, tl.yearP.stem.name, tl.yearP.branch.name], [6, 6, 'Canh', 'Tuất'], 'ngày sinh cụ Thiên Lương');
+  const death = tuvi({ y: 1984, m: 9, d: 17, h: 15, gender: 'nam' });
+  eq([death.lunar.day, death.lunar.month, death.yearP.stem.name, death.yearP.branch.name], [22, 8, 'Giáp', 'Tý'], 'ngày mất 22/8 Giáp Tý');
 }
 
 // ---- Tam phương tứ chính ----

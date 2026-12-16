@@ -2,14 +2,14 @@ import * as THREE from 'three';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { makeLabel, type Label } from '../core/util';
-import { almanac, type AlmanacResult } from '../calendar/almanac';
+import { almanac, type AgeLevel, type AgeVerdict, type AlmanacResult } from '../calendar/almanac';
 import { ACTIVITIES, OFFICERS, PICKABLE, type Activity } from '../calendar/officers';
 import { addDays, daysInMonth, jdnOf, weekdayOf, WEEKDAYS } from '../calendar/jdn';
 import { BRANCHES, dayPillar, pillarHan, pillarName, yearPillar } from '../calendar/sexagenary';
 import { termOnDate } from '../calendar/terms';
 import { lunarOf } from '../lunar';
 import { solarToLunarVN, type VnLunar } from '../calendar/lunar-vn';
-import type { Found, RelKind } from '../calendar/relations';
+import type { Found } from '../calendar/relations';
 import { btn, chip, dateBar, el, field, fmtDate, fmtTime, type DateBar } from '../ui';
 import { LINE_VALUE } from '../logic';
 
@@ -18,20 +18,11 @@ const SP = 2.05;
 const _o = new THREE.Object3D();
 const _c = new THREE.Color();
 type Verdict = 'nen' | 'ky' | 'neutral';
-interface Cell { d: number; lunar: VnLunar; officer: number; jie: boolean; khi: boolean; act: Verdict | null; rel: 'good' | 'bad' | 'mixed' | null; relHan: string }
-const BAD: RelKind[] = ['xung', 'hinh', 'tuhinh', 'hai', 'pha'];
-const GOOD: RelKind[] = ['hop', 'tamhop', 'tamhoi'];
-const REL_HAN: Partial<Record<RelKind, string>> = { xung: '沖', hinh: '刑', tuhinh: '刑', hai: '害', pha: '破', hop: '合', tamhop: '合', tamhoi: '合' };
-/** Phân loại quan hệ giữa Chi ngày và Chi tuổi: chỉ tính quan hệ có trong CSDL, bỏ qua sinh/khắc ngũ hành. */
-function classifyRel(list: Found[] | undefined): { rel: Cell['rel']; han: string } {
-  if (!list) return { rel: null, han: '' };
-  const kinds = list.filter((f) => !f.partial).map((f) => f.type.kind);
-  const bad = kinds.find((k) => BAD.includes(k)), good = kinds.find((k) => GOOD.includes(k));
-  if (bad && good) return { rel: 'mixed', han: REL_HAN[bad]! + REL_HAN[good]! };
-  if (bad) return { rel: 'bad', han: REL_HAN[bad]! };
-  if (good) return { rel: 'good', han: REL_HAN[good]! };
-  return { rel: null, han: '' };
-}
+interface Cell { d: number; lunar: VnLunar; officer: number; jie: boolean; khi: boolean; act: Verdict | null; age: AgeVerdict | null }
+/** Màu theo mức hợp/kỵ tuổi: dùng chung cho chữ trên ô lịch, nút ngày và chú thích. */
+const AGE_COLOR: Record<AgeLevel, string> = { hop: '#5fe3b0', ky: '#ff7a6a', lan: '#f0b83c', binh: '#9a9db4' };
+/** Chữ ngắn đặt lên ô lịch: "Hợp", "Xung", "Hợp/Phá"…; ngày bình thường không ghi gì. */
+const ageShort = (v: AgeVerdict): string => v.level === 'binh' ? '' : [...new Set(v.tags.map((t) => t.short))].join('/');
 const VERDICT = { nen: ['Nên', '#5fe3b0'], ky: ['Kỵ', '#ff7a6a'], neutral: ['Trung tính', '#9a9db4'] } as const;
 
 export class Almanac extends Chapter {
@@ -108,10 +99,9 @@ export class Almanac extends Chapter {
       const c = { y: d.y, m: d.m, d: k + 1 };
       const a = almanac({ ...c, birthYear: this.birthYear, activity: this.activity });
       const t = termOnDate(c);
-      const cr = classifyRel(a.traditional.birth?.relations);
       this.cells[offset + k] = {
         d: k + 1, lunar: solarToLunarVN(c.y, c.m, c.d), officer: a.verified.officer.index, jie: !!t && t.def.kind === 'tiet', khi: !!t && t.def.kind === 'khi',
-        act: a.traditional.activity?.verdict ?? null, rel: cr.rel, relHan: cr.han,
+        act: a.traditional.activity?.verdict ?? null, age: a.traditional.birth?.verdict ?? null,
       };
     }
     this.cells.forEach((cell, i) => {
@@ -122,7 +112,7 @@ export class Almanac extends Chapter {
       if (cell) {
         const mk: string[] = [];
         if (cell.act === 'nen') mk.push('<i style="color:#5fe3b0">✓</i>'); else if (cell.act === 'ky') mk.push('<i style="color:#ff7a6a">✕</i>');
-        if (cell.rel) mk.push(`<i style="color:${cell.rel === 'good' ? '#5fe3b0' : cell.rel === 'bad' ? '#ff7a6a' : '#f0b83c'};font-family:var(--han)">${cell.relHan}</i>`);
+        if (cell.age && cell.age.level !== 'binh') mk.push(`<i style="color:${AGE_COLOR[cell.age.level]}">${ageShort(cell.age)}</i>`);
         l.setHtml(`<span class="dd"><b>${cell.d}</b>${this.lunarTag(cell.lunar)}</span><span class="s">${OFFICERS[cell.officer].vi}</span>${mk.length ? `<span class="mk">${mk.join(' ')}</span>` : ''}`);
       }
     });
@@ -148,9 +138,12 @@ export class Almanac extends Chapter {
     return `Âm lịch: ${parts.join(' – ')} ${yr(ms[ms.length - 1])}`;
   }
 
-  private dayBtn(c: Cell): HTMLButtonElement {
+  /** Nút chọn ngày; `tag` (vd "Xung") ghi kèm để khỏi phải bấm mới biết vì sao ngày đó được liệt kê. */
+  private dayBtn(c: Cell, tag = ''): HTMLButtonElement {
     const b = btn(String(c.d), () => { this.app.date.d = c.d; this.bar.sync(); this.refresh(); }, 'sm');
-    b.title = `${c.d}/${this.app.date.m}`;
+    if (tag) b.insertAdjacentHTML('beforeend', ` <small style="opacity:.8">${tag}</small>`);
+    b.title = `${c.d}/${this.app.date.m}${c.age && c.age.level !== 'binh' ? ' — ' + c.age.tags.map((t) => t.text).join(' ') : ''}`;
+    if (c.d === this.app.date.d) b.classList.add('on');
     return b;
   }
 
@@ -162,18 +155,42 @@ export class Almanac extends Chapter {
     const raw = this.birth.value.trim();
     if (raw && this.birthYear === undefined) box.append(el('p', 'hint bad', 'Năm sinh cần nằm trong khoảng 1900–2099.'));
     if (this.birthYear === undefined && this.activity === undefined) {
-      box.append(el('p', 'hint', 'Chọn <b>năm sinh</b> để biết ngày nào <b>hợp 合</b> hay <b>xung/hình/hại/phá 沖刑害破</b> với tuổi; chọn <b>việc định làm</b> để biết ngày nào <b>nên ✓</b> hoặc <b>kỵ ✕</b>. Kết quả hiện ngay trên các ô ngày và trong danh sách dưới đây.'));
+      box.append(el('p', 'hint', 'Nhập <b>năm sinh</b> để xem ngày nào <b>hợp tuổi</b> hay <b>kỵ tuổi</b>; chọn <b>việc định làm</b> để xem ngày nào <b>nên ✓</b> hoặc <b>kỵ ✕</b>. Kết quả ghi thẳng lên các ô lịch và liệt kê ngay dưới đây.'));
       return;
     }
     const cells = this.cells.filter((c): c is Cell => !!c);
     if (this.birthYear !== undefined && t.birth) {
-      const yp = yearPillar(this.birthYear), good = cells.filter((c) => c.rel === 'good' || c.rel === 'mixed'), bad = cells.filter((c) => c.rel === 'bad' || c.rel === 'mixed');
+      const yp = yearPillar(this.birthYear), v = t.birth.verdict, dayName = pillarName(this.res.verified.day);
       const card = el('div', 'pcard');
-      card.innerHTML = `<div class="ptitle">Tuổi ${pillarName(yp)} <span class="han">${pillarHan(yp)}</span> · Chi ${t.birth.branch}</div>
-        <div class="sub">Chi ngày hôm nay (${BRANCHES[this.res.verified.day.branch.idx].name}) so với tuổi:</div>${this.rel(t.birth.relations)}`;
-      const g1 = el('div', 'plist', `<span class="lab good">合 Hợp tuổi (${good.length})</span>`); good.forEach((c) => g1.append(this.dayBtn(c)));
-      const g2 = el('div', 'plist', `<span class="lab bad">沖刑害破 Xung · hình · hại · phá (${bad.length})</span>`); bad.forEach((c) => g2.append(this.dayBtn(c)));
-      card.append(g1, g2, el('p', 'hint', `Trong tháng ${d.m}/${d.y}. Năm sinh tính theo <b>năm âm lịch</b>; người sinh tháng 1–2 dương lịch có thể thuộc năm trước. Quan hệ lấy từ cơ sở dữ liệu truyền thống (chưa xác minh nguồn).`));
+      card.innerHTML = `<div class="ptitle">Tuổi ${pillarName(yp)} <span class="han">${pillarHan(yp)}</span></div>
+        <div class="sub">Sinh năm âm lịch ${this.birthYear} · cầm tinh <b>${t.birth.branch}</b>. Chỉ so <b>Chi của ngày</b> với <b>Chi tuổi</b> (${t.birth.branch}).</div>
+        <div class="agetoday" style="--c:${AGE_COLOR[v.level]}"><div><span class="sub">Ngày đang chọn ${d.d}/${d.m} · ${dayName}</span><b>${v.label}</b></div>
+          <p>${v.summary}</p>${v.tags.length ? `<ul>${v.tags.map((x) => `<li>${x.text}</li>`).join('')}</ul>` : ''}</div>`;
+      const by = (lv: AgeLevel) => cells.filter((c) => c.age?.level === lv);
+      const list = (lv: AgeLevel, title: string, empty: string) => {
+        const g = el('div', 'plist', `<span class="lab" style="color:${AGE_COLOR[lv]}">${title} (${by(lv).length})</span>`);
+        by(lv).forEach((c) => g.append(this.dayBtn(c, ageShort(c.age!))));
+        if (!by(lv).length) g.append(el('span', 'sub', empty));
+        return g;
+      };
+      card.append(el('div', 'sub', `<b>Cả tháng ${d.m}/${d.y}</b> (bấm một ngày để xem lý do):`),
+        list('hop', 'Ngày hợp tuổi', 'không có'),
+        list('ky', 'Ngày kỵ tuổi, nên tránh việc lớn', 'không có'),
+        list('lan', 'Ngày vừa hợp vừa kỵ', 'không có'));
+      card.append(el('p', 'sub', `Các ngày còn lại (${by('binh').length} ngày) bình thường với tuổi ${t.birth.branch}: không hợp, không kỵ.`));
+      const help = el('details', 'agehelp');
+      help.innerHTML = `<summary>Hợp, xung, hình, hại, phá nghĩa là gì?</summary>
+        <ul>
+          <li><b style="color:${AGE_COLOR.hop}">Hợp</b>: Chi ngày và Chi tuổi là một cặp <i>Lục hợp</i> (Tý–Sửu, Dần–Hợi, Mão–Tuất, Thìn–Dậu, Tỵ–Thân, Ngọ–Mùi) hoặc cùng một bộ <i>Tam hợp</i> (Thân Tý Thìn, Hợi Mão Mùi, Dần Ngọ Tuất, Tỵ Dậu Sửu). Coi là ngày thuận.</li>
+          <li><b style="color:${AGE_COLOR.ky}">Xung</b>: hai Chi đối nhau trên vòng 12 Chi (Tý–Ngọ, Sửu–Mùi…). Mức kỵ nặng nhất.</li>
+          <li><b style="color:${AGE_COLOR.ky}">Hình</b>: hai Chi cùng bộ Tam hình (Dần Tỵ Thân, Sửu Tuất Mùi, Tý–Mão), hoặc ngày trùng Chi tuổi với các tuổi Thìn, Ngọ, Dậu, Hợi (tự hình).</li>
+          <li><b style="color:${AGE_COLOR.ky}">Hại</b>: cặp Lục hại (Tý–Mùi, Sửu–Ngọ…), thường coi nhẹ hơn xung.</li>
+          <li><b style="color:${AGE_COLOR.ky}">Phá</b>: cặp Lục phá (Tý–Dậu, Mão–Ngọ…), thường coi là mức kỵ nhẹ nhất.</li>
+          <li><b style="color:${AGE_COLOR.lan}">Vừa hợp vừa kỵ</b>: có hai cặp vừa hợp vừa phá (Dần–Hợi, Tỵ–Thân); các sách cân nhắc khác nhau.</li>
+        </ul>
+        <p class="hint">Trên lịch, chữ nhỏ dưới tên Trực cho biết ngày đó hợp hay kỵ tuổi (xanh: hợp, đỏ: kỵ, vàng: vừa hợp vừa kỵ). Cách chấm này chỉ xét Chi; chưa xét Can, ngũ hành nạp âm hay thần sát. Tam hợp và Tam hình tính theo từng cặp hai Chi, là cách thông dụng nhưng có phái chỉ tính khi đủ ba Chi. Danh sách quan hệ là quy ước truyền thống, chưa đối chiếu nguyên văn cổ thư.</p>
+        <p class="hint">Năm sinh tính theo <b>năm âm lịch</b>: người sinh trước Tết (thường tháng 1–2 dương lịch) thuộc năm trước.</p>`;
+      card.append(help);
       box.append(card);
     }
     if (this.activity !== undefined && t.activity) {
@@ -189,10 +206,10 @@ export class Almanac extends Chapter {
       box.append(card);
     }
     if (this.birthYear !== undefined && this.activity !== undefined) {
-      const best = cells.filter((c) => c.act === 'nen' && c.rel !== 'bad' && c.rel !== 'mixed');
+      const best = cells.filter((c) => c.act === 'nen' && (c.age?.level === 'hop' || c.age?.level === 'binh'));
       const card = el('div', 'pcard best');
-      card.innerHTML = `<div class="ptitle">Gợi ý kết hợp</div><div class="sub">Ngày <b>nên</b> cho "${ACTIVITIES[this.activity]}" và <b>không xung/hình/hại/phá</b> với tuổi:</div>`;
-      const g = el('div', 'plist'); best.forEach((c) => g.append(this.dayBtn(c)));
+      card.innerHTML = `<div class="ptitle">Gợi ý kết hợp</div><div class="sub">Ngày <b>nên</b> "${ACTIVITIES[this.activity].toLowerCase()}" theo Trực và <b>không kỵ</b> tuổi (ngày hợp tuổi ghi "Hợp"):</div>`;
+      const g = el('div', 'plist'); best.forEach((c) => g.append(this.dayBtn(c, c.age?.level === 'hop' ? 'Hợp' : '')));
       if (!best.length) g.append(el('span', 'sub', 'tháng này không có ngày thỏa cả hai điều kiện'));
       card.append(g);
       box.append(card);
