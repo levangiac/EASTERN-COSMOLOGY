@@ -3,6 +3,8 @@ import { jdnOf, weekdayOf, WEEKDAYS, type CivilDate } from './jdn';
 import { ACTIVITIES, OFFICERS, officerOf, type Activity, type OfficerCalc } from './officers';
 import { findRelations, chiId, type Found } from './relations';
 import { BRANCHES, dayPillar, hourPillarAt, monthPillar, yearPillar, type Pillar } from './sexagenary';
+import { dayGod, hourGods, lunarMonthBranch, xungTuoi, type DayGod, type HourGod, type XungTuoi } from './hoangdao';
+import { solarToLunarVN } from './lunar-vn';
 import { baziYearOf, minutesFromMidnight, monthOfDate, termOnDate, type MonthInfo, type TermInstant } from './terms';
 
 export interface AlmanacInput extends CivilDate { h?: number; birthYear?: number; activity?: Activity }
@@ -72,6 +74,16 @@ export interface AlmanacResult {
     nen: string[]; ky: string[];
     birth: { branch: string; relations: Found[]; verdict: AgeVerdict } | null;
     dayVsMonth: Found[];
+    /** Thần trực ngày (Hoàng đạo/Hắc đạo), mốc là Chi tháng ÂM LỊCH (bảng dân gian VN). */
+    hoangDao: DayGod & {
+      lunarMonth: number; leap: boolean;
+      /** Cùng phép tính nhưng mốc là Chi tháng tiết khí (月建, 協紀辨方書); chỉ khác khi tháng âm và tháng tiết lệch nhau. */
+      byTerm: DayGod;
+    };
+    hours: HourGod[];
+    xung: XungTuoi;
+    /** Người xem có thuộc tuổi xung ngày không (cần năm sinh). */
+    birthXung: 'heavy' | 'chi' | null;
   };
 }
 
@@ -101,6 +113,16 @@ export function almanac(inp: AlmanacInput): AlmanacResult {
     ? (() => { const b = ((inp.birthYear - 4) % 12 + 12) % 12; return { branch: BRANCHES[b].name, relations: findRelations([chiId(day.branch.idx), chiId(b)]), verdict: ageVerdict(day.branch.idx, b) }; })()
     : null;
 
+  const lun = solarToLunarVN(inp.y, inp.m, inp.d);
+  const hoangDao = { ...dayGod(lunarMonthBranch(lun.month), day.branch.idx), lunarMonth: lun.month, leap: lun.leap, byTerm: dayGod(month_.branch, day.branch.idx) };
+  const xung = xungTuoi(day);
+  const birthXung = inp.birthYear === undefined ? null
+    : (() => {
+      const s = ((inp.birthYear - 4) % 10 + 10) % 10, b = ((inp.birthYear - 4) % 12 + 12) % 12;
+      const hit = (p: Pillar) => p.stem.idx === s && p.branch.idx === b;
+      return xung.heavy.some(hit) ? 'heavy' as const : xung.chiOnly.some(hit) ? 'chi' as const : null;
+    })();
+
   return {
     input: inp,
     verified: { jdn, weekday: WEEKDAYS[weekdayOf(jdn)], baziYear, year, month, day, hour, month_, termToday, officer, warnings },
@@ -110,6 +132,7 @@ export function almanac(inp: AlmanacInput): AlmanacResult {
       nen: o.nen.map((a) => ACTIVITIES[a]), ky: o.ky.map((a) => ACTIVITIES[a]),
       birth,
       dayVsMonth: findRelations([chiId(day.branch.idx), chiId(month_.branch)]),
+      hoangDao, hours: hourGods(day.branch.idx), xung, birthXung,
     },
   };
 }

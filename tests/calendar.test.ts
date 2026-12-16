@@ -10,6 +10,7 @@ import { INSTANCES, RELATION_TYPES, chiId, canId, findRelations, instancesOf } f
 import { almanac, ageVerdict } from '../src/calendar/almanac';
 import { newMoonJD, solarToLunarVN, createLunarCalendar } from '../src/calendar/lunar-vn';
 import { lunarOfChineseIntl } from '../src/lunar';
+import { THAN_12, dayGod, hourGods, lunarMonthBranch, thanhLongStart, xungTuoi } from '../src/calendar/hoangdao';
 
 let n = 0;
 const eq = (a: unknown, b: unknown, m = '') => { assert.deepEqual(a, b, m); n++; };
@@ -279,5 +280,60 @@ eq(solarToLunarVN(2030, 2, 3).day, 2);
   ok(diff / total < 0.01, 'UTC+8 phải khớp Intl gần hoàn toàn');
   // hai mốc đã biết mà ICU nhầm: sóc 2018-11-07 16:02 UTC = 00:02 ngày 8 giờ Bắc Kinh; sóc 2030-02-02 16:09 UTC = 00:09 ngày 3
   eq(cn.solarToLunar(2018, 11, 7).day, 30); eq(cn.solarToLunar(2018, 11, 8).day, 1); eq(cn.solarToLunar(2030, 2, 3).day, 1);
+}
+
+// ---- Hoàng đạo / Hắc đạo, giờ Hoàng đạo, tuổi xung ngày ----
+{
+  const B = (names: string) => names.split(' ').map((x) => BRANCHES.findIndex((b) => b.name === x)).sort((a, b) => a - b);
+  eq(THAN_12.map((t, i) => (t.good ? i : -1)).filter((i) => i >= 0), [0, 1, 4, 5, 7, 10], 'sáu vị Hoàng đạo');
+  // khẩu quyết 「寅申需加子，卯酉却在寅，辰戌龍位上，巳亥午中尋，子午臨申地，丑未戌上行」
+  eq(BRANCHES.map((_, a) => BRANCHES[thanhLongStart(a)].name), ['Thân', 'Tuất', 'Tý', 'Dần', 'Thìn', 'Ngọ', 'Thân', 'Tuất', 'Tý', 'Dần', 'Thìn', 'Ngọ']);
+  const goodDays = (lunarMonth: number) => BRANCHES.map((_, b) => b).filter((b) => dayGod(lunarMonthBranch(lunarMonth), b).than.good);
+  // bảng ngày Hoàng đạo thông dụng trong lịch Việt (theo tháng âm)
+  const FOLK: [number[], string][] = [[[1, 7], 'Tý Sửu Thìn Tỵ Mùi Tuất'], [[2, 8], 'Dần Mão Ngọ Mùi Dậu Tý'], [[3, 9], 'Thìn Tỵ Thân Dậu Hợi Dần'],
+    [[4, 10], 'Ngọ Mùi Tuất Hợi Sửu Thìn'], [[5, 11], 'Thân Dậu Tý Sửu Mão Ngọ'], [[6, 12], 'Tuất Hợi Dần Mão Tỵ Thân']];
+  for (const [ms, names] of FOLK) for (const m of ms) eq(goodDays(m), B(names), `ngày hoàng đạo tháng ${m}`);
+  // giờ Hoàng đạo theo Chi ngày (bài "Dần Thân gia Tý…" áp cho giờ)
+  const HOURS: [string, string][] = [['Tý Ngọ', 'Tý Sửu Mão Ngọ Thân Dậu'], ['Sửu Mùi', 'Dần Mão Tỵ Thân Tuất Hợi'], ['Dần Thân', 'Tý Sửu Thìn Tỵ Mùi Tuất'],
+    ['Mão Dậu', 'Tý Dần Mão Ngọ Mùi Dậu'], ['Thìn Tuất', 'Dần Thìn Tỵ Thân Dậu Hợi'], ['Tỵ Hợi', 'Sửu Thìn Ngọ Mùi Tuất Hợi']];
+  for (const [days, names] of HOURS) for (const db of B(days)) eq(hourGods(db).filter((h) => h.than.good).map((h) => h.branch), B(names), `giờ hoàng đạo ngày ${BRANCHES[db].name}`);
+  for (let a = 0; a < 12; a++) {
+    eq(hourGods(a).filter((h) => h.than.good).length, 6);
+    eq(new Set(BRANCHES.map((_, b) => dayGod(a, b).index)).size, 12, 'mỗi tháng 12 Chi ngày ứng 12 vị thần khác nhau');
+  }
+  eq(hourGods(0).map((h) => h.span).slice(0, 2), ['23–1', '1–3']); eq(hourGods(0)[6].span, '11–13'); eq(hourGods(0)[11].span, '21–23');
+  // đối chiếu lịch Báo Hà Tĩnh: 2/3/2025 (Canh Ngọ) và 30/8/2022 (Ất Mão)
+  const goodHours = (y: number, m: number, d: number) => almanac({ y, m, d }).traditional.hours.filter((h) => h.than.good).map((h) => h.branch);
+  eq(pillarName(dayPillar(2025, 3, 2)), 'Canh Ngọ'); eq(goodHours(2025, 3, 2), B('Tý Sửu Mão Ngọ Thân Dậu'));
+  eq(pillarName(dayPillar(2022, 8, 30)), 'Ất Mão'); eq(goodHours(2022, 8, 30), B('Tý Dần Mão Ngọ Mùi Dậu'));
+  // tháng nhuận dùng Chi của tháng chính: 2025 có tháng 6 nhuận (25/7 – 22/8)
+  const lp = almanac({ y: 2025, m: 8, d: 1 }).traditional.hoangDao;
+  eq([lp.lunarMonth, lp.leap, lp.monthBranch], [6, true, 7]);
+  // mốc tháng âm và mốc tháng tiết khí cho cùng kết quả ở đa số ngày, khác nhau ở phần còn lại
+  let same = 0, total = 0;
+  for (let j = jdnOf(2024, 1, 1); j <= jdnOf(2026, 12, 31); j++) {
+    const c = fromJdn(j), h = almanac(c).traditional.hoangDao; total++;
+    if (h.index === h.byTerm.index) same++; else ok(h.monthBranch !== h.byTerm.monthBranch);
+    eq(h.byTerm.monthBranch, monthOfDate(c).branch);
+  }
+  ok(same / total > 0.4 && same < total, `mốc âm lịch và tiết khí trùng ${same}/${total} ngày`);
+
+  // tuổi xung: Chi đối xung, 5 Can cùng âm dương; 2 tuổi Can khắc nhau (thiên khắc địa xung)
+  const gt = xungTuoi(pillarFromStemBranch(0, 0)!); // Giáp Tý
+  eq(gt.heavy.map(pillarName), ['Mậu Ngọ', 'Canh Ngọ']); eq(gt.chiOnly.map(pillarName), ['Giáp Ngọ', 'Bính Ngọ', 'Nhâm Ngọ']);
+  eq(xungTuoi(pillarFromStemBranch(6, 6)!).heavy.map(pillarName), ['Giáp Tý', 'Bính Tý'], 'ngày Canh Ngọ');
+  for (let i = 0; i < 60; i++) {
+    const p = pillarFromIdx(i), x = xungTuoi(p);
+    eq([x.heavy.length, x.chiOnly.length], [2, 3]);
+    for (const q of [...x.heavy, ...x.chiOnly]) eq((q.branch.idx - p.branch.idx + 12) % 12, 6);
+    eq(new Set([...x.heavy, ...x.chiOnly].map((q) => q.stem.idx)).size, 5);
+  }
+  // năm sinh: 1990 Canh Ngọ gặp ngày Giáp Tý là xung nặng; 1966 Bính Ngọ chỉ xung Chi; 1991 Tân Mùi không xung
+  let j0 = jdnOf(2026, 1, 1); while (pillarName(dayPillar(fromJdn(j0).y, fromJdn(j0).m, fromJdn(j0).d)) !== 'Giáp Tý') j0++;
+  const gtDay = fromJdn(j0);
+  eq(almanac({ ...gtDay, birthYear: 1990 }).traditional.birthXung, 'heavy');
+  eq(almanac({ ...gtDay, birthYear: 1966 }).traditional.birthXung, 'chi');
+  eq(almanac({ ...gtDay, birthYear: 1991 }).traditional.birthXung, null);
+  eq(almanac(gtDay).traditional.birthXung, null);
 }
 console.log(`OK — ${n} kiểm tra lịch pháp đạt`);

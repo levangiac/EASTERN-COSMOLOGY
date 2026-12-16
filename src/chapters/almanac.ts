@@ -8,6 +8,7 @@ import { addDays, daysInMonth, jdnOf, weekdayOf, WEEKDAYS } from '../calendar/jd
 import { BRANCHES, dayPillar, pillarHan, pillarName, yearPillar } from '../calendar/sexagenary';
 import { termOnDate } from '../calendar/terms';
 import { lunarOf } from '../lunar';
+import { thanhLongStart, type Than } from '../calendar/hoangdao';
 import { solarToLunarVN, type VnLunar } from '../calendar/lunar-vn';
 import type { Found } from '../calendar/relations';
 import { btn, chip, dateBar, el, field, fmtDate, fmtTime, type DateBar } from '../ui';
@@ -18,11 +19,14 @@ const SP = 2.05;
 const _o = new THREE.Object3D();
 const _c = new THREE.Color();
 type Verdict = 'nen' | 'ky' | 'neutral';
-interface Cell { d: number; lunar: VnLunar; officer: number; jie: boolean; khi: boolean; act: Verdict | null; age: AgeVerdict | null }
+interface Cell { d: number; lunar: VnLunar; officer: number; jie: boolean; khi: boolean; act: Verdict | null; age: AgeVerdict | null; than: Than; xungMe: 'heavy' | 'chi' | null }
 /** Màu theo mức hợp/kỵ tuổi: dùng chung cho chữ trên ô lịch, nút ngày và chú thích. */
 const AGE_COLOR: Record<AgeLevel, string> = { hop: '#5fe3b0', ky: '#ff7a6a', lan: '#f0b83c', binh: '#9a9db4' };
 /** Chữ ngắn đặt lên ô lịch: "Hợp", "Xung", "Hợp/Phá"…; ngày bình thường không ghi gì. */
 const ageShort = (v: AgeVerdict): string => v.level === 'binh' ? '' : [...new Set(v.tags.map((t) => t.short))].join('/');
+const HD_COLOR = '#ffd36b', HAC_COLOR = '#8a8fa8';
+/** "Kim Quỹ hoàng đạo" / "Bạch Hổ hắc đạo". */
+const thanLabel = (t: Than): string => `${t.vi} ${t.good ? 'hoàng đạo' : 'hắc đạo'}`;
 const VERDICT = { nen: ['Nên', '#5fe3b0'], ky: ['Kỵ', '#ff7a6a'], neutral: ['Trung tính', '#9a9db4'] } as const;
 
 export class Almanac extends Chapter {
@@ -102,6 +106,7 @@ export class Almanac extends Chapter {
       this.cells[offset + k] = {
         d: k + 1, lunar: solarToLunarVN(c.y, c.m, c.d), officer: a.verified.officer.index, jie: !!t && t.def.kind === 'tiet', khi: !!t && t.def.kind === 'khi',
         act: a.traditional.activity?.verdict ?? null, age: a.traditional.birth?.verdict ?? null,
+        than: a.traditional.hoangDao.than, xungMe: a.traditional.birthXung,
       };
     }
     this.cells.forEach((cell, i) => {
@@ -113,7 +118,7 @@ export class Almanac extends Chapter {
         const mk: string[] = [];
         if (cell.act === 'nen') mk.push('<i style="color:#5fe3b0">✓</i>'); else if (cell.act === 'ky') mk.push('<i style="color:#ff7a6a">✕</i>');
         if (cell.age && cell.age.level !== 'binh') mk.push(`<i style="color:${AGE_COLOR[cell.age.level]}">${ageShort(cell.age)}</i>`);
-        l.setHtml(`<span class="dd"><b>${cell.d}</b>${this.lunarTag(cell.lunar)}</span><span class="s">${OFFICERS[cell.officer].vi}</span>${mk.length ? `<span class="mk">${mk.join(' ')}</span>` : ''}`);
+        l.setHtml(`<span class="dd"><b>${cell.d}</b>${this.lunarTag(cell.lunar)}</span><span class="s">${cell.than.good ? '<i class="hd" title="ngày hoàng đạo">✦</i>' : ''}${OFFICERS[cell.officer].vi}</span>${mk.length ? `<span class="mk">${mk.join(' ')}</span>` : ''}`);
       }
     });
     this.title.setHtml(`<b>Tháng ${d.m} / ${d.y}</b><span class="s">${this.lunarSpan(d.y, d.m, n)}</span>`);
@@ -165,7 +170,7 @@ export class Almanac extends Chapter {
       card.innerHTML = `<div class="ptitle">Tuổi ${pillarName(yp)} <span class="han">${pillarHan(yp)}</span></div>
         <div class="sub">Sinh năm âm lịch ${this.birthYear} · cầm tinh <b>${t.birth.branch}</b>. Chỉ so <b>Chi của ngày</b> với <b>Chi tuổi</b> (${t.birth.branch}).</div>
         <div class="agetoday" style="--c:${AGE_COLOR[v.level]}"><div><span class="sub">Ngày đang chọn ${d.d}/${d.m} · ${dayName}</span><b>${v.label}</b></div>
-          <p>${v.summary}</p>${v.tags.length ? `<ul>${v.tags.map((x) => `<li>${x.text}</li>`).join('')}</ul>` : ''}</div>`;
+          <p>${v.summary}</p>${t.birthXung === 'heavy' ? `<p><b style="font:inherit">Thiên khắc địa xung</b>: tuổi ${pillarName(yp)} không chỉ xung Chi mà Can cũng khắc Can ngày (${dayName}); đây là mức xung nặng nhất, sách thường dặn tránh hẳn việc lớn.</p>` : ''}${v.tags.length ? `<ul>${v.tags.map((x) => `<li>${x.text}</li>`).join('')}</ul>` : ''}</div>`;
       const by = (lv: AgeLevel) => cells.filter((c) => c.age?.level === lv);
       const list = (lv: AgeLevel, title: string, empty: string) => {
         const g = el('div', 'plist', `<span class="lab" style="color:${AGE_COLOR[lv]}">${title} (${by(lv).length})</span>`);
@@ -178,6 +183,12 @@ export class Almanac extends Chapter {
         list('ky', 'Ngày kỵ tuổi, nên tránh việc lớn', 'không có'),
         list('lan', 'Ngày vừa hợp vừa kỵ', 'không có'));
       card.append(el('p', 'sub', `Các ngày còn lại (${by('binh').length} ngày) bình thường với tuổi ${t.birth.branch}: không hợp, không kỵ.`));
+      const heavy = cells.filter((c) => c.xungMe === 'heavy');
+      if (heavy.length) {
+        const g = el('div', 'plist', `<span class="lab" style="color:${AGE_COLOR.ky}">Thiên khắc địa xung với tuổi ${pillarName(yp)} (${heavy.length})</span>`);
+        heavy.forEach((c) => g.append(this.dayBtn(c, 'nặng')));
+        card.append(g);
+      }
       const help = el('details', 'agehelp');
       help.innerHTML = `<summary>Hợp, xung, hình, hại, phá nghĩa là gì?</summary>
         <ul>
@@ -186,6 +197,7 @@ export class Almanac extends Chapter {
           <li><b style="color:${AGE_COLOR.ky}">Hình</b>: hai Chi cùng bộ Tam hình (Dần Tỵ Thân, Sửu Tuất Mùi, Tý–Mão), hoặc ngày trùng Chi tuổi với các tuổi Thìn, Ngọ, Dậu, Hợi (tự hình).</li>
           <li><b style="color:${AGE_COLOR.ky}">Hại</b>: cặp Lục hại (Tý–Mùi, Sửu–Ngọ…), thường coi nhẹ hơn xung.</li>
           <li><b style="color:${AGE_COLOR.ky}">Phá</b>: cặp Lục phá (Tý–Dậu, Mão–Ngọ…), thường coi là mức kỵ nhẹ nhất.</li>
+          <li><b style="color:${AGE_COLOR.ky}">Thiên khắc địa xung</b>: Chi xung và Can cũng khắc nhau (vd ngày Giáp Tý với tuổi Canh Ngọ: Canh Kim khắc Giáp Mộc, Tý xung Ngọ). Mỗi ngày có đúng 2 tuổi như vậy trong 5 tuổi xung.</li>
           <li><b style="color:${AGE_COLOR.lan}">Vừa hợp vừa kỵ</b>: có hai cặp vừa hợp vừa phá (Dần–Hợi, Tỵ–Thân); các sách cân nhắc khác nhau.</li>
         </ul>
         <p class="hint">Trên lịch, chữ nhỏ dưới tên Trực cho biết ngày đó hợp hay kỵ tuổi (xanh: hợp, đỏ: kỵ, vàng: vừa hợp vừa kỵ). Cách chấm này chỉ xét Chi; chưa xét Can, ngũ hành nạp âm hay thần sát. Tam hợp và Tam hình tính theo từng cặp hai Chi, là cách thông dụng nhưng có phái chỉ tính khi đủ ba Chi. Danh sách quan hệ là quy ước truyền thống, chưa đối chiếu nguyên văn cổ thư.</p>
@@ -208,8 +220,8 @@ export class Almanac extends Chapter {
     if (this.birthYear !== undefined && this.activity !== undefined) {
       const best = cells.filter((c) => c.act === 'nen' && (c.age?.level === 'hop' || c.age?.level === 'binh'));
       const card = el('div', 'pcard best');
-      card.innerHTML = `<div class="ptitle">Gợi ý kết hợp</div><div class="sub">Ngày <b>nên</b> "${ACTIVITIES[this.activity].toLowerCase()}" theo Trực và <b>không kỵ</b> tuổi (ngày hợp tuổi ghi "Hợp"):</div>`;
-      const g = el('div', 'plist'); best.forEach((c) => g.append(this.dayBtn(c, c.age?.level === 'hop' ? 'Hợp' : '')));
+      card.innerHTML = `<div class="ptitle">Gợi ý kết hợp</div><div class="sub">Ngày <b>nên</b> "${ACTIVITIES[this.activity].toLowerCase()}" theo Trực và <b>không kỵ</b> tuổi (ngày hợp tuổi ghi "Hợp", ngày hoàng đạo ghi ✦):</div>`;
+      const g = el('div', 'plist'); best.forEach((c) => g.append(this.dayBtn(c, [c.age?.level === 'hop' ? 'Hợp' : '', c.than.good ? '✦' : ''].filter(Boolean).join(' '))));
       if (!best.length) g.append(el('span', 'sub', 'tháng này không có ngày thỏa cả hai điều kiện'));
       card.append(g);
       box.append(card);
@@ -224,7 +236,7 @@ export class Almanac extends Chapter {
     return `<ul style="margin:6px 0;padding-left:18px;font-size:13px;line-height:1.55">${lines || '<li class="hint">Không có hợp/xung/hình/hại/phá nào trong cơ sở dữ liệu.</li>'}${lines2}</ul>`;
   }
 
-  private openMap: Record<string, boolean> = { calc: true, trad: true, cast: false, var: false };
+  private openMap: Record<string, boolean> = { hd: true, calc: true, trad: true, cast: false, var: false };
 
   private acc(key: string, cls: string, title: string, pill: string, body: string): string {
     return `<details class="acc ${cls}" data-k="${key}"${this.openMap[key] ? ' open' : ''}><summary>${title}${pill}</summary><div class="acc-body">${body}</div></details>`;
@@ -248,7 +260,9 @@ export class Almanac extends Chapter {
       ? `<li>Ngày có tiết <b>${termToday.def.vi}</b> lúc ${hhmm(termToday.vn)}: cả ngày thuộc tháng mới (quy ước thông dụng). Tính theo thời điểm chính xác thì trước ${hhmm(termToday.vn)} vẫn là tháng cũ.</li>` : '';
 
     const verdict = t.activity ? VERDICT[t.activity.verdict] : null;
+    const hd = t.hoangDao;
     const chips = [
+      `<span class="chip" style="--c:${hd.than.good ? HD_COLOR : HAC_COLOR}">${hd.than.good ? '✦ ' : ''}${thanLabel(hd.than)}</span>`,
       termToday ? `<span class="chip" style="--c:#ffe2a0">⚑ ${termToday.def.vi} ${hhmm(termToday.vn)}</span>` : '',
       verdict ? `<span class="chip" style="--c:${verdict[1]}">${t.activity!.label}: ${verdict[0]}</span>` : '',
     ].join('');
@@ -260,6 +274,20 @@ export class Almanac extends Chapter {
 
     const pillars = `<div class="pillars compact">${([['Năm', v.year], ['Tháng', v.month], ['Ngày', v.day], ['Giờ', v.hour]] as [string, typeof v.day | null][]).filter((x) => x[1]).map(([lb, p]) =>
       `<button type="button" disabled><small>${lb}</small><span class="hz">${pillarHan(p!)}</span>${pillarName(p!)}</button>`).join('')}</div>`;
+
+    const selHour = t.hours[Math.floor((d.h + 1) / 2) % 12];
+    const hourChip = (x: typeof selHour) => `<span class="hr${x.than.good ? ' good' : ''}${x === selHour ? ' sel' : ''}" title="${thanLabel(x.than)}"><b>${x.name}</b><small>${x.span}h</small><i>${x.than.vi}</i></span>`;
+    const pn = (ps: typeof t.xung.heavy) => ps.map((p) => `<b>${pillarName(p)}</b>`).join(', ');
+    const leapNote = hd.leap ? ` (tháng nhuận tính như tháng ${hd.lunarMonth} thường)` : '';
+    const hdBody = `<dl class="kv tight">
+        <dt>Ngày</dt><dd><b style="color:${hd.than.good ? HD_COLOR : HAC_COLOR}">${thanLabel(hd.than)}</b> <span class="han">${hd.than.han}</span>${hd.than.alias ? ` <span class="sub">(còn gọi ${hd.than.alias})</span>` : ''}<br><span class="sub">tháng ${hd.lunarMonth} âm lịch${leapNote} khởi Thanh Long ở ${BRANCHES[thanhLongStart(hd.monthBranch)].name}, đếm thuận tới ngày ${v.day.branch.name} là vị thứ ${hd.index + 1}</span></dd>
+        <dt>Giờ hoàng đạo</dt><dd><div class="hours">${t.hours.filter((x) => x.than.good).map(hourChip).join('')}</div></dd>
+        <dt>Giờ hắc đạo</dt><dd><div class="hours dim">${t.hours.filter((x) => !x.than.good).map(hourChip).join('')}</div></dd>
+        <dt>Giờ đang chọn</dt><dd>${d.h}h là giờ <b>${selHour.name}</b>: <b style="color:${selHour.than.good ? HD_COLOR : HAC_COLOR}">${thanLabel(selHour.than)}</b></dd>
+        <dt>Tuổi xung ngày</dt><dd>Chi ngày ${v.day.branch.name} xung Chi <b>${BRANCHES[(v.day.branch.idx + 6) % 12].name}</b>:<br>
+          <span style="color:${AGE_COLOR.ky}">nặng (thiên khắc địa xung)</span>: ${pn(t.xung.heavy)}<br>
+          <span class="sub">nhẹ hơn (chỉ xung Chi)</span>: ${pn(t.xung.chiOnly)}${t.birthXung ? `<br><b style="color:${AGE_COLOR.ky}">⚠ Tuổi bạn nằm trong danh sách ${t.birthXung === 'heavy' ? 'xung nặng' : 'xung Chi'}.</b>` : ''}</dd></dl>
+      <p class="hint" style="margin:8px 0 0"><span class="pill unverified">quy ước truyền thống</span> 12 vị thần trực (Thanh Long… Câu Trần) theo khẩu quyết 「寅申需加子…」: ngày lấy mốc là tháng, giờ lấy mốc là ngày. Sáu vị tốt: Thanh Long, Minh Đường, Kim Quỹ, Kim Đường, Ngọc Đường, Tư Mệnh. Tuổi xung chỉ xét Can Chi năm sinh với Can Chi ngày.</p>`;
 
     const calc = `<dl class="kv tight">
         <dt>Tháng tiết khí</dt><dd>tháng <b>${BRANCHES[v.month_.branch].name}</b>, từ ${v.month_.jie.def.vi} ${fmtDate(v.month_.jie.vn)} ${hhmm(v.month_.jie.vn)}</dd>
@@ -276,9 +304,12 @@ export class Almanac extends Chapter {
     const variants = `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.55">
         <li>Ngày đổi lúc nửa đêm giờ Việt Nam (UTC+7); một số phái đổi từ 23h.</li>${taoTy}${baziNote}${exact}
         <li>Năm Can Chi ở đây đổi tại <b>Lập xuân</b> (Tử Bình); lịch dân gian đổi tại <b>mùng 1 Tết</b>.</li>
+        <li>Ngày hoàng đạo ở đây lấy mốc là <b>tháng âm lịch</b> như bảng lịch Việt thông dụng (tháng Giêng, tháng 7: Tý, Sửu, Thìn, Tỵ, Mùi, Tuất…). Sách Tàu (Hiệp kỷ biện phương thư) lấy <b>tháng tiết khí</b> (月建). ${hd.byTerm.index === hd.index ? 'Hôm nay hai cách cho cùng kết quả.' : `<b>Hôm nay hai cách khác nhau</b>: theo tháng tiết khí (tháng ${BRANCHES[hd.byTerm.monthBranch].name}) là <b>${thanLabel(hd.byTerm.than)}</b>.`}</li>
+        <li>Tuổi xung: có nơi chỉ ghi 2 tuổi thiên khắc địa xung, có nơi ghi cả 5 tuổi cùng Chi đối xung; cũng có sách tính thêm tuổi xung tháng hoặc lấy nạp âm. Ở đây ghi đủ 5 tuổi và đánh dấu 2 tuổi nặng.</li>
         <li>“Nên/kỵ” của 12 Trực khác nhau giữa Hiệp kỷ biện phương thư, Ngọc hạp chính tông và lịch Việt hiện hành — chưa so khớp từng sách.</li></ul>`;
 
     this.out.innerHTML = hero + pillars
+      + this.acc('hd', 'trad', 'Hoàng đạo, giờ tốt & tuổi xung', '<span class="pill unverified">truyền thống</span>', hdBody)
       + this.acc('calc', 'calc', 'Tính toán lịch pháp', '<span class="pill verified">kiểm chứng được</span>', calc)
       + this.acc('trad', 'trad', 'Diễn giải truyền thống', '<span class="pill unverified">không phải khoa học</span>', trad)
       + this.acc('cast', '', 'Gieo quẻ cho ngày này', '', '<div id="castbox"></div>')
@@ -358,7 +389,7 @@ export class Almanac extends Chapter {
       if (h >= 0) {
         const c = this.cells[h]!;
         const a = almanac({ y: d.y, m: d.m, d: c.d });
-        this.tip.setHtml(`<b>${c.d}/${d.m}</b> · âm lịch ${c.lunar.day}/${c.lunar.month}${c.lunar.leap ? ' nhuận' : ''} · ${pillarName(a.verified.day)} · Trực <b>${OFFICERS[c.officer].vi}</b>${c.jie || c.khi ? ' · ⚑ tiết khí' : ''}`);
+        this.tip.setHtml(`<b>${c.d}/${d.m}</b> · âm lịch ${c.lunar.day}/${c.lunar.month}${c.lunar.leap ? ' nhuận' : ''} · ${pillarName(a.verified.day)} · Trực <b>${OFFICERS[c.officer].vi}</b> · ${c.than.good ? '✦ ' : ''}${thanLabel(c.than)}${c.jie || c.khi ? ' · ⚑ tiết khí' : ''}`);
         this.tip.position.set(((h % 7) - 3) * SP, (2.4 - Math.floor(h / 7)) * SP + 1.4, 1.2);
       }
     }
