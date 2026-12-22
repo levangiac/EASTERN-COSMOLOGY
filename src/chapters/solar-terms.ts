@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { basis, citeBlock } from '../cite';
+import { CLAIMS, TERM_QUOTES } from '../sources';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { glowSprite, makeLabel, type Label } from '../core/util';
@@ -102,7 +104,7 @@ export class SolarTerms extends Chapter {
 
     // panel
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">24 tiết khí chia vòng hoàng đạo thành 24 phần <b>đều nhau 15° theo kinh độ Mặt Trời</b> — nên khoảng cách theo ngày <b>không đều</b> (≈ 14,7–15,7 ngày) vì quỹ đạo Trái Đất là elip. Vị trí lấy từ <b>tính toán thiên văn</b>, không chia đều ngày.</p>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Chi của tháng, thứ định ra Trực, lại do <b>tiết khí</b> quyết định. 24 tiết khí chia đường đi của Mặt Trời thành những phần <b>đều nhau 15°</b>; vì quỹ đạo Trái Đất là elip nên tính bằng ngày thì <b>không đều</b> (≈ 14,7–15,7 ngày), và phải lấy từ <b>tính toán thiên văn</b>.</p>${basis('terms.zhongqi', 'terms.climate')}`);
     this.bar = dateBar(app.date, () => this.refresh(), false);
     this.playBtn = btn('▶ Chạy một năm', () => this.togglePlay(), 'sm');
     const row = el('div', 'row');
@@ -168,7 +170,7 @@ export class SolarTerms extends Chapter {
       : 'Là <b>trung khí</b>: nằm giữa tháng. Trong lịch âm dương, tháng không chứa trung khí được coi là tháng nhuận.';
     this.info.innerHTML = `<div class="card glow"><div class="hexhead"><span class="gl-char" style="font-family:var(--han);font-size:40px">${def.han}</span>
       <div><div class="big">${def.vi}</div><div class="sub">${def.season} · kinh độ ${def.lambda}° · ${def.kind === 'tiet' ? 'tiết' : 'trung khí'}</div></div></div>
-      <p style="margin:8px 0">${def.meaning}</p><p style="margin:0 0 6px">${role}</p>
+      <p style="margin:8px 0">${def.meaning}</p>${citeBlock(`tiet-${def.idx}`, [['jijie', def.han, TERM_QUOTES[def.idx]]], [CLAIMS['terms.climate'].note!])}<p style="margin:6px 0">${role}</p>
       <dl class="kv"><dt>Thời điểm (VN)</dt><dd><b>${fmtDate(t.vn)} ${fmtTime(t.vn)}</b></dd><dt>Thời điểm (UTC)</dt><dd>${new Date(t.utcMs).toISOString().replace('T', ' ').slice(0, 16)}</dd></dl>
       ${near < 20 ? `<p class="hint" style="margin:6px 0 0">⚑ Tiết khí cách nửa đêm ${near} phút: nếu dùng múi giờ/phương pháp khác, ngày có thể thay đổi.</p>` : ''}</div>`;
     this.table.querySelectorAll('tr.click').forEach((tr) => tr.classList.toggle('sel', Number((tr as HTMLElement).dataset.i) === def.idx));

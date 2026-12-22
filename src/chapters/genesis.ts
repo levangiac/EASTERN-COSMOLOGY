@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { basis } from '../cite';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { GlyphField } from '../core/glyphfield';
@@ -13,13 +14,13 @@ const YANG = new THREE.Color(0xe9c46a);
 const YIN = new THREE.Color(0x8ea8ff);
 
 const STEPS: { id: string; label: string; title: string; text: string }[] = [
-  { id: '0', label: 'Thái cực', title: 'Thái cực', text: 'Cái toàn thể chưa phân, chứa sẵn cả âm lẫn dương.' },
-  { id: '1', label: 'Lưỡng nghi', title: 'Lưỡng nghi — 2', text: 'Thái cực chia làm dương và âm. Vạch liền ▬▬ là dương, vạch đứt ▬ ▬ là âm. Dương đi trước, âm đi sau.' },
-  { id: '2', label: 'Tứ tượng', title: 'Tứ tượng — 4', text: 'Mỗi nghi thêm một vạch phía trên, thành bốn: thái dương, thiếu âm, thiếu dương, thái âm.' },
-  { id: '3', label: 'Bát quái', title: 'Bát quái — 8', text: 'Mỗi tượng thêm vạch thứ ba, thành tám quẻ đơn: Càn, Đoài, Ly, Chấn, Tốn, Khảm, Cấn, Khôn — đúng thứ tự Tiên thiên 1 đến 8.' },
-  { id: '4', label: '16', title: 'Thêm vạch thứ tư — 16', text: 'Phép chia đôi cứ thế tiếp tục: mỗi lần thêm một vạch phía trên, số quẻ nhân đôi.' },
-  { id: '5', label: '32', title: 'Thêm vạch thứ năm — 32', text: 'Quẻ luôn dựng từ dưới lên; ở mỗi bậc, dương đi trước âm đi sau.' },
-  { id: '6', label: '64', title: 'Lục thập tứ quái — 64', text: 'Sáu vạch cho 2⁶ = 64 quẻ kép. Thiệu Ung gọi phép này là 「一分為二」, một chia làm hai. Bấm vào một quẻ để xem hào và biến của nó.' },
+  { id: '0', label: 'Thái cực', title: 'Thái cực', text: 'Cái toàn thể chưa phân, sẽ sinh ra cả âm lẫn dương.' },
+  { id: '1', label: 'Lưỡng nghi', title: 'Lưỡng nghi — 2', text: 'Một chia làm hai. Vạch liền ▬▬ là dương, vạch đứt ▬ ▬ là âm; dương đứng trước, âm đứng sau.' },
+  { id: '2', label: 'Tứ tượng', title: 'Tứ tượng — 4', text: 'Chồng thêm một vạch lên mỗi nghi, hai thành bốn: thái dương, thiếu âm, thiếu dương, thái âm.' },
+  { id: '3', label: 'Bát quái', title: 'Bát quái — 8', text: 'Thêm vạch thứ ba, bốn thành tám quẻ đơn: Càn, Đoài, Ly, Chấn, Tốn, Khảm, Cấn, Khôn, đúng thứ tự Tiên thiên 1 đến 8.' },
+  { id: '4', label: '16', title: 'Thêm vạch thứ tư — 16', text: 'Phép chia không dừng ở tám: thêm một vạch nữa phía trên, tám thành mười sáu.' },
+  { id: '5', label: '32', title: 'Thêm vạch thứ năm — 32', text: 'Lại thêm một vạch, thành ba mươi hai. Quẻ luôn lớn lên từ dưới, dương trước âm sau.' },
+  { id: '6', label: '64', title: 'Lục thập tứ quái — 64', text: 'Đến vạch thứ sáu thì đủ 2⁶ = 64 quẻ, tất cả từ phép 「一分為二」, một chia làm hai. Bấm vào một quẻ để xem hào và biến của nó.' },
 ];
 const TIER_NAMES: Record<number, string[]> = {
   1: ['Dương', 'Âm'],
@@ -83,8 +84,8 @@ export class Genesis extends Chapter {
 
     // panel
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Mọi thứ trong Dịch sinh ra từ <b>một quy tắc</b>: chia đôi thành âm và dương, rồi chia đôi tiếp.</p>
-      <div class="verse">易有太極，是生兩儀，兩儀生四象，四象生八卦<small>Thái cực → Lưỡng nghi → Tứ tượng → Bát quái</small></div>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Từ một khối chưa phân, mọi quẻ được dựng nên bằng <b>một phép làm lặp đi lặp lại</b>: chia đôi thành âm và dương, rồi chia đôi tiếp.</p>
+      <div class="verse">易有太極，是生兩儀，兩儀生四象，四象生八卦<small>Thái cực → Lưỡng nghi → Tứ tượng → Bát quái</small></div>${basis('genesis.split')}`);
     this.seg = seg(STEPS.map((s) => ({ id: s.id, label: s.label })), '0', (id) => this.setLevel(Number(id)));
     p.append(this.seg.root);
     const prow = el('div', 'row');
@@ -97,10 +98,10 @@ export class Genesis extends Chapter {
     p.insertAdjacentHTML('beforeend', `<h3>Các khái niệm</h3>
       <dl class="kv">
         <dt>Thái cực</dt><dd>cái toàn thể chưa phân</dd>
-        <dt>Âm dương</dt><dd>hai mặt đối lập mà nương nhau. Dương: động, sáng, cứng, tỏa ra. Âm: tĩnh, tối, mềm, thu vào</dd>
+        <dt>Âm dương</dt><dd>hai mặt đối lập mà nương nhau. Dương: động, sáng, cứng, mở ra. Âm: tĩnh, tối, mềm, đóng lại${basis('genesis.yinyang')}</dd>
         <dt>Vạch</dt><dd>${miniHex([1], [], '')} dương &nbsp; ${miniHex([0], [], '')} âm</dd>
       </dl>
-      <p class="hint" style="margin-top:12px">Quẻ luôn dựng từ <b>dưới lên</b>. Ở mỗi bậc, nhánh dương nằm trước nhánh âm — đọc vòng ngoài theo thứ tự này ra đúng thứ tự Tiên thiên.</p>`);
+      <p class="hint" style="margin-top:12px">Quẻ luôn dựng từ <b>dưới lên</b>. Ở mỗi bậc, nhánh dương nằm trước nhánh âm — đọc vòng ngoài theo thứ tự này ra đúng thứ tự Tiên thiên.</p>${basis('genesis.bottomUp', 'bagua.xiantian')}`);
     this.setLevel(0, true);
   }
 

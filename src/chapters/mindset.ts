@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { APP_PILL, basis } from '../cite';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { GlyphField } from '../core/glyphfield';
@@ -40,12 +41,13 @@ export class Mindset extends Chapter {
     this.root.add(this.hero);
 
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Tâm pháp của Dịch là <b>đưa cái tôi ra khỏi quẻ</b>: không mong, không sợ, không giữ, để thấy sự việc đúng như nó đang biến.</p>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Gieo được quẻ, tra được lời, còn lại là người đọc. Tâm pháp là <b>đưa cái tôi ra khỏi quẻ</b>: không mong, không sợ, không giữ, để thấy sự việc đúng như nó đang biến.</p>`);
     p.append(this.card, this.dots);
     const nav = el('div', 'row');
     nav.append(btn('‹ Trước', () => this.pick(this.idx - 1), 'sm'), btn('Tiếp ›', () => this.pick(this.idx + 1), 'sm'), btn('Buông quẻ', () => this.release(), 'sm primary'));
     p.append(nav);
-    p.insertAdjacentHTML('beforeend', `<div class="verse" style="font-family:var(--serif);font-size:15px">Khi không còn người hỏi đứng riêng và câu trả lời đứng riêng, chỉ còn sự biến đang diễn ra, thì người và quẻ là một.</div>
+    p.insertAdjacentHTML('beforeend', `<p class="hint">${APP_PILL} Sáu điều này do ứng dụng soạn; câu cổ kèm mỗi điều để đối đọc, không phải nguyên văn của điều ấy.</p>`);
+    p.insertAdjacentHTML('beforeend', `<div class="verse" style="font-family:var(--serif);font-size:15px">Khi không còn người hỏi đứng riêng và câu trả lời đứng riêng, chỉ còn sự biến đang diễn ra, thì người và quẻ là một.<small>Lời của ứng dụng</small></div>
       <h3>Sách nên đọc</h3>`);
     const ul = el('ul');
     ul.style.cssText = 'padding-left:18px;margin:6px 0;font-size:13.5px;line-height:1.65;color:#d8d3c4';
@@ -61,7 +63,7 @@ export class Mindset extends Chapter {
   private pick(i: number): void {
     this.idx = (i + TAM_PHAP.length) % TAM_PHAP.length;
     const t = TAM_PHAP[this.idx];
-    this.card.innerHTML = `<div class="sub">${this.idx + 1} / ${TAM_PHAP.length}</div><div class="big" style="margin:2px 0 8px"><span style="font-family:var(--han);color:var(--gold)">${t.han}</span> &nbsp;${t.tieu}</div><p style="margin:0">${t.noi}</p>`;
+    this.card.innerHTML = `<div class="sub">${this.idx + 1} / ${TAM_PHAP.length}</div><div class="big" style="margin:2px 0 8px"><span style="font-family:var(--han);color:var(--gold)">${t.han}</span> &nbsp;${t.tieu}</div><p style="margin:0">${t.noi}</p>${basis(t.claim)}`;
     this.dots.innerHTML = '';
     TAM_PHAP.forEach((x, k) => {
       const b = btn(String(k + 1), () => this.pick(k), `sm${k === this.idx ? ' primary' : ''}`);

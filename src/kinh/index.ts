@@ -53,5 +53,7 @@ export const TU_DOAN: [string, string, string][] = [
   ['貞', 'trinh — giữ chính', 'chính và bền; 貞吉: giữ chính thì tốt; 貞凶 / 貞厲: tùy chú — “dù chính cũng xấu / nguy” hoặc “cố giữ thì xấu / nguy”'],
 ];
 
+/** Nhắc ngắn đặt cạnh lời giải ở các chương khác (kèm APP_PILL). */
+export const KINH_SOAN = 'Dịch nghĩa, “ý chính” và phần ứng dụng đời sống do ứng dụng soạn (căn cứ Chu Hi 《周易本義》), không phải lời Kinh.';
 /** Nguồn văn bản — hiện ở cuối mục giải quẻ. */
 export const KINH_NGUON = 'Nguyên văn: lời hào theo bản 《御纂周易折中》 Vũ Anh điện 1715 (yigua.art chép và soát với ảnh quét); lời quẻ, Đại tượng và dấu câu theo Wikisource 《周易》. Dịch nghĩa, “ý chính” và phần ứng dụng đời sống do ứng dụng soạn, lấy Chu Hi 《周易本義》 làm căn cứ (đã hiệu đính hai vòng, mọi chỗ sửa nghĩa có trích chú), chỉ để tham khảo — nên đối chiếu một bản dịch in.';

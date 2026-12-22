@@ -3,8 +3,9 @@ import { Chapter, type App, type DateSel } from './chapter';
 import type { Stage } from '../core/stage';
 import { makeLabel, type Label } from '../core/util';
 import { BRANCHES, STEMS } from '../calendar/sexagenary';
-import { HOA, PALACES, STAR, flowYear, tamPhuong, tuvi, type FlowYear, type Gender, type HoaId, type Palace, type PlacedStar, type TuviChart } from '../calendar/tuvi';
+import { STARS, HOA, PALACES, STAR, flowYear, tamPhuong, tuvi, type FlowYear, type Gender, type HoaId, type Palace, type PlacedStar, type TuviChart } from '../calendar/tuvi';
 import { NOT_INCLUDED, PALACE_INFO, STAR_INFO, VARIANTS } from '../calendar/tuvi-text';
+import { BOOKS, PALACE_SOURCE, STAR_SOURCE, STEP_SOURCE, type BookId, type Cite } from '../calendar/tuvi-sources';
 import { parseCivil, todayVN } from '../calendar/jdn';
 import { btn, chip, dateBar, el, field, fmtDate, seg, type DateBar } from '../ui';
 
@@ -68,7 +69,7 @@ export class Tuvi extends Chapter {
     this.root.add(this.lines);
 
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Lá số Tử Vi Đẩu Số đặt <b>12 cung</b> lên 12 Địa chi, rồi an <b>14 chính tinh</b> và các phụ tinh theo ngày–giờ–năm sinh âm lịch. Chạm một ô để xem cung đó; <b>tam phương tứ chính</b> (cung đối và hai cung hợp) được nối bằng đường vàng.</p>
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Lá số Tử Vi Đẩu Số đặt <b>12 cung</b> lên 12 Địa chi, rồi an <b>14 chính tinh</b> và các phụ tinh theo năm, tháng, ngày, giờ sinh âm lịch. Chạm một ô để xem cung đó; <b>tam phương tứ chính</b> (cung đối và hai cung hợp) được nối bằng đường vàng.</p>
       <p class="hint">Ô ví dụ ở dưới là ngày sinh mẫu — hãy thay bằng ngày sinh của bạn. Ứng dụng tách <b>tính toán</b> (quy tắc an sao, có kiểm thử) khỏi <b>diễn giải truyền thống</b> (không phải tiên đoán).</p>`);
     this.bar = dateBar(this.birth, () => this.refresh());
     const gs = seg([{ id: 'nam', label: 'Nam' }, { id: 'nu', label: 'Nữ' }], this.gender, (id) => { this.gender = id as Gender; this.refresh(); });
@@ -83,7 +84,8 @@ export class Tuvi extends Chapter {
     yrow.append(yw, btn('‹', () => this.setFlowYear(this.flowYr - 1), 'sm'), btn('›', () => this.setFlowYear(this.flowYr + 1), 'sm'));
     const minorChk = el('label', 'check', '<input type="checkbox"><span>Hiện sao phụ nhỏ trên ô (Hình, Riêu, Khốc, Hư, Cô, Quả…)</span>');
     minorChk.querySelector('input')!.addEventListener('change', (e) => { this.showMinor = (e.target as HTMLInputElement).checked; this.paint(); });
-    p.append(this.bar.root, row, yrow, minorChk, this.out);
+    const legend = el('details', 'cite', `<summary>Chữ Hán viết tắt trên ô là sao nào?</summary><p>${STARS.map((s) => `<span class="nw"><b>${s.abbr}</b> ${s.name}</span>`).join(' · ')}</p>`);
+    p.append(this.bar.root, row, yrow, minorChk, legend, this.out);
     this.refresh();
   }
 
@@ -155,6 +157,31 @@ export class Tuvi extends Chapter {
     return `<tr><td><b>${d.name}</b> <span class="han-s">${d.han}</span></td><td>${chip(KIND_LABEL[d.kind], KIND_COLOR[d.kind])}${s.hoa ? ' ' + chip(HOA[s.hoa].name + ' ' + HOA[s.hoa].han, HOA_COLOR[s.hoa]) : ''}</td></tr>`;
   }
 
+  /** Khối "Căn cứ" gập được: nguyên văn và vị trí trong sách. */
+  private cites(key: string, list: readonly Cite[]): string {
+    if (!list.length) return '';
+    return `<details class="cite" data-k="${key}"${this.openMap[key] ? ' open' : ''}><summary>Căn cứ (${list.length})</summary>${list.map(([b, at, q]) => `<p><q${b === 'toanthu' ? ' lang="zh"' : ''}>${q}</q> <small>${BOOKS[b].short}, ${at}</small></p>`).join('')}</details>`;
+  }
+
+  /** Lời và căn cứ cho các sao trong cung; cặp sao sách luận chung mà cùng cung thì gộp một mục. */
+  private meanings(stars: readonly PlacedStar[]): string {
+    const groups = new Map<string, PlacedStar[]>();
+    for (const s of stars) {
+      const key = JSON.stringify(STAR_SOURCE[s.id]);
+      groups.set(key, [...(groups.get(key) ?? []), s]);
+    }
+    return [...groups.values()].map((g) => {
+      const names = g.map((s) => `<b>${STAR.get(s.id)!.name}</b>${s.hoa ? ` <span style="color:${HOA_COLOR[s.hoa]}">${HOA[s.hoa].name}</span>` : ''}`).join(', ');
+      let text = STAR_INFO[g[0].id];
+      if (g.length > 1) text = text.replace(/^Cặp với [^:]+: /, '').replace(/^./, (c) => c.toUpperCase());
+      return `<p style="margin:10px 0 0">${names} — ${text}</p>${this.cites(`s-${g[0].id}`, STAR_SOURCE[g[0].id])}`;
+    }).join('');
+  }
+
+  private books(ids: BookId[]): string {
+    return `<p class="hint" style="margin:8px 0 0"><b>Sách dẫn.</b> ${ids.map((i) => `<i>${BOOKS[i].short}</i>: ${BOOKS[i].full}${BOOKS[i].url ? ` <a href="${BOOKS[i].url}" target="_blank" rel="noopener">Mở bản chữ Hán</a>` : ''}`).join('<br>')}</p>`;
+  }
+
   private acc(key: string, cls: string, title: string, pill: string, body: string): string {
     return `<details class="acc ${cls}" data-k="${key}"${this.openMap[key] ? ' open' : ''}><summary>${title}${pill}</summary><div class="acc-body">${body}</div></details>`;
   }
@@ -195,14 +222,16 @@ export class Tuvi extends Chapter {
       <p class="hint" style="margin:8px 0 0">Trên ô lá số: <b>ĐH</b> = Đại hạn đang đi, <b>TH</b> = Tiểu hạn, <b>Lưu</b> = Lưu Thái Tuế. Năm xem tính theo <b>năm âm lịch</b> (Can Chi đổi ở mùng 1 Tết). Lưu Tứ hóa an trên các sao của lá số gốc.</p>`;
 
     const star = (s: PlacedStar) => STAR.get(s.id)!;
-    const tradBody = `<p style="margin:0 0 8px"><b>${def.name}</b>: ${PALACE_INFO[p.id]}</p>
-      ${p.stars.map((s) => `<p style="margin:0 0 6px"><b>${star(s).name}</b>${s.hoa ? ` <span style="color:${HOA_COLOR[s.hoa]}">${HOA[s.hoa].name}</span>` : ''} — ${STAR_INFO[s.id]}</p>`).join('')}
-      <p class="hint" style="margin:8px 0 0"><span class="pill unverified">chưa đối chiếu nguồn</span> Ý nghĩa tóm lược theo cách trình bày thông dụng; các sách khác nhau và không có ý nghĩa tiên đoán.</p>`;
+    const tradBody = `<p style="margin:0"><b>Cung ${def.name}.</b> ${PALACE_INFO[p.id]}</p>${this.cites(`c-${p.id}`, PALACE_SOURCE[p.id])}
+      ${this.meanings(p.stars)}
+      <p class="hint" style="margin:12px 0 0">Lời tiếng Việt là tóm ý, không dịch từng chữ; đã lược các câu phán về thọ yểu, tù tội, trinh tiết. Đây là quan niệm truyền thống, không phải tiên đoán; sách khác có thể nói khác.</p>
+      ${this.books(['toanthu', 'tonghop'])}`;
 
-    const calcBody = `<ol class="steps">${ch.steps.map((s) => `<li><b>${s.label}</b>: ${s.formula} → <b>${s.result}</b></li>`).join('')}</ol>
+    const calcBody = `<ol class="steps">${ch.steps.map((s) => `<li><b>${s.label}</b>: ${s.formula} → <b>${s.result}</b>${this.cites(`k-${s.label}`, STEP_SOURCE[s.label] ?? [])}</li>`).join('')}</ol>
+      ${this.books(['toanthu', 'tanbien'])}
       ${ch.warnings.map((w) => `<p class="hint" style="margin:6px 0 0">⚑ ${w}</p>`).join('')}`;
 
-    const varBody = `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.55">${VARIANTS.map((v) => `<li>${v}</li>`).join('')}</ul>
+    const varBody = `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.55">${VARIANTS.map((v) => { const i = v.indexOf(': '); return `<li style="margin-bottom:8px"><b>${v.slice(0, i)}.</b> ${v.charAt(i + 2).toUpperCase()}${v.slice(i + 3)}</li>`; }).join('')}</ul>
       <div class="sub" style="margin:10px 0 4px">Ứng dụng chưa có:</div><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.55">${NOT_INCLUDED.map((v) => `<li>${v}</li>`).join('')}</ul>`;
 
     this.out.innerHTML = hero + picker
@@ -211,7 +240,7 @@ export class Tuvi extends Chapter {
       + this.acc('trad', 'trad', 'Diễn giải truyền thống', '<span class="pill unverified">không phải khoa học</span>', tradBody)
       + this.acc('calc', 'calc', 'Các bước tính', '<span class="pill verified">có kiểm thử</span>', calcBody)
       + this.acc('var', '', 'Dị bản & phần chưa có', '', varBody);
-    this.out.querySelectorAll<HTMLDetailsElement>('details.acc').forEach((dt) => dt.addEventListener('toggle', () => { this.openMap[dt.dataset.k!] = dt.open; }));
+    this.out.querySelectorAll<HTMLDetailsElement>('details.acc, details.cite').forEach((dt) => dt.addEventListener('toggle', () => { this.openMap[dt.dataset.k!] = dt.open; }));
     this.out.querySelectorAll<HTMLButtonElement>('.tvpick .btn').forEach((b) => b.addEventListener('click', () => this.select(Number(b.dataset.b))));
   }
 

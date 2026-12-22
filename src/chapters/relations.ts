@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { basis } from '../cite';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { glowSprite, glowTube, makeLabel, polar, ringLine, type Label } from '../core/util';
@@ -61,10 +62,10 @@ export class Relations extends Chapter {
     this.root.add(this.tip);
 
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Chọn <b>hai hoặc ba nút</b> để xem quan hệ giữa chúng. Mọi quan hệ lấy từ một <b>cơ sở dữ liệu có cấu trúc</b>: nếu không có trong đó thì ứng dụng nói là không có, chứ không suy từ khoảng cách trên hình.</p>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Can, Chi và ngũ hành không đứng riêng: chúng sinh nhau, khắc nhau, hợp hay xung nhau. Chọn <b>hai hoặc ba nút</b> để xem giữa chúng có gì. Ứng dụng chỉ nêu những quan hệ đã thành quy tắc, không suy từ vị trí trên hình.</p>`);
     this.modeSeg = seg([{ id: 'chi', label: 'Địa chi' }, { id: 'can', label: 'Thiên can' }, { id: 'hanh', label: 'Ngũ hành' }], 'chi', (v) => this.setMode(v as Mode));
     p.append(this.modeSeg.root, this.selBox, this.results, el('h3', '', 'Xem tất cả một loại'), this.previewRow, el('h3', '', 'Ngữ pháp hình ảnh'), this.legend);
-    p.insertAdjacentHTML('beforeend', `<p class="hint" style="margin-top:12px">Đây là quy ước truyền thống, <b>không phải quy luật khoa học</b>. Nhãn nguồn “chưa xác minh” nghĩa là dự án chưa đối chiếu nguyên văn cổ thư — hãy kiểm tra trước khi dựa vào. Không trộn các trường phái: mỗi dị bản được ghi riêng.</p>`);
+    p.insertAdjacentHTML('beforeend', `<p class="hint" style="margin-top:12px">Đây là quy ước truyền thống, <b>không phải quy luật khoa học</b>; mục “Căn cứ” cho biết sách nào đã chép. Chỗ các phái nói khác nhau được ghi riêng.</p>`);
     this.setMode('chi', true);
   }
 
@@ -268,13 +269,13 @@ export class Relations extends Chapter {
 
   private detailsHtml(kind: RelKind): string {
     const t = RELATION_TYPES[kind];
-    const st = { dataset: 'nguồn: tài liệu đã nạp', cited: 'đã nêu nguồn — chưa đối chiếu bản gốc', unverified: 'chưa xác minh nguồn' }[t.source.status];
+    const st = { cited: 'có trích nguyên văn', unverified: 'chưa dẫn được sách' }[t.source.status];
     const ev = { definitional: 'Định nghĩa', convention: 'Quy ước truyền thống', variant: 'Có dị bản giữa các trường phái' }[t.evidence];
     return `<details><summary>Quy tắc, nguồn &amp; dị bản</summary><dl class="kv">
       <dt>Định nghĩa</dt><dd>${t.definition}</dd><dt>Quy tắc</dt><dd>${t.calculation}</dd>
-      <dt>Diễn giải truyền thống</dt><dd>${t.interpretation}</dd>
-      <dt>Nguồn</dt><dd>${t.source.text} <span class="pill ${t.source.status === 'dataset' ? 'verified' : t.source.status}">${st}</span></dd>
-      <dt>Trường phái</dt><dd>${t.school}</dd><dt>Loại chứng cứ</dt><dd>${ev}</dd></dl></details>`;
+      <dt>Diễn giải (ứng dụng tóm lại)</dt><dd>${t.interpretation}</dd>
+      <dt>Nguồn</dt><dd>${t.source.text} <span class="pill ${t.source.status}">${st}</span></dd>
+      <dt>Trường phái</dt><dd>${t.school}</dd><dt>Loại chứng cứ</dt><dd>${ev}</dd></dl></details>${basis(t.source.claim)}`;
   }
 
   private foundCard(f: Found): HTMLElement {

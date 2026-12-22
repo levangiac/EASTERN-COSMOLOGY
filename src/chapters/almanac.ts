@@ -5,7 +5,9 @@ import { AlmanacBackdrop, type TileState } from './almanac-backdrop';
 import { moonLongitude, sunLongitude } from '../calendar/astronomy';
 import { makeLabel, type Label } from '../core/util';
 import { almanac, type AgeLevel, type AgeVerdict, type AlmanacResult } from '../calendar/almanac';
-import { ACTIVITIES, OFFICERS, PICKABLE, type Activity } from '../calendar/officers';
+import { ACTIVITIES, ACTIVITY_RULES, OFFICERS, officerCites, PICKABLE, type Activity } from '../calendar/officers';
+import { basis, citeBlock } from '../cite';
+import { CLAIMS } from '../sources';
 import { addDays, daysInMonth, jdFromUtcMs, jdnOf, todayVN, weekdayOf, WEEKDAYS, parseCivil } from '../calendar/jdn';
 import { BRANCHES, dayPillar, pillarHan, pillarName, yearPillar } from '../calendar/sexagenary';
 import { termOnDate, termsInYear } from '../calendar/terms';
@@ -98,7 +100,7 @@ export class Almanac extends Chapter {
     this.tip = makeLabel('', 'tip'); this.tip.visible = false; this.root.add(this.tip);
 
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Mỗi ô là một ngày. Ứng dụng tách rõ hai tầng: <b>tính toán lịch pháp</b> (kiểm chứng được) và <b>diễn giải truyền thống</b> (không phải kết luận khoa học).</p>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Tờ lịch là nơi Can Chi, tiết khí và mười hai Trực gặp nhau: mỗi ô là một ngày. Đọc theo hai tầng: trước là <b>tính toán lịch pháp</b>, kiểm lại được; sau là <b>diễn giải truyền thống</b>, không phải kết luận khoa học.</p>`);
     this.colorSeg = seg([
       { id: 'hd', label: '✦ Hoàng đạo', title: 'Tô màu theo ngày Hoàng đạo / Hắc đạo' },
       { id: 'truc', label: 'Trực', title: 'Tô màu theo 12 Trực' },
@@ -208,7 +210,7 @@ export class Almanac extends Chapter {
       </ul><p class="sub" style="margin:6px 0 2px"><b>Các vòng tròn quanh lịch</b> (đồng tâm, từ trong ra):</p><ul>
         <li><b>Vòng hoàng đạo</b> 360°: thước chia mỗi 5°, 24 vạch tiết khí (vạch dài: tiết mở đầu tháng, vạch ngắn: trung khí); Tý / Đông chí ở dưới, Ngọ / Hạ chí ở trên, Mặt Trời đi theo chiều kim đồng hồ. <span style="color:${HD_COLOR}">☉ Mặt Trời</span> ở đúng kinh độ của ngày đang chọn; cung vàng là đoạn Mặt Trời đi trong tháng dương lịch này.</li>
         <li><b>☾ Mặt Trăng</b> trên cùng vòng, vẽ đúng pha. <b>Cung bạc</b> nối Mặt Trăng với Mặt Trời: Trăng đi nhanh hơn ~12,2°/ngày nên độ dài cung chính là tuổi trăng — mùng 1 hai vầng trùng nhau (sóc), rằm đối nhau (vọng). Đây là lý do ngày âm lịch đi theo Mặt Trăng, còn tháng tiết khí đi theo Mặt Trời.</li>
-        <li><b>Vòng mùa – ngũ hành</b>: <span style="color:#4fe3a0">Mộc</span> Xuân, <span style="color:#ff5b3d">Hỏa</span> Hạ, <span style="color:#c4d0ee">Kim</span> Thu, <span style="color:#4c86ff">Thủy</span> Đông, mỗi mùa bắt đầu ở tiết Lập; <span style="color:#f0b83c">Thổ</span> vượng khoảng 18 ngày cuối mỗi mùa (tứ quý).</li>
+        <li><b>Vòng mùa – ngũ hành</b>: <span style="color:#4fe3a0">Mộc</span> Xuân, <span style="color:#ff5b3d">Hỏa</span> Hạ, <span style="color:#c4d0ee">Kim</span> Thu, <span style="color:#4c86ff">Thủy</span> Đông, mỗi mùa bắt đầu ở tiết Lập; <span style="color:#f0b83c">Thổ</span> vượng khoảng 18 ngày cuối mỗi mùa (tứ quý).${basis('wuxing.season')}</li>
         <li><b>12 Chi</b> ngoài cùng, đặt ở giữa mỗi tháng tiết khí; Chi sáng là tháng tiết khí hiện hành (dùng để tính Trực và trụ tháng).</li></ul></details>`;
   }
 
@@ -299,7 +301,7 @@ export class Almanac extends Chapter {
       card.innerHTML = `<div class="ptitle">Tuổi ${pillarName(yp)} <span class="han">${pillarHan(yp)}</span></div>
         <div class="sub">Sinh năm âm lịch ${this.birthYear} · cầm tinh <b>${t.birth.branch}</b>. Chỉ so <b>Chi của ngày</b> với <b>Chi tuổi</b> (${t.birth.branch}).</div>
         <div class="agetoday" style="--c:${AGE_COLOR[v.level]}"><div><span class="sub">Ngày đang chọn ${d.d}/${d.m} · ${dayName}</span><b>${v.label}</b></div>
-          <p>${v.summary}</p>${t.birthXung?.heavy ? `<p><b style="font:inherit">Thiên khắc địa xung</b>: tuổi ${pillarName(yp)} không chỉ xung Chi mà Can cũng khắc Can ngày (${dayName}); đây là mức xung nặng nhất, sách thường dặn tránh hẳn việc lớn.</p>` : ''}${v.tags.length ? `<ul>${v.tags.map((x) => `<li>${x.text}</li>`).join('')}</ul>` : ''}</div>`;
+          <p>${v.summary}</p>${t.birthXung?.heavy ? `<p><b style="font:inherit">Thiên khắc địa xung</b>: tuổi ${pillarName(yp)} không chỉ xung Chi mà Can cũng khắc Can ngày (${dayName}).</p>` : ''}${v.tags.length ? `<ul>${v.tags.map((x) => `<li>${x.text}</li>`).join('')}</ul>` : ''}</div>`;
       const by = (lv: AgeLevel) => cells.filter((c) => c.age?.level === lv);
       const list = (lv: AgeLevel, title: string, empty: string) => {
         const g = el('div', 'plist', `<span class="lab" style="color:${AGE_COLOR[lv]}">${title} (${by(lv).length})</span>`);
@@ -335,7 +337,8 @@ export class Almanac extends Chapter {
           <li><b style="color:${AGE_COLOR.ky}">Thiên khắc địa xung</b>: Chi xung và Can cũng khắc nhau (vd ngày Giáp Tý với tuổi Canh Ngọ: Canh Kim khắc Giáp Mộc, Tý xung Ngọ). Mỗi ngày có đúng 2 tuổi như vậy trong 5 tuổi xung.</li>
           <li><b style="color:${AGE_COLOR.lan}">Vừa hợp vừa kỵ</b>: có hai cặp vừa hợp vừa phá (Dần–Hợi, Tỵ–Thân); các sách cân nhắc khác nhau.</li>
         </ul>
-        <p class="hint">Trên lịch, chữ nhỏ dưới tên Trực cho biết ngày đó hợp hay kỵ tuổi (xanh: hợp, đỏ: kỵ, vàng: vừa hợp vừa kỵ). Cách chấm này chỉ xét Chi; chưa xét Can, ngũ hành nạp âm hay thần sát. Tam hợp và Tam hình tính theo từng cặp hai Chi, là cách thông dụng nhưng có phái chỉ tính khi đủ ba Chi. Danh sách quan hệ là quy ước truyền thống, chưa đối chiếu nguyên văn cổ thư.</p>
+        <p class="hint">Trên lịch, chữ nhỏ dưới tên Trực cho biết ngày đó hợp hay kỵ tuổi (xanh: hợp, đỏ: kỵ, vàng: vừa hợp vừa kỵ). Cách chấm này chỉ xét Chi; chưa xét Can, ngũ hành nạp âm hay thần sát. Tam hợp và Tam hình tính theo từng cặp hai Chi, là cách thông dụng nhưng có phái chỉ tính khi đủ ba Chi. Mức nặng nhẹ (xung nặng nhất, phá nhẹ nhất) là cách ứng dụng xếp theo lịch thông dụng.</p>
+        ${basis('rel.hop', 'rel.tamhop', 'rel.xung', 'rel.hinh', 'rel.tuhinh', 'rel.hai', 'rel.pha', 'rel.canxung')}
         <p class="hint">Năm sinh tính theo <b>năm âm lịch</b>: người sinh trước Tết (thường tháng 1–2 dương lịch) thuộc năm trước.</p>`;
       card.append(help);
       box.append(card);
@@ -349,7 +352,9 @@ export class Almanac extends Chapter {
       const g1 = el('div', 'plist', `<span class="lab good">✓ Ngày nên (${nen.length})</span>`); nen.forEach((c) => g1.append(this.dayBtn(c)));
       if (!nen.length) g1.append(el('span', 'sub', 'không có ngày nào theo danh mục Trực'));
       const g2 = el('div', 'plist', `<span class="lab bad">✕ Ngày kỵ (${ky.length})</span>`); ky.forEach((c) => g2.append(this.dayBtn(c)));
-      card.append(g1, g2, el('p', 'hint', 'Chỉ dựa vào <b>Trực</b> của từng ngày, chưa tính các yếu tố khác (sao, thần sát, tuổi…). Danh mục nên/kỵ là tóm lược thông dụng, chưa đối chiếu nguồn.'));
+      card.append(g1, g2, el('p', 'hint', 'Chỉ dựa vào <b>Trực</b> của từng ngày theo 《協紀辨方書》, chưa tính sao, thần sát, tuổi…'));
+      const r = ACTIVITY_RULES[this.activity];
+      card.insertAdjacentHTML('beforeend', citeBlock(`viec-${this.activity}`, [['xieji11', `${r.han} 宜`, r.yi], ['xieji11', `${r.han} 忌`, r.ji]], [CLAIMS['truc.scope'].note!]));
       box.append(card);
     }
     if (this.birthYear !== undefined && this.activity !== undefined) {
@@ -434,7 +439,14 @@ export class Almanac extends Chapter {
         <dt>Ngày kỵ dân gian</dt><dd>${t.kyDays.length ? t.kyDays.map((k) => `<b style="color:${AGE_COLOR.ky}">${k.name}</b> <span class="sub">${k.text}</span>`).join('<br>') : '<span class="sub">không phạm Nguyệt kỵ, Tam nương, Dương công kỵ</span>'}</dd>
         <dt>Hướng xuất hành</dt><dd>Hỷ thần <b>${t.huong.hyThan}</b> · Tài thần <b>${t.huong.taiThan}</b></dd>
         ${t.le.length ? `<dt>Ngày lễ</dt><dd>${t.le.map((x) => `<b>${x.name}</b>${x.off ? ' <span class="sub">(nghỉ lễ)</span>' : ''}`).join(' · ')}</dd>` : ''}</dd></dl>
-      <p class="hint" style="margin:8px 0 0"><span class="pill unverified">quy ước truyền thống</span> 12 vị thần trực (Thanh Long… Câu Trần) theo khẩu quyết 「寅申需加子…」: ngày lấy mốc là tháng, giờ lấy mốc là ngày. Sáu vị tốt: Thanh Long, Minh Đường, Kim Quỹ, Kim Đường, Ngọc Đường, Tư Mệnh. Tuổi xung chỉ xét Can Chi năm sinh với Can Chi ngày. 28 tú, ngày kỵ, hướng xuất hành, nạp âm: bảng dân gian thông dụng, đã đối chiếu 10 ngày liền với một trang lịch Việt.</p>`;
+      <p class="hint" style="margin:8px 0 0"><span class="pill unverified">quy ước truyền thống</span> Mức căn cứ của từng mục khác nhau, ghi dưới đây.</p>
+      <div class="srcline"><b>Hoàng đạo, hắc đạo</b> (ngày lấy mốc là tháng, giờ lấy mốc là ngày)${basis('than.ngay')}</div>
+      <div class="srcline"><b>Tuổi xung ngày</b>${basis('age.xung')}</div>
+      <div class="srcline"><b>Sao 28 tú</b>${basis('tu28')}</div>
+      <div class="srcline"><b>Nạp âm</b>${basis('napam')}</div>
+      <div class="srcline"><b>Nguyệt kỵ, Tam nương, Dương công kỵ</b>${basis('ky.nguyet', 'ky.duongcong', 'ky.tamnuong')}</div>
+      <div class="srcline"><b>Hỷ thần, Tài thần</b>${basis('hy.than', 'tai.than')}</div>
+      <div class="srcline"><b>Ngày lễ</b>${basis('holiday')}</div>`;
 
     const calc = `<dl class="kv tight">
         <dt>Tháng tiết khí</dt><dd>tháng <b>${BRANCHES[v.month_.branch].name}</b>, từ ${v.month_.jie.def.vi} ${fmtDate(v.month_.jie.vn)} ${hhmm(v.month_.jie.vn)}</dd>
@@ -444,18 +456,19 @@ export class Almanac extends Chapter {
         <dt>JDN</dt><dd>${v.jdn}</dd></dl>${v.warnings.map((w) => `<p class="hint" style="margin:6px 0 0">⚑ ${w}</p>`).join('')}`;
 
     const trad = `<p style="margin:0 0 8px">${t.officerNote}</p>
-        <dl class="kv tight"><dt>Thường nên</dt><dd>${t.nen.map((x) => chip(x, '#5fe3b0')).join(' ') || '—'}</dd><dt>Thường kỵ</dt><dd>${t.ky.map((x) => chip(x, '#ff7a6a')).join(' ') || '—'}</dd></dl>
-        <p class="hint" style="margin:8px 0"><span class="pill unverified">chưa đối chiếu nguồn</span> Danh mục nên/kỵ là tóm lược thông dụng; các sách khác nhau.</p>
+        <dl class="kv tight"><dt>Sách ghi nên</dt><dd>${t.nen.map((x) => chip(x, '#5fe3b0')).join(' ') || '—'}${o.also ? `<div class="sub">Ngoài danh sách chọn: ${o.also.vi}.</div>` : ''}</dd><dt>Sách ghi kỵ</dt><dd>${t.ky.map((x) => chip(x, '#ff7a6a')).join(' ') || '—'}</dd></dl>
+        <p class="hint" style="margin:8px 0 0">Theo 《協紀辨方書》, chỉ xét riêng Trực.</p>
+        ${citeBlock(`lich-truc-${o.idx}`, officerCites(o), [CLAIMS['truc.scope'].note!])}
         <div class="sub" style="margin-top:10px">Chi ngày so với Chi tháng (${BRANCHES[v.month_.branch].name})</div>${this.rel(t.dayVsMonth)}`;
 
     const variants = `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.55">
         <li>Ngày đổi lúc nửa đêm giờ Việt Nam (UTC+7); một số phái đổi từ 23h.</li>${taoTy}${baziNote}${exact}
         <li>Năm Can Chi ở đây đổi tại <b>Lập xuân</b> (Tử Bình); lịch dân gian đổi tại <b>mùng 1 Tết</b>.</li>
-        <li>Ngày hoàng đạo ở đây lấy mốc là <b>tháng âm lịch</b> như bảng lịch Việt thông dụng (tháng Giêng, tháng 7: Tý, Sửu, Thìn, Tỵ, Mùi, Tuất…). Sách Tàu (Hiệp kỷ biện phương thư) lấy <b>tháng tiết khí</b> (月建). ${hd.byTerm.index === hd.index ? 'Hôm nay hai cách cho cùng kết quả.' : `<b>Hôm nay hai cách khác nhau</b>: theo tháng tiết khí (tháng ${BRANCHES[hd.byTerm.monthBranch].name}) là <b>${thanLabel(hd.byTerm.than)}</b>.`}</li>
+        <li>Ngày hoàng đạo ở đây lấy mốc là <b>tháng âm lịch</b> như bảng lịch Việt thông dụng (tháng Giêng, tháng 7: Tý, Sửu, Thìn, Tỵ, Mùi, Tuất…). Còn 《協紀辨方書》 (Hiệp kỷ biện phương thư) lấy <b>tháng tiết khí</b> (月建). ${hd.byTerm.index === hd.index ? 'Hôm nay hai cách cho cùng kết quả.' : `<b>Hôm nay hai cách khác nhau</b>: theo tháng tiết khí (tháng ${BRANCHES[hd.byTerm.monthBranch].name}) là <b>${thanLabel(hd.byTerm.than)}</b>.`}</li>
         <li>Tuổi xung: lịch Việt thông dụng ghi các tuổi có Chi đối xung hoặc Can xung Can ngày, rồi chỉ giữ tuổi có <b>nạp âm khắc</b> nạp âm ngày (2–4 tuổi). Có nơi chỉ ghi 2 tuổi thiên khắc địa xung, có nơi ghi đủ 5 tuổi cùng Chi đối xung; cả ba đều hiện ở trên.</li>
         <li>Nhị thập bát tú: vòng 28 ngày khớp thất diệu (tú “Nhật” luôn vào Chủ nhật…), như hoàng lịch Trung Quốc và xemlicham.com. Một số trang lịch Việt lệch 4 ngày so với vòng này.</li>
         <li>Tài thần ngày Quý: có nơi ghi Chính Tây, có nơi ghi Tây Bắc. Dương công kỵ trong tháng nhuận tính như tháng chính. Chưa đưa Sát chủ, Thọ tử vì các sách ghi quy tắc khác nhau.</li>
-        <li>“Nên/kỵ” của 12 Trực khác nhau giữa Hiệp kỷ biện phương thư, Ngọc hạp chính tông và lịch Việt hiện hành — chưa so khớp từng sách.</li></ul>`;
+        <li>“Nên/kỵ” của 12 Trực ở đây theo 《協紀辨方書》 (Hiệp kỷ biện phương thư); Ngọc hạp chính tông và lịch Việt hiện hành ghi khác (vd nhiều lịch coi ngày Bế hợp an táng), chưa so khớp từng sách.</li></ul>`;
 
     this.out.innerHTML = hero + pillars
       + this.acc('hd', 'trad', 'Xem ngày: hoàng đạo, sao, tuổi xung, hướng', '<span class="pill unverified">truyền thống</span>', hdBody)

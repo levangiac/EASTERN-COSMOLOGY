@@ -6,6 +6,7 @@ import { utcMsFromJd } from '../src/calendar/jdn';
 import { BRANCHES, STEMS, dayPillar, hourPillar, monthPillar, pillarFromIdx, pillarFromStemBranch, pillarName, yearPillar, hourBranchOf } from '../src/calendar/sexagenary';
 import { TERMS, baziYearOf, monthOfDate, termsInYear, termOnDate } from '../src/calendar/terms';
 import { OFFICERS, officerOf } from '../src/calendar/officers';
+import { CLAIMS, TERM_QUOTES, WORKS } from '../src/sources';
 import { INSTANCES, RELATION_TYPES, chiId, canId, findRelations, instancesOf } from '../src/calendar/relations';
 import { almanac, ageVerdict } from '../src/calendar/almanac';
 import { newMoonJD, solarToLunarVN, createLunarCalendar } from '../src/calendar/lunar-vn';
@@ -99,6 +100,15 @@ eq(pillarName(almanac({ y: 2025, m: 1, d: 10 }).verified.year), 'Giáp Thìn');
 // ---- Thập nhị Kiến Trừ ----
 eq(OFFICERS.map((o) => o.vi).join(' '), 'Kiến Trừ Mãn Bình Định Chấp Phá Nguy Thành Thu Khai Bế');
 eq(OFFICERS.map((o) => o.han).join(''), '建除滿平定執破危成收開閉');
+// nên/kỵ rút từ nguyên văn 《協紀辨方書》: không việc nào vừa nên vừa kỵ, trừ chỗ hai quyển ghi khác nhau thì phải không có
+OFFICERS.forEach((o) => { eq(o.nen.filter((x) => o.ky.includes(x)), [], `Trực ${o.vi} vừa nên vừa kỵ`); });
+eq(OFFICERS[6].nen, ['chuaBenh', 'phaDo']);                     // Phá: 求醫療病, 破屋壞垣
+ok(OFFICERS[10].ky.includes('anTang'));                          // Khai: 卷10 「破土安葬啓攢」
+ok(!OFFICERS[11].nen.includes('anTang'));                        // Bế: 安葬 của 協紀 không nhắc ngày Bế
+// khối Căn cứ: mọi khẳng định có trích dẫn hoặc ghi chú; mọi sách dẫn đều có liên kết
+for (const [id, c] of Object.entries(CLAIMS)) ok((c.cites?.length ?? 0) > 0 || !!c.note, id);
+for (const w of Object.values(WORKS)) ok(!!w.url, w.title);
+eq(TERM_QUOTES.length, TERMS.length);
 eq(officerOf(2, 2).officer.vi, 'Kiến'); eq(officerOf(8, 2).officer.vi, 'Phá'); eq(officerOf(1, 2).officer.vi, 'Bế'); eq(officerOf(10, 2).raw, 20);
 // Phá luôn là ngày xung với chi tháng
 for (let m = 0; m < 12; m++) eq(officerOf((m + 6) % 12, m).officer.vi, 'Phá');
@@ -395,6 +405,11 @@ eq(solarToLunarVN(2030, 2, 3).day, 2);
   // Dương công kỵ đủ 13 ngày mỗi năm (không kể tháng nhuận)
   let dc = 0; for (let m = 1; m <= 12; m++) for (let d = 1; d <= 30; d++) dc += kyNgay({ day: d, month: m, year: 2026, leap: false } as never).filter((x) => x.id === 'duongcong').length;
   eq(dc, 13);
+  // 《協紀辨方書》 卷36: từ mùng 1 Tết cứ 28 ngày một, mỗi tháng kể 30 ngày — sinh ra đúng 13 ngày ấy
+  for (let k = 0; k < 13; k++) {
+    const n = 12 + 28 * k, m = Math.floor(n / 30) + 1, d = (n % 30) + 1;
+    ok(kyNgay({ day: d, month: m, year: 2026, leap: false } as never).some((x) => x.id === 'duongcong'), `Dương công ${d}/${m}`);
+  }
 }
 // ---- Nhị thập bát tú: mốc 16/12/2025 là Vĩ; tú gắn thất diệu nên thứ trong tuần cố định theo tú ----
 {
@@ -417,6 +432,9 @@ eq(solarToLunarVN(2030, 2, 3).day, 2);
   eq(le(2025, 1, 28), ['Giao thừa']);
   eq(le(2026, 9, 25), ['Trung thu']);
   eq(le(2026, 9, 2), ['Quốc khánh']);
+  // Nghị quyết 28/2026/QH16: ngày nghỉ 24/11 chỉ có từ 2026
+  eq(le(2026, 11, 24), ['Văn hóa VN']);
+  eq(le(2025, 11, 24), []);
   eq(le(2026, 4, 26), ['Giỗ Tổ']);
   eq(le(2026, 12, 17), []);
   // tháng nhuận không có lễ âm lịch: năm 2025 nhuận tháng 6 → không trùng lễ; 2028 nhuận tháng 5 → Đoan ngọ chỉ một lần

@@ -1,3 +1,4 @@
+import type { ClaimId } from './sources';
 // Dữ liệu gốc của Kinh Dịch, chép theo tài liệu "Kinh Dịch từng phần".
 // Mọi quẻ được biểu diễn bằng mảng vạch từ DƯỚI lên TRÊN: 1 = dương (▬▬), 0 = âm (▬ ▬).
 
@@ -92,18 +93,18 @@ export const BAT_CUNG_ORDER: number[] = [0, 3, 5, 6, 7, 4, 2, 1]; // Càn, Chấ
 
 export const DIA_CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
 
-export const TAM_PHAP: { tieu: string; han: string; noi: string }[] = [
-  { tieu: 'Vô tâm khi hỏi', han: '無心', noi: 'Hỏi mà không đặt sẵn câu trả lời mình muốn nghe. Còn mong một kết quả thì quẻ nào cũng bị đọc lệch về phía mong muốn.' },
-  { tieu: 'Vô ngã khi đọc', han: '無我', noi: 'Đọc quẻ như đọc trời mây, không như lời phán về mình. Quẻ xấu không có nghĩa mình kém, quẻ tốt không có nghĩa mình giỏi; cái tôi muốn được khen hay sợ bị chê chính là thứ che mờ hào.' },
-  { tieu: 'Không giữ quẻ', han: '不執', noi: 'Quẻ chỉ đúng cho khoảnh khắc nó được lập. Sự việc đã biến thì buông quẻ cũ; bám vào một lời quẻ cũng là một cách chấp.' },
-  { tieu: 'Thấy âm dương trong chính mình', han: '見陰陽', noi: 'Lúc thuận nhận ra mầm nghịch, lúc sợ nhận ra mầm can đảm. Thấy được như vậy là đã đọc quẻ mà không cần gieo.' },
-  { tieu: 'Thấy rồi làm, làm rồi buông', han: '行而放', noi: 'Hiểu mà không hành thì vẫn là chấp vào hiểu biết. Mỗi lần xem kết thúc bằng một việc cụ thể; làm xong thì thôi, không ôm kết quả.' },
-  { tieu: 'Thật với cái mình thấy', han: '誠', noi: 'Không tin thêm, không ngờ thêm so với điều đã thấy. Ghi lại, nhìn lại kết quả mà không bào chữa, vì bào chữa là cái tôi đang tự bảo vệ lời mình đã đoán.' },
+export const TAM_PHAP: { tieu: string; han: string; noi: string; claim: ClaimId }[] = [
+  { tieu: 'Vô tâm khi hỏi', han: '無心', claim: 'tam.votam', noi: 'Hỏi mà không đặt sẵn câu trả lời mình muốn nghe. Còn mong một kết quả thì quẻ nào cũng bị đọc lệch về phía mong muốn.' },
+  { tieu: 'Vô ngã khi đọc', han: '無我', claim: 'tam.vonga', noi: 'Đọc quẻ như đọc trời mây, không như lời phán về mình. Quẻ xấu không có nghĩa mình kém, quẻ tốt không có nghĩa mình giỏi; cái tôi muốn được khen hay sợ bị chê chính là thứ che mờ hào.' },
+  { tieu: 'Không giữ quẻ', han: '不執', claim: 'tam.khonggiu', noi: 'Một quẻ chỉ ứng với câu hỏi và lúc nó được lập. Sự việc đã biến thì buông quẻ cũ; bám vào một lời quẻ cũng là một cách chấp.' },
+  { tieu: 'Thấy âm dương trong chính mình', han: '見陰陽', claim: 'tam.amduong', noi: 'Lúc thuận nhận ra mầm nghịch, lúc sợ nhận ra mầm can đảm. Thấy được như vậy là đã đọc quẻ mà không cần gieo.' },
+  { tieu: 'Thấy rồi làm, làm rồi buông', han: '行而放', claim: 'tam.hanh', noi: 'Hiểu mà không hành thì vẫn là chấp vào hiểu biết. Mỗi lần xem kết thúc bằng một việc cụ thể; làm xong thì thôi, không ôm kết quả.' },
+  { tieu: 'Thật với cái mình thấy', han: '誠', claim: 'tam.thanh', noi: 'Không tin thêm, không ngờ thêm so với điều đã thấy. Ghi lại, nhìn lại kết quả mà không bào chữa, vì bào chữa là cái tôi đang tự bảo vệ lời mình đã đoán.' },
 ];
 
 export const BOOKS: [string, string, string][] = [
   ['Kinh Dịch – Đạo của người quân tử', 'Nguyễn Hiến Lê', 'dễ vào nhất'],
-  ['Kinh Dịch', 'Ngô Tất Tố dịch, có chú giải Chu Hi', 'đầy đủ lời Kinh và truyện'],
+  ['Kinh Dịch', 'Ngô Tất Tố dịch và chú giải', 'đầy đủ lời Kinh và truyện'],
   ['Chu Dịch', 'Phan Bội Châu', 'chú giải sâu về đạo lý'],
   ['Mai Hoa Dịch Số', 'bản dịch', 'cho người theo Dịch số'],
   ['Tăng San Bốc Dịch', 'bản dịch', 'cho người theo Lục hào'],

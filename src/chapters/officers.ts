@@ -3,7 +3,9 @@ import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { glowSprite, makeLabel, type Label } from '../core/util';
 import { almanac, type AlmanacResult } from '../calendar/almanac';
-import { ACTIVITIES, OFFICERS } from '../calendar/officers';
+import { ACTIVITIES, OFFICERS, officerCites } from '../calendar/officers';
+import { basis, citeBlock } from '../cite';
+import { CLAIMS } from '../sources';
 import { addDays, jdnOf, WEEKDAYS, weekdayOf, parseCivil } from '../calendar/jdn';
 import { BRANCHES, pillarName } from '../calendar/sexagenary';
 import { monthOfDate, termOnDate } from '../calendar/terms';
@@ -119,8 +121,8 @@ export class Officers extends Chapter {
 
     // panel
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Mười hai <b>Trực</b> quay vòng theo ngày. Trực của một ngày là khoảng cách từ <b>Chi của tháng tiết khí</b> đến <b>Chi của ngày</b> — không phụ thuộc số tháng âm lịch.</p>
-      <div class="verse" style="font-size:14px">officerIndex = (dayBranchIndex − monthBranchIndex + 12) mod 12<small>Chi tháng lấy theo tiết khí (nguyệt kiến), không phải tháng âm lịch.</small></div>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Từ Chi của ngày và Chi của tháng, người xưa lập ra vòng <b>mười hai Trực</b>. Trực của một ngày là khoảng cách từ <b>Chi của tháng tiết khí</b> đến <b>Chi của ngày</b>, không phụ thuộc số tháng âm lịch.</p>
+      <div class="verse" style="font-size:14px">officerIndex = (dayBranchIndex − monthBranchIndex + 12) mod 12<small>Chi tháng lấy theo tiết khí (nguyệt kiến), không phải tháng âm lịch.</small></div>${basis('truc.rule')}`);
     this.bar = dateBar(app.date, () => this.refresh(), false);
     p.append(this.bar.root, this.calc, el('h3', '', 'Trực đang xem'), this.detail, el('h3', '', 'Các ngày quanh đây'), this.strip, el('h3', '', 'Mười hai Trực'), this.grid);
     OFFICERS.forEach((o) => this.grid.append(btn(`${o.han} ${o.vi}`, () => { this.sel = o.idx; this.renderDetail(); }, 'sm')));
@@ -160,8 +162,9 @@ export class Officers extends Chapter {
     this.detail.innerHTML = `<div class="card"><div class="hexhead"><span class="gl-char" style="font-family:var(--han);font-size:44px">${o.han}</span>
       <div><div class="big">Trực ${o.vi}</div><div class="sub">thứ ${o.idx + 1}/12${same ? ' · <b class="good">đúng ngày đang chọn</b>' : ''}</div></div></div>
       <p style="margin:8px 0">${o.summary}</p>
-      <dl class="kv"><dt>Thường nên</dt><dd>${list(o.nen.map((a) => ACTIVITIES[a]), '#5fe3b0')}</dd><dt>Thường kỵ</dt><dd>${list(o.ky.map((a) => ACTIVITIES[a]), '#ff7a6a')}</dd></dl>
-      <p class="hint" style="margin:8px 0 0"><span class="pill unverified">truyền thống — chưa đối chiếu nguồn</span> Danh mục “nên/kỵ” là tóm lược thông dụng trong lịch Việt; các sách khác nhau ở chi tiết. Đây không phải kết luận khoa học.</p>
+      <dl class="kv"><dt>Sách ghi nên</dt><dd>${list(o.nen.map((a) => ACTIVITIES[a]), '#5fe3b0')}${o.also ? `<div class="sub">Ngoài danh sách chọn: ${o.also.vi}.</div>` : ''}</dd><dt>Sách ghi kỵ</dt><dd>${list(o.ky.map((a) => ACTIVITIES[a]), '#ff7a6a')}</dd></dl>
+      <p class="hint" style="margin:8px 0 0">Theo 《協紀辨方書》, chỉ xét riêng Trực. Sách còn xét nhiều thần sát khác.</p>
+      ${citeBlock(`truc-${o.idx}`, officerCites(o), [CLAIMS['truc.scope'].note!])}
       ${nextDay ? `<p class="hint" style="margin:6px 0 0">${nextDay}</p>` : ''}</div>`;
   }
 

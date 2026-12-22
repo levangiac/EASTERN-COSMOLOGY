@@ -2,6 +2,8 @@
 // kiểm chéo nạp âm (bảng tên ↔ công thức số), các ví dụ trong giáo trình, và các tính chất cấu trúc của lá số.
 import assert from 'node:assert/strict';
 import { PALACES, STARS, STAR, NAP_AM, CUC, napAm, napAmElementByNumbers, tuViPosition, tuvi, tamPhuong, palaceStem, TU_HOA, flowYear, THAI_TUE_RING, LOC_TON, KHOI_VIET, THIEN_MA, HOA_LINH_START, TRIET, TIEU_HAN_START, TRUONG_SINH_START, MENH_CHU, THAN_CHU, BAC_SI_RING, type Gender } from '../src/calendar/tuvi';
+import { PALACE_INFO, STAR_INFO, VARIANTS } from '../src/calendar/tuvi-text';
+import { PALACE_SOURCE, STAR_SOURCE, STEP_SOURCE } from '../src/calendar/tuvi-sources';
 import { BRANCHES, mod, pillarFromIdx, pillarFromStemBranch } from '../src/calendar/sexagenary';
 import { jdnOf, fromJdn } from '../src/calendar/jdn';
 
@@ -472,6 +474,199 @@ eq([1998, 1984, 1989, 1983].map((y) => flowYear(byYear(y, 'nam'), y).tieuHan), [
   const death = tuvi({ y: 1984, m: 9, d: 17, h: 15, gender: 'nam' });
   eq([death.lunar.day, death.lunar.month, death.yearP.stem.name, death.yearP.branch.name], [22, 8, 'Giáp', 'Tý'], 'ngày mất 22/8 Giáp Tý');
 }
+
+// ---- Đối chiếu Nguyễn Anh Vũ, Trung Châu Tử Vi Đẩu Số – Tứ Hóa Phái (NXB Hồng Đức 2013) — docs/tu-vi-doi-chieu.md mục 11 ----
+// Số trang là số trang sách.
+{
+  const words = (s: string) => s.split(' ');
+  // tr. 42–43: bảng an Tử Vi, ngày 1 → 30
+  const AV_TUVI: Record<number, string> = {
+    2: 'Sửu Dần Dần Mão Mão Thìn Thìn Tỵ Tỵ Ngọ Ngọ Mùi Mùi Thân Thân Dậu Dậu Tuất Tuất Hợi Hợi Tý Tý Sửu Sửu Dần Dần Mão Mão Thìn',
+    3: 'Thìn Sửu Dần Tỵ Dần Mão Ngọ Mão Thìn Mùi Thìn Tỵ Thân Tỵ Ngọ Dậu Ngọ Mùi Tuất Mùi Thân Hợi Thân Dậu Tý Dậu Tuất Sửu Tuất Hợi',
+    4: 'Hợi Thìn Sửu Dần Tý Tỵ Dần Mão Sửu Ngọ Mão Thìn Dần Mùi Thìn Tỵ Mão Thân Tỵ Ngọ Thìn Dậu Ngọ Mùi Tỵ Tuất Mùi Thân Ngọ Hợi',
+    5: 'Ngọ Hợi Thìn Sửu Dần Mùi Tý Tỵ Dần Mão Thân Sửu Ngọ Mão Thìn Dậu Dần Mùi Thìn Tỵ Tuất Mão Thân Tỵ Ngọ Hợi Thìn Dậu Ngọ Mùi',
+    6: 'Dậu Ngọ Hợi Thìn Sửu Dần Tuất Mùi Tý Tỵ Dần Mão Hợi Thân Sửu Ngọ Mão Thìn Tý Dậu Dần Mùi Thìn Tỵ Sửu Tuất Mão Thân Tỵ Ngọ',
+  };
+  for (const c of [2, 3, 4, 5, 6]) {
+    eq(words(AV_TUVI[c]).length, 30);
+    words(AV_TUVI[c]).forEach((chi, i) => eq(tuViPosition(c, i + 1).pos, B(chi), `Tứ Hóa Phái: Cục ${c} ngày ${i + 1}`));
+  }
+  // tr. 42: bảng lập Cục. Sách in 「Thổ lục cục」 ở bảng này; đó là Thổ ngũ cục.
+  const AV_CUC: [string, number[]][] = [['Tý Sửu Ngọ Mùi', [4, 2, 6, 5, 3]], ['Dần Mão Thân Dậu', [2, 6, 5, 3, 4]], ['Thìn Tỵ Tuất Hợi', [6, 5, 3, 4, 2]]];
+  let cells = 0;
+  for (const [chiList, byPair] of AV_CUC) for (const chi of words(chiList)) byPair.forEach((cuc, pair) => {
+    const p = pillarFromStemBranch(pair * 2 + (B(chi) % 2), B(chi))!;
+    eq(CUC[napAm(p).el].n, cuc, `Tứ Hóa Phái: Cục của ${p.stem.name} ${chi}`); cells++;
+  });
+  eq(cells, 60);
+  // tr. 43: bốn cột Tứ hóa. Cột 1 (Toàn tập, Lục Bân Triệu, Khâm Thiên môn) trùng bảng của app; ba cột kia khác ở các ô khai báo dưới.
+  const col1 = ['liemtrinh phaquan vukhuc thaiduong', 'thienco thienluong tuvi thaiam', 'thiendong thienco vanxuong liemtrinh', 'thaiam thiendong thienco cumon', 'thamlang thaiam huubat thienco',
+    'vukhuc thamlang thienluong vankhuc', 'thaiduong vukhuc thaiam thiendong', 'cumon thaiduong vankhuc vanxuong', 'thienluong tuvi taphu vukhuc', 'phaquan cumon thaiam thamlang'].map(words);
+  eq(TU_HOA, col1, 'Tứ Hóa Phái: cột Khâm Thiên môn');
+  const diffs = (col: Record<number, string>) => TU_HOA.flatMap((row, s) => (col[s] ? words(col[s]) : row).flatMap((id, i) => (id === row[i] ? [] : [`${s}.${i}:${id}`])));
+  eq(diffs({ 6: 'thaiduong vukhuc thiendong thaiam', 8: 'thienluong tuvi thienphu vukhuc' }), ['6.2:thiendong', '6.3:thaiam', '8.2:thienphu'], 'cột Toàn thư, Mân phái');
+  eq(diffs({ 4: 'thamlang thaiam thaiduong thienco', 6: 'thaiduong vukhuc thienphu thiendong', 8: 'thienluong tuvi thienphu vukhuc' }), ['4.2:thaiduong', '6.2:thienphu', '8.2:thienphu'], 'cột Vương Đình Chi');
+  eq(diffs({ 6: 'thaiduong vukhuc thiendong thientuong' }), ['6.2:thiendong', '6.3:thientuong'], 'cột một số chi lưu Bắc phái');
+  // tr. 38–40: ví dụ lập mệnh bàn (nữ, 1/10/1970 10h10 = 2/9 Canh Tuất giờ Tỵ)
+  const ex = tuvi({ y: 1970, m: 10, d: 1, h: 10, gender: 'nu' });
+  eq([ex.lunar.day, ex.lunar.month, ex.cuc.name, ex.menhBranch, ex.menhStem, ex.thanBranch, palaceStem(ex.yearP.stem.idx, B('Mão'))], [2, 9, 'Kim tứ cục', B('Tỵ'), 7, B('Mão'), 5], 'ví dụ Canh Tuất');
+
+  // ---- 12 lá số in sẵn (chương 9 và 11). Chép mọi sao mà app có; hậu tố *L *Q *K *Y = Hóa Lộc, Quyền, Khoa, Kỵ.
+  // Lá nào sách không ghi đủ ngày sinh thì dùng một ngày dương khớp tháng, giờ suy ra từ Phụ–Bật, Xương–Khúc.
+  // Ba chỗ in lỗi đã sửa khi chép: H.54 in chữ Khoa cạnh Thái Dương (Quý là Thái Âm hóa Khoa, theo bảng tr. 43: chuyển chữ này sang Thái Âm);
+  // H.66 in Linh Tinh hai lần (ô Tỵ đọc là Hỏa Tinh); H.67 in chữ Khoa cạnh Văn Xương thay vì Tả Phụ.
+  type Book = { fig: number; at: [number, number, number, number]; g: Gender; menh: string; cuc: number; p: Record<string, string> };
+  const BOOK: Book[] = [
+    { fig: 54, at: [1963, 12, 20, 18], g: 'nam', menh: 'Mão', cuc: 2, p: { Tỵ: 'thientuong thienviet thienma cothan', Ngọ: 'thienluong hoatinh thienhi tamthai', Mùi: 'liemtrinh thatsat linhtinh longtri phuongcac thienhinh', Thân: 'diakiep battoa', Thìn: 'cumon*Q thienquy anquang', Dậu: 'thienhu', Mão: 'tuvi thamlang*Y thienkhoi thienkhoc', Tuất: 'thiendong', Dần: 'thienco thaiam*K taphu diakhong', Sửu: 'thienphu vanxuong vankhuc kinhduong quatu', Tý: 'thaiduong locton huubat hongloan', Hợi: 'vukhuc phaquan*L dala thienrieu' } },
+    { fig: 61, at: [1978, 12, 2, 10], g: 'nu', menh: 'Mùi', cuc: 6, p: { Tỵ: 'thienphu vanxuong locton', Ngọ: 'thiendong thaiam*Q diakhong hoatinh kinhduong', Mùi: 'vukhuc thamlang*L thienhinh thienviet', Thân: 'thaiduong cumon linhtinh', Thìn: 'diakiep dala', Dậu: 'thientuong vankhuc hongloan', Mão: 'liemtrinh phaquan thienhi', Tuất: 'thienco*Y thienluong', Dần: 'taphu', Sửu: 'thienkhoi', Tý: 'huubat*K', Hợi: 'tuvi thatsat thienrieu' } },
+    { fig: 62, at: [1985, 4, 25, 10], g: 'nam', menh: 'Hợi', cuc: 5, p: { Tỵ: 'vanxuong', Ngọ: 'thienco*L taphu diakhong', Mùi: 'tuvi*K phaquan', Thân: 'huubat thienhi hoatinh thienviet', Thìn: 'thaiduong diakiep kinhduong', Dậu: 'thienphu vankhuc', Mão: 'vukhuc thatsat thienrieu linhtinh locton', Tuất: 'thaiam*Y', Dần: 'thiendong thienluong*Q hongloan dala', Sửu: 'thientuong', Tý: 'cumon thienkhoi', Hợi: 'liemtrinh thamlang thienhinh' } },
+    { fig: 63, at: [1973, 1, 11, 6], g: 'nu', menh: 'Tuất', cuc: 4, p: { Tỵ: 'thientuong hoatinh thienviet', Ngọ: 'thienluong*L', Mùi: 'liemtrinh thatsat vanxuong vankhuc', Thân: 'thienhinh diakhong', Thìn: 'cumon', Dậu: 'thienhi', Mão: 'tuvi*Q thamlang taphu*K hongloan thienkhoi', Tuất: 'thiendong dala', Dần: 'thienco thaiam diakiep', Sửu: 'thienphu linhtinh', Tý: 'thaiduong thienrieu kinhduong', Hợi: 'vukhuc*Y phaquan huubat locton' } },
+    { fig: 64, at: [1970, 12, 5, 4], g: 'nam', menh: 'Tuất', cuc: 5, p: { Tỵ: 'thaiam*K hongloan linhtinh', Ngọ: 'thamlang vankhuc', Mùi: 'thiendong*Y cumon thienhinh thienviet dala', Thân: 'vukhuc*Q thientuong vanxuong locton', Thìn: 'thienphu liemtrinh', Dậu: 'thaiduong*L thienluong diakhong kinhduong', Mão: 'hoatinh', Tuất: 'thatsat', Dần: 'phaquan taphu', Sửu: 'diakiep thienkhoi', Tý: 'tuvi huubat', Hợi: 'thienco' } },
+    { fig: 65, at: [1975, 11, 6, 10], g: 'nam', menh: 'Ngọ', cuc: 3, p: { Tỵ: 'tuvi*K thatsat vanxuong', Ngọ: 'thienhi thienhinh diakhong', Thân: 'thienviet', Thìn: 'thienco*L thienluong*Q diakiep kinhduong', Dậu: 'phaquan liemtrinh vankhuc', Mão: 'thientuong linhtinh locton', Tuất: 'thienrieu', Dần: 'thaiduong cumon hoatinh dala', Sửu: 'vukhuc thamlang taphu huubat', Tý: 'thiendong thaiam*Y hongloan thienkhoi', Hợi: 'thienphu' } },
+    { fig: 66, at: [1938, 11, 20, 8], g: 'nu', menh: 'Ngọ', cuc: 6, p: { Tỵ: 'tuvi thatsat thienhinh hoatinh locton', Ngọ: 'vanxuong kinhduong', Mùi: 'thienhi diakhong linhtinh thienviet', Thân: 'vankhuc', Thìn: 'thienco*Y thienluong dala', Dậu: 'phaquan liemtrinh thienrieu', Mão: 'thientuong diakiep', Dần: 'thaiduong cumon huubat*K', Sửu: 'vukhuc thamlang*L hongloan thienkhoi', Tý: 'thiendong thaiam*Q taphu', Hợi: 'thienphu' } },
+    { fig: 67, at: [1962, 10, 8, 20], g: 'nam', menh: 'Tý', cuc: 3, p: { Tỵ: 'thienhinh thienviet', Ngọ: 'thienco', Mùi: 'tuvi*Q phaquan thienhi', Thìn: 'thaiduong', Dậu: 'thienphu thienrieu diakiep', Mão: 'vukhuc*Y thatsat thienkhoi', Tuất: 'thaiam dala', Dần: 'thiendong thienluong*L vankhuc huubat', Sửu: 'thientuong hongloan diakhong linhtinh', Tý: 'cumon vanxuong taphu*K kinhduong', Hợi: 'liemtrinh thamlang hoatinh locton' } },
+    { fig: 68, at: [1988, 9, 11, 22], g: 'nu', menh: 'Tuất', cuc: 2, p: { Tỵ: 'liemtrinh thamlang*L thienhi locton', Ngọ: 'cumon kinhduong', Mùi: 'thientuong thienviet', Thân: 'thiendong thienluong thienrieu', Thìn: 'thaiam*Q thienhinh dala', Dậu: 'vukhuc thatsat linhtinh', Mão: 'thienphu vankhuc huubat*K', Tuất: 'thaiduong diakiep', Sửu: 'tuvi phaquan hoatinh thienkhoi', Tý: 'thienco*Y diakhong', Hợi: 'vanxuong taphu hongloan' } },
+    // sinh 7/5 NHUẬN năm Tân Hợi: sách an theo tháng 5
+    { fig: 69, at: [1971, 6, 29, 10], g: 'nu', menh: 'Sửu', cuc: 5, p: { Tỵ: 'thaiam vanxuong*Y thienrieu', Ngọ: 'thamlang huubat diakhong thienkhoi', Mùi: 'thiendong cumon*L', Thân: 'vukhuc thientuong taphu dala', Thìn: 'thienphu liemtrinh hongloan diakiep', Dậu: 'thaiduong*Q thienluong vankhuc*K locton', Mão: 'linhtinh', Tuất: 'thatsat thienhi kinhduong', Dần: 'phaquan hoatinh thienviet', Sửu: 'thienhinh', Tý: 'tuvi', Hợi: 'thienco' } },
+    { fig: 70, at: [1991, 9, 21, 8], g: 'nu', menh: 'Tỵ', cuc: 2, p: { Tỵ: 'thaiduong*Q', Ngọ: 'phaquan vanxuong*Y thienkhoi', Mùi: 'thienco diakhong', Thân: 'tuvi thienphu vankhuc*K hongloan thienrieu dala', Thìn: 'vukhuc thienhinh', Dậu: 'thaiam locton', Mão: 'thiendong huubat diakiep', Tuất: 'thamlang kinhduong', Dần: 'thatsat thienhi linhtinh thienviet', Sửu: 'thienluong hoatinh', Tý: 'liemtrinh thientuong', Hợi: 'cumon*L taphu' } },
+    { fig: 71, at: [2002, 11, 5, 4], g: 'nam', menh: 'Dậu', cuc: 5, p: { Tỵ: 'thienco linhtinh thienviet', Ngọ: 'tuvi*Q vankhuc thienhinh', Thân: 'phaquan vanxuong', Thìn: 'thatsat', Dậu: 'hongloan diakhong', Mão: 'thaiduong thienluong*L thienhi hoatinh thienkhoi', Tuất: 'liemtrinh thienphu thienrieu dala', Dần: 'vukhuc*Y thientuong', Sửu: 'thiendong cumon taphu*K huubat diakiep', Tý: 'thamlang kinhduong', Hợi: 'thaiam locton' } },
+  ];
+  const HOA_CH: Record<string, string> = { loc: 'L', quyen: 'Q', khoa: 'K', ky: 'Y' };
+  // Chỗ lệch đã biết (mục 11.3): [hình, sao]. Hỏa–Linh kiểm riêng ở dưới.
+  const AV_DEVIATE = new Set(['54.thienquy', '64.thienkhoi', '64.thienviet']);
+  for (const bk of BOOK) {
+    const [y, m, d, h] = bk.at;
+    const ch = tuvi({ y, m, d, h, gender: bk.g });
+    eq([ch.menhBranch, ch.cuc.n], [B(bk.menh), bk.cuc], `H.${bk.fig}: Mệnh, Cục`);
+    const hourB = Math.floor((h + 1) / 2) % 12;
+    const [hs, ls] = HOA_LINH_START[ch.yearP.branch.idx % 4];
+    for (const [chi, list] of Object.entries(bk.p)) for (const tok of words(list)) {
+      const [id, hoa] = tok.split('*');
+      // sách đếm cả Hỏa lẫn Linh theo chiều THUẬN, không xét âm dương, nam nữ
+      if (id === 'hoatinh' || id === 'linhtinh') { eq(B(chi), mod((id === 'hoatinh' ? hs : ls) + hourB, 12), `H.${bk.fig}: ${id} đếm thuận`); continue; }
+      const pos = ch.where.get(id)!;
+      if (AV_DEVIATE.has(`${bk.fig}.${id}`)) { ok(pos !== B(chi), `H.${bk.fig}: ${id} vẫn là chỗ lệch đã khai báo`); continue; }
+      eq(pos, B(chi), `H.${bk.fig}: ${id}`);
+      const appHoa = ch.palaces[pos].stars.find((s) => s.id === id)!.hoa;
+      eq(appHoa ? HOA_CH[appHoa] : undefined, hoa, `H.${bk.fig}: hóa của ${id}`);
+    }
+  }
+}
+
+// ---- Đối chiếu 《Tứ Hóa Phái》 TẬP 2 (Thiên Cơ Luận; NXB Hồng Đức 2012) — docs/tu-vi-doi-chieu.md mục 12 ----
+// Số trang là số trang sách. Hình chép từ ảnh trang, không dựa vào chữ OCR.
+{
+  const words = (s: string) => s.split(' ').filter(Boolean);
+  const hourOf = (h: number) => Math.floor((h + 1) / 2) % 12;
+  // tr. 507: bảng Tuần Không của sáu tuần giáp
+  const TUAN: [string, string][] = [['Tuất', 'Hợi'], ['Thân', 'Dậu'], ['Ngọ', 'Mùi'], ['Thìn', 'Tỵ'], ['Dần', 'Mão'], ['Tý', 'Sửu']];
+  for (let y = 1924; y < 1984; y++) {
+    const ch = tuvi({ y, m: 7, d: 1, h: 12, gender: 'nam' });
+    eq(ch.tuanBranches, TUAN[Math.floor(mod(y - 1924, 60) / 10)].map(B), `Tứ Hóa Phái tập 2: Tuần Không năm ${y}`);
+  }
+  // tr. 74–76: giờ sinh quyết định cung an Thân; tr. 418–419: ba câu về giờ Tý, giờ Mão và tháng 3, tháng 5
+  const THAN_BY_HOUR = ['menh', 'phucduc', 'quanloc', 'thiendi', 'taibach', 'phuthe'];
+  for (let j = jdnOf(1990, 1, 1); j < jdnOf(1991, 1, 1); j += 5) for (let h = 0; h < 24; h += 2) {
+    const ch = tuvi({ ...fromJdn(j), h, gender: 'nam' });
+    const hb = hourOf(h), w = (id: string) => ch.where.get(id)!;
+    eq(ch.palaces.find((p) => p.isThan)!.id, THAN_BY_HOUR[hb % 6], 'cung Thân theo giờ');
+    if (hb === B('Tý')) eq([w('diakhong'), w('diakiep')], [B('Hợi'), B('Hợi')], 'giờ Tý: Không Kiếp ở Hợi');
+    if (hb === B('Mão')) eq([w('vanxuong'), w('vankhuc')], [B('Mùi'), B('Mùi')], 'giờ Mão: Xương Khúc đồng cung ở Mùi');
+    if (ch.lunar.monthUsed === 3 || ch.lunar.monthUsed === 5) eq([w('taphu'), w('huubat')].sort((a, b) => a - b), [B('Ngọ'), B('Thân')], 'tháng 3, 5: Phụ Bật ở Ngọ và Thân');
+  }
+
+  // ---- hình chỉ có chính tinh: 12 cung chép từ Tý đến Hợi ----
+  const CH: Record<string, string> = { T: 'tuvi', Co: 'thienco', D: 'thaiduong', V: 'vukhuc', Do: 'thiendong', Li: 'liemtrinh', Ph: 'thienphu', Am: 'thaiam', Th: 'thamlang', Cu: 'cumon', Tu: 'thientuong', Lu: 'thienluong', S: 'thatsat', Pq: 'phaquan' };
+  const layouts = new Map<number, string>();
+  for (let j = jdnOf(1990, 1, 1); j < jdnOf(1991, 1, 1) && layouts.size < 12; j++) {
+    const ch = tuvi({ ...fromJdn(j), h: 12, gender: 'nam' });
+    layouts.set(ch.tuVi.pos, BRANCHES.map((_, b) => Object.values(CH).filter((id) => ch.where.get(id) === b).sort().join(' ')).join('|'));
+  }
+  eq(layouts.size, 12);
+  const norm = (s: string) => s.split('|').map((cell) => words(cell).map((c) => CH[c]).sort().join(' ')).join('|');
+  // [tập hợp số hình dùng chung một thế, 12 ô Tý → Hợi]
+  const MAIN: [string, string][] = [
+    ['1 17', '|||Li Pq||Ph|Do Am|V Th|D Cu|Tu|Co Lu|T S'],
+    ['2 3 13 25 35', 'V Ph|D Am|Th|Co Cu|T Tu|Lu|S||Li||Pq|Do'],
+    ['4 5 10 12 16 40 41 42 43', 'T||Pq||Li Ph|Am|Th|Do Cu|V Tu|D Lu|S|Co'],
+    ['6 20 39', 'Do Am|V Th|D Cu|Tu|Co Lu|T S||||Li Pq||Ph'],
+    ['7 15', 'S||Li||Pq|Do|V Ph|D Am|Th|Co Cu|T Tu|Lu'],
+    ['14 29 30', 'Li Tu|Lu|S|Do|V|D|Pq|Co|T Ph|Am|Th|Cu'],
+    ['19', 'Pq|Co|T Ph|Am|Th|Cu|Li Tu|Lu|S|Do|V|D'],
+    ['23 28', 'Co|T Pq||Ph|Am|Li Th|Cu|Tu|Do Lu|V S|D|'],
+    ['24 31 32', 'Cu|Tu|Do Lu|V S|D||Co|T Pq||Ph|Am|Li Th'],
+    ['26 27', 'Th|Do Cu|V Tu|D Lu|S|Co|T||Pq||Li Ph|Am'],
+    ['33 34', 'D|Ph|Co Am|T Th|Cu|Tu|Lu|Li S|||Do|V Pq'],
+  ];
+  let figs = 0;
+  for (const [ids, cells] of MAIN) {
+    ok([...layouts.values()].includes(norm(cells)), `Tứ Hóa Phái tập 2, H.${ids}: bố cục 14 chính tinh`);
+    figs += words(ids).length;
+  }
+  eq(figs, 34);
+
+  // Hình chỉ ghi Tứ hóa năm sinh và Lộc Tồn, Kình, Đà: [hình, Can năm, {sao: hóa}, chi của Lộc Tồn]
+  const HOA_ONLY: [number, number, Record<string, number>, string][] = [
+    [10, 3, { thaiam: 0, thiendong: 1, thienco: 2, cumon: 3 }, 'Ngọ'], [27, 2, { thiendong: 0, thienco: 1, vanxuong: 2, liemtrinh: 3 }, 'Tỵ'],
+    [39, 0, { liemtrinh: 0, phaquan: 1, vukhuc: 2, thaiduong: 3 }, 'Dần'],
+    // H.41 in chữ Quyền cạnh Thiên Tướng (sao không có Tứ hóa): bỏ ô Quyền
+    [41, 1, { thienco: 0, tuvi: 2, thaiam: 3 }, 'Mão'], [42, 2, { thiendong: 0, thienco: 1, liemtrinh: 3 }, 'Tỵ'],
+  ];
+  for (const [fig, stem, hoa, loc] of HOA_ONLY) {
+    for (const [id, k] of Object.entries(hoa)) eq(TU_HOA[stem][k], id, `tập 2 H.${fig}: Tứ hóa ${id}`);
+    eq(LOC_TON[stem], B(loc), `tập 2 H.${fig}: Lộc Tồn`);
+  }
+
+  // ---- hình có phụ tinh, Tứ hóa: ngày dương được tìm để khớp can chi năm, tháng, giờ mà sao trên hình đòi hỏi ----
+  // Hậu tố *L *Q *K *Y = Hóa Lộc, Quyền, Khoa, Kỵ. Âm Sát, Hàm Trì không chép vì app chưa an.
+  type Book = { fig: number; at: [number, number, number, number]; menh: string; cuc: number; p: Record<string, string> };
+  const BOOK: Book[] = [
+    { fig: 9, at: [1950, 10, 12, 8], menh: 'Ngọ', cuc: 3, p: { Tỵ: 'liemtrinh thamlang thienhinh hoatinh', Ngọ: 'cumon vanxuong', Mùi: 'thientuong thienviet dala linhtinh thienhi diakhong', Thân: 'thiendong*Y thienluong thienma vankhuc locton', Dậu: 'vukhuc*Q thatsat thienrieu kinhduong', Tuất: 'thaiduong*L', Tý: 'thienco taphu', Sửu: 'tuvi phaquan thienkhoi hongloan', Dần: 'huubat', Mão: 'thienphu diakiep', Thìn: 'thaiam*K' } },
+    { fig: 36, at: [1975, 11, 20, 0], menh: 'Hợi', cuc: 5, p: { Tỵ: 'thienma', Ngọ: 'thienco*L thienhinh thienhi', Mùi: 'tuvi*K phaquan', Thân: 'thienviet', Dậu: 'thienphu hoatinh', Tuất: 'thaiam*Y thienrieu vanxuong linhtinh', Hợi: 'liemtrinh thamlang diakiep diakhong', Tý: 'cumon thienkhoi hongloan', Sửu: 'thientuong taphu huubat', Dần: 'thiendong thienluong*Q dala', Mão: 'vukhuc thatsat locton', Thìn: 'thaiduong vankhuc kinhduong' } },
+    { fig: 44, at: [1964, 2, 13, 22], menh: 'Mão', cuc: 6, p: { Tỵ: 'vukhuc*K phaquan*Q thienhi', Ngọ: 'thaiduong*Y', Mùi: 'thienphu thienviet', Thân: 'thienco thaiam', Dậu: 'tuvi thamlang thienhinh linhtinh', Tuất: 'cumon huubat diakiep', Hợi: 'thientuong vanxuong hongloan', Tý: 'thienluong diakhong', Sửu: 'liemtrinh*L thatsat thienrieu hoatinh thienkhoi dala', Dần: 'locton', Mão: 'vankhuc kinhduong', Thìn: 'thiendong taphu' } },
+    { fig: 45, at: [1949, 12, 5, 4], menh: 'Dậu', cuc: 4, p: { Tỵ: 'tuvi thatsat hoatinh dala', Ngọ: 'vankhuc*Y thienhinh locton', Mùi: 'kinhduong', Thân: 'vanxuong thienhi thienviet', Dậu: 'phaquan liemtrinh diakhong', Tuất: 'thienrieu', Hợi: 'thienphu', Tý: 'thiendong thaiam linhtinh thienkhoi', Sửu: 'vukhuc*L thamlang*Q taphu huubat diakiep', Dần: 'thaiduong cumon hongloan', Mão: 'thientuong', Thìn: 'thienco thienluong*K' } },
+    { fig: 46, at: [1973, 10, 10, 10], menh: 'Tỵ', cuc: 5, p: { Tỵ: 'thienluong vanxuong thienhinh thienviet', Ngọ: 'thatsat diakhong', Thân: 'liemtrinh thienhi hoatinh', Dậu: 'vankhuc thienrieu', Tuất: 'phaquan*L', Hợi: 'thiendong dala', Tý: 'vukhuc thienphu taphu locton', Sửu: 'thaiduong thaiam*K kinhduong', Dần: 'thamlang*Y huubat hongloan', Mão: 'thienco cumon*Q linhtinh thienkhoi', Thìn: 'tuvi thientuong diakiep' } },
+    { fig: 47, at: [1951, 7, 16, 18], menh: 'Tuất', cuc: 3, p: { Tỵ: 'thaiduong*Q huubat', Ngọ: 'phaquan thienhi thienrieu hoatinh thienkhoi', Mùi: 'thienco linhtinh', Thân: 'tuvi thienphu diakiep dala', Dậu: 'thaiam taphu locton', Tuất: 'thamlang kinhduong', Hợi: 'cumon*L', Tý: 'liemtrinh thientuong hongloan', Sửu: 'thienluong vanxuong*Y vankhuc*K', Dần: 'thatsat thienhinh diakhong thienviet', Mão: 'thiendong', Thìn: 'vukhuc' } },
+    { fig: 48, at: [1979, 4, 6, 2], menh: 'Mão', cuc: 6, p: { Tỵ: 'tuvi thatsat vankhuc*Y dala', Ngọ: 'taphu locton', Mùi: 'kinhduong', Thân: 'huubat hongloan thienviet', Dậu: 'phaquan liemtrinh vanxuong', Tuất: 'diakhong hoatinh', Hợi: 'thienphu thienhinh linhtinh', Tý: 'thiendong thaiam diakiep thienkhoi', Sửu: 'vukhuc*L thamlang*Q', Dần: 'thaiduong cumon thienhi', Mão: 'thientuong thienrieu', Thìn: 'thienco thienluong*K' } },
+    { fig: 49, at: [1958, 4, 20, 12], menh: 'Tuất', cuc: 2, p: { Tỵ: 'cumon hongloan diakhong diakiep locton', Ngọ: 'liemtrinh thientuong taphu kinhduong', Mùi: 'thienluong hoatinh thienviet', Thân: 'thatsat huubat*K', Dậu: 'thiendong linhtinh', Tuất: 'vukhuc vankhuc', Hợi: 'thaiduong thienhi thienhinh', Tý: 'phaquan', Sửu: 'thienco*Y thienkhoi', Dần: 'tuvi thienphu', Mão: 'thaiam*Q thienrieu', Thìn: 'thamlang*L vanxuong dala' } },
+  ];
+  const HOA_CH: Record<string, string> = { loc: 'L', quyen: 'Q', khoa: 'K', ky: 'Y' };
+  // Chỗ lệch đã biết: H.9 sinh năm Canh, sách an Khôi Sửu – Việt Mùi (cách 全書), app Ngọ – Dần. Hỏa–Linh kiểm riêng.
+  const DEV2 = new Set(['9.thienkhoi', '9.thienviet']);
+  let linhOrHoaDiffers = 0;
+  for (const bk of BOOK) {
+    const [y, m, d, h] = bk.at;
+    const ch = tuvi({ y, m, d, h, gender: 'nam' });
+    eq([ch.menhBranch, ch.cuc.n], [B(bk.menh), bk.cuc], `tập 2 H.${bk.fig}: Mệnh, Cục`);
+    const [hs, ls] = HOA_LINH_START[ch.yearP.branch.idx % 4];
+    for (const [chi, list] of Object.entries(bk.p)) for (const tok of words(list)) {
+      const [id, hoa] = tok.split('*');
+      if (id === 'hoatinh' || id === 'linhtinh') {
+        eq(B(chi), mod((id === 'hoatinh' ? hs : ls) + hourOf(h), 12), `tập 2 H.${bk.fig}: ${id} đếm thuận`);
+        if (ch.where.get(id) !== B(chi)) linhOrHoaDiffers++;
+        continue;
+      }
+      const pos = ch.where.get(id)!;
+      if (DEV2.has(`${bk.fig}.${id}`)) { ok(pos !== B(chi), `tập 2 H.${bk.fig}: ${id} vẫn là chỗ lệch đã khai báo`); continue; }
+      eq(pos, B(chi), `tập 2 H.${bk.fig}: ${id}`);
+      const appHoa = ch.palaces[pos].stars.find((s) => s.id === id)!.hoa;
+      eq(appHoa ? HOA_CH[appHoa] : undefined, hoa, `tập 2 H.${bk.fig}: hóa của ${id}`);
+    }
+  }
+  // Sáu lá không sinh giờ Tý hay Ngọ (H.9, 44–48): mỗi lá app lệch đúng một trong Hỏa, Linh. H.36 (giờ Tý), H.49 (giờ Ngọ) trùng.
+  eq(linhOrHoaDiffers, 6, 'tập 2: số lá lệch Hỏa–Linh');
+
+  // Can cung in trên H.9 (năm Canh) và H.27 (năm Bính), từ Dần đến Sửu
+  eq([...Array(12)].map((_, i) => palaceStem(6, mod(2 + i, 12))), [4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5], 'H.9: can cung');
+  eq([...Array(12)].map((_, i) => palaceStem(2, mod(2 + i, 12))), [6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7], 'H.27: can cung');
+}
+
+// ---- Lời diễn giải: sao, cung, bước tính nào cũng phải có trích dẫn (tài liệu mục 13) ----
+for (const s of STARS) ok(STAR_INFO[s.id] && STAR_SOURCE[s.id]?.length, `thiếu lời hoặc căn cứ cho ${s.id}`);
+for (const p of PALACES) ok(PALACE_INFO[p.id] && PALACE_SOURCE[p.id]?.length, `thiếu lời hoặc căn cứ cho cung ${p.id}`);
+for (const g of ['nam', 'nu'] as Gender[]) for (const st of tuvi({ y: 1990, m: 5, d: 15, h: 23, gender: g }).steps) ok(st.label in STEP_SOURCE, `thiếu căn cứ cho bước ${st.label}`);
+for (const id of Object.keys(STAR_SOURCE)) ok(STAR.has(id), id);
+for (const v of VARIANTS) ok(v.indexOf(': ') > 0, `dị bản thiếu tiêu đề: ${v.slice(0, 30)}`);
 
 // ---- Tam phương tứ chính ----
 eq(tamPhuong(B('Dần')), { self: 2, doi: 8, hoi: [6, 10] }); // Dần: đối Thân; hội Ngọ, Tuất

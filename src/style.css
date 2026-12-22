@@ -133,7 +133,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 
 .panel-body[hidden] { display: none; }
 /* tiêu đề chương dính trên đầu khi cuộn */
-.panel-body h2 { position: sticky; top: 0; z-index: 2; font-family: var(--serif); font-weight: 600; font-size: 22px; margin: 0 -22px 12px; padding: 22px 22px 12px; display: flex; align-items: baseline; gap: 12px; letter-spacing: 0.01em; background: linear-gradient(180deg, rgb(14, 17, 34) 0%, rgb(11, 13, 28) 76%, rgba(11, 13, 28, 0)); }
+.panel-body h2 { position: sticky; top: 0; z-index: 2; font-family: var(--serif); font-weight: 600; font-size: 22px; margin: 0 -22px 12px; padding: 22px 22px 12px; display: flex; align-items: baseline; gap: 12px; letter-spacing: 0.01em; background: linear-gradient(180deg, rgb(14, 17, 34) 0%, rgb(11, 13, 28) calc(100% - 12px), rgba(11, 13, 28, 0)); }
 .panel-body h2 .han { flex: none; white-space: nowrap; font-family: var(--han); font-size: 30px; color: var(--gold); font-weight: 700; text-shadow: 0 0 22px rgba(227, 189, 98, 0.35); }
 .panel-body h3 { display: flex; align-items: center; gap: 10px; font: 600 11.5px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-dim); margin: 24px 0 10px; }
 .panel-body h3::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
@@ -234,6 +234,16 @@ details.acc[open] > summary::before { transform: rotate(90deg); }
 details.acc > summary .pill { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 11px; padding: 1px 7px; }
 details.acc.calc > summary { color: var(--jade); } details.acc.trad > summary { color: var(--rose); }
 details.acc .acc-body, details.acc > .grid2 { padding: 0 2px 12px; }
+.acc-body .hint a { color: var(--gold); }
+details.cite { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+details.cite > summary { cursor: pointer; width: fit-content; color: var(--amber); font-size: 11.5px; padding: 2px 0; }
+details.cite p { margin: 4px 0 0; padding-left: 10px; border-left: 2px solid var(--line); line-height: 1.55; }
+details.cite q { color: var(--text-2); }
+details.cite small { display: block; }
+details.cite .nw { white-space: nowrap; }
+details.cite p.note { border-left-color: transparent; font-size: 11.5px; }
+details.cite a { color: var(--gold); }
+.srcline { margin: 2px 0 8px; }
 details.acc[open] > :not(summary) { animation: rise 0.35s var(--ease-out) both; }
 
 /* bốn trụ */

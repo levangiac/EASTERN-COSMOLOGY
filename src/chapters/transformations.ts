@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { basis } from '../cite';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { GlyphField } from '../core/glyphfield';
@@ -80,8 +81,8 @@ export class Transformations extends Chapter {
   // ---------------- panel ----------------
   private buildPanel(): void {
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Ý nghĩa của một hào không chỉ do nó là âm hay dương, mà do nó <b>đứng ở đâu</b> và <b>quan hệ với hào nào</b>. Các phép biến thì cố định: ai làm cũng ra cùng kết quả — diễn giải chỉ bắt đầu sau khi đã biến xong.</p>
-      <div class="verse">剛柔相推而生變化 · 窮則變，變則通，通則久<small>Cứng mềm đẩy nhau mà sinh biến hóa; cùng thì biến, biến thì thông, thông thì bền.</small></div>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Quẻ không đứng yên. Nghĩa của mỗi hào tùy nó <b>là âm hay dương</b>, <b>đứng ở đâu</b> và <b>liên hệ với hào nào</b>; hào động thì quẻ này chuyển thành quẻ khác. Phép biến thì cố định, ai làm cũng ra một kết quả; diễn giải chỉ bắt đầu sau đó.</p>
+      <div class="verse">剛柔相推而生變化 · 窮則變，變則通，通則久<small>Cứng mềm đẩy nhau mà sinh biến hóa; cùng thì biến, biến thì thông, thông thì bền.</small></div>${basis('change.verse')}`);
     p.append(this.head);
 
     p.insertAdjacentHTML('beforeend', '<h3>Bấm vào vạch của quẻ gốc</h3>');
@@ -90,6 +91,7 @@ export class Transformations extends Chapter {
     p.insertAdjacentHTML('beforeend', '<h3>Quy tắc biến đổi</h3>');
     this.opSeg = seg((Object.keys(OPS) as OpId[]).map((k) => ({ id: k, label: `${OPS[k].han} ${OPS[k].label}`, title: OPS[k].hint })), this.op, (v) => this.setOp(v as OpId));
     p.append(this.opSeg.root, this.opHint, this.resultCard);
+    p.insertAdjacentHTML('beforeend', basis('op.bien', 'hex.thacTong', 'hex.ho', 'op.giao'));
 
     p.insertAdjacentHTML('beforeend', '<h3>Lớp phủ quan hệ</h3>');
     const checks: [keyof Transformations['ov'], string][] = [['chinhvi', 'Chính vị — dương ở hào lẻ (1, 3, 5), âm ở hào chẵn (2, 4, 6)'], ['trung', 'Trung — hào 2 và hào 5, ở giữa mỗi quẻ đơn'], ['ung', 'Ứng — hào 1 với 4, 2 với 5, 3 với 6: khác loại thì hô ứng']];
@@ -103,6 +105,8 @@ export class Transformations extends Chapter {
       p.append(l);
     });
 
+    p.insertAdjacentHTML('beforeend', basis('line.chinhvi', 'line.trung', 'line.ung'));
+
     p.insertAdjacentHTML('beforeend', '<h3>Hào đang trỏ</h3>');
     p.append(this.detail, this.relList);
 
@@ -113,9 +117,10 @@ export class Transformations extends Chapter {
     LINE_MEANING.forEach((m, i) => tb.append(el('tr', '', `<td>${i + 1} (${LINE_POS[i].toLowerCase()})</td><td>${m.vitri}</td><td>${m.ung}</td>`)));
     t.append(tb);
     p.append(t);
-    p.insertAdjacentHTML('beforeend', `<p class="hint">Hào dương gọi là <b>cửu</b>, hào âm gọi là <b>lục</b>. Ví dụ hào dương ở vị trí 1 là “sơ cửu”, hào âm ở vị trí 5 là “lục ngũ”.</p>
+    p.insertAdjacentHTML('beforeend', basis('line.positions'));
+    p.insertAdjacentHTML('beforeend', `<p class="hint">Hào dương gọi là <b>cửu</b>, hào âm gọi là <b>lục</b>. Ví dụ hào dương ở vị trí 1 là “sơ cửu”, hào âm ở vị trí 5 là “lục ngũ”.</p>${basis('line.cuuluc')}
       <h3>Tỷ và Thừa</h3>
-      <p class="hint"><b>Tỷ</b>: hai hào kề nhau; khác loại thì thân, cùng loại thì xa. <b>Thừa (承)</b>: âm ở ngay dưới dương, đỡ dương, là thuận. <b>Thừa (乘)</b>: âm ở ngay trên dương, cưỡi dương, là nghịch.</p>`);
+      <p class="hint"><b>Tỷ</b>: hai hào kề nhau; khác loại thì thân, cùng loại thì xa. <b>Thừa (承)</b>: âm ở ngay dưới dương, đỡ dương, là thuận. <b>Thừa (乘)</b>: âm ở ngay trên dương, cưỡi dương, là nghịch.</p>${basis('line.tythua')}`);
 
     for (let k = 1; k <= 64; k++) this.jump.append(new Option(`${k}. ${hexByNum(k).fullName}`, String(k)));
     this.jump.addEventListener('change', () => { this.setLines(hexByNum(Number(this.jump.value)).lines.slice(), [], false); });
@@ -198,9 +203,9 @@ export class Transformations extends Chapter {
     const kind = hexOf(tong(h.lines)).num === partner.num ? 'tổng' : 'thác';
     this.head.innerHTML = `<div class="card glow"><div class="hexhead"><span class="gl-char">${h.glyph}</span>
       <div><div class="big">${h.fullName}</div><div class="sub">Quẻ số ${h.num} · nội quái ${h.lower.sym} ${h.lower.name}, ngoại quái ${h.upper.sym} ${h.upper.name}</div></div></div>
-      <p class="hint" style="margin:8px 0 0">${kinhOf(h.num).y}</p>
+      <p class="hint" style="margin:8px 0 0">${kinhOf(h.num).y} <span class="pill unverified">ứng dụng soạn</span></p>
       <p style="margin:10px 0 4px">${mv}</p>
-      <p class="hint" style="margin:0">Cặp Văn Vương: <b>${partner.name}</b> (${kind}) — 「二二相耦，非覆即變」</p></div>`;
+      <p class="hint" style="margin:0">Cặp Văn Vương: <b>${partner.name}</b> (${kind}) — 「二二相耦，非覆即變」 (Khổng Dĩnh Đạt)</p></div>`;
   }
 
   private renderResult(h: Hex, r: Hex): void {
@@ -237,7 +242,7 @@ export class Transformations extends Chapter {
       <div class="sub">${m.vitri} · ${m.ung}</div>
       <dl class="kv">
         <dt>Chính vị</dt><dd class="${cv ? 'good' : 'bad'}">${cv ? 'Đúng chỗ' : 'Chưa đúng chỗ'} — ${v ? 'dương' : 'âm'} ở hào ${i % 2 ? 'chẵn' : 'lẻ'}</dd>
-        <dt>Trung</dt><dd>${isTrung(i) ? 'Có — thường tốt dù không chính vị' : 'Không'}</dd>
+        <dt>Trung</dt><dd>${isTrung(i) ? 'Có — được chỗ giữa, vẫn ổn cả khi chưa chính vị' : 'Không'}</dd>
         <dt>Ứng</dt><dd>Với hào ${j + 1}: <span class="${co ? 'good' : ''}">${co ? 'hô ứng (khác loại)' : 'vô ứng (cùng loại)'}</span></dd>
       </dl>
       <div class="kinh"><div class="verse">${p.han}</div><p>${p.viet}</p></div>`;

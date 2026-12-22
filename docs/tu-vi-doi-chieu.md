@@ -1,6 +1,6 @@
-# Đối chiếu cách an lá số Tử Vi với 《紫微斗數全書》, *Tử Vi Đẩu Số Tân Biên* và *Tử Vi Nghiệm Lý Toàn Thư*
+# Đối chiếu cách an lá số Tử Vi với 《紫微斗數全書》, *Tân Biên*, *Nghiệm Lý* và *Tứ Hóa Phái*
 
-Soát ngày 16/12/2026. Cũng ngày này app đổi hai chỗ theo sách Việt: Khôi – Việt của Can Canh và giờ Tý 23h (mục 5.5, 5.6). Bổ sung cùng ngày bằng bản quét *Tử Vi Đẩu Số Tân Biên* của Vân Đằng Thái Thứ Lang (mục 9) và bản gõ *Tử Vi Nghiệm Lý Toàn Thư* của Thiên Lương (mục 10). Tài liệu này dùng để nghiên cứu và hiệu đính chương Tử Vi. Nó ghi lại từng quy tắc an sao mà app đang dùng, câu khẩu quyết tương ứng trong sách cổ, chỗ nào khớp, chỗ nào app chọn cách khác, và những gì còn thiếu nguồn.
+Soát ngày 16/12/2026. Cũng ngày này app đổi hai chỗ theo sách Việt: Khôi – Việt của Can Canh và giờ Tý 23h (mục 5.5, 5.6). Bổ sung cùng ngày bằng bản quét *Tử Vi Đẩu Số Tân Biên* của Vân Đằng Thái Thứ Lang (mục 9) và bản gõ *Tử Vi Nghiệm Lý Toàn Thư* của Thiên Lương (mục 10). Ngày 22/12/2026 thêm bản quét *Trung Châu Tử Vi Đẩu Số – Tứ Hóa Phái* của Nguyễn Anh Vũ (mục 11), rồi tập 2 của bộ đó (mục 12). Tài liệu này dùng để nghiên cứu và hiệu đính chương Tử Vi. Nó ghi lại từng quy tắc an sao mà app đang dùng, câu khẩu quyết tương ứng trong sách cổ, chỗ nào khớp, chỗ nào app chọn cách khác, và những gì còn thiếu nguồn.
 
 Đối tượng soát:
 - [src/calendar/tuvi.ts](../src/calendar/tuvi.ts): phần tính toán (an cung, Cục, sao, Tứ hóa, hạn).
@@ -17,6 +17,8 @@ Soát ngày 16/12/2026. Cũng ngày này app đổi hai chỗ theo sách Việt:
 | **紫微斗數** (續道藏, đề 陳摶), Wikisource: `zh.wikisource.org/wiki/紫微斗數` | Chỉ để tham khảo | Đây là **hệ sao khác** (天虛, 天貴, 天印, 天壽, 天庫, 天杖…, gần lối "thập bát phi tinh"), không có 14 chính tinh theo cách an của 全書. Không dùng để kiểm chéo, trừ hai câu trùng: 天刑 khởi 酉 thuận theo tháng, 天姚 khởi 丑 thuận theo tháng. |
 | **Tử Vi Đẩu Số Tân Biên** (Vân Đằng Thái Thứ Lang; phần Lập thành – Luận đoán; Sài Gòn, Tín Đức Thư Xã). Bản quét 180 trang PDF, sách tr. 1–357 | Nguồn tiếng Việt chính: cách an sao, bảng lập Cục, bảng an Tử Vi, độ sáng 5 mức, sao phụ, 4 lá số mẫu ở phụ lục | Bản quét, một số trang xoay ngang và mờ. Kết quả ở mục 9. Số trang trong tài liệu này là số trang sách. |
 | **Tử Vi Nghiệm Lý Toàn Thư** (Thiên Lương; bản hải ngoại 1985 do Lê Hồng Đức và Hội Nghiên Cứu Tử Vi Lý Số thực hiện). Bản gõ lại 2007 trên FlipHTML5, 186 trang | Kiểm chéo Tân Biên: Tứ hóa, Khôi – Việt, giờ Tý, Văn Tinh, Thiên Trù, các quan hệ ổn định giữa sao và cung chức | Tập bài luận, không có phần dạy an sao. Bản gõ, không phải bản quét. Kết quả ở mục 10. |
+| **Trung Châu Tử Vi Đẩu Số – Tứ Hóa Phái** (Nguyễn Anh Vũ, NXB Hồng Đức, 2013). Tập 1, bản quét 824 trang PDF | Kiểm chéo: bảng Cục, bảng Tử Vi, bốn bảng Tứ hóa, tháng nhuận, 12 lá số in sẵn | Bắc phái Phi tinh; không dạy an phụ tinh. Kết quả ở mục 11. |
+| **Tứ Hóa Phái, tập 2** (Thiên Cơ Luận; cùng tác giả, NXB Hồng Đức, 2012). Bản quét 817 trang PDF | Kiểm chéo: lá số in sẵn, Tứ hóa, Tuần Không, cung Thân, Can cung | Cùng nguồn với tập 1. Kết quả ở mục 12. |
 | Sách tiếng Việt khác (mục 8) | Kiểm chéo | Chưa có trong tay. *Tử Vi Tổng Hợp* (Nguyễn Phát Lộc) đã có ghi chép ở [docs/tu-vi-tong-hop/](tu-vi-tong-hop/), nhưng sách gần như không bàn cách an sao. |
 
 ---
@@ -47,6 +49,8 @@ Hai script nằm ngoài repo, vì chúng cần mạng để tải nguồn. Kết
 - **Độ sáng:** 全書 có đủ bảng cho 14 chính tinh cùng Xương, Khúc, Kình, Đà, Hỏa, Linh, Lộc Tồn. Hai bảng trong cùng sách khớp nhau, chỉ khác 2 ô (mục 4.3). Tân Biên có bảng 5 mức riêng (phụ lục C). App **chưa** dùng bảng nào.
 - **Tân Biên (mục 9):** khớp app ở gần như mọi quy tắc, và là nguồn in cho hầu hết những gì 全書 không có hoặc app chọn khác 全書: Nhâm hóa Khoa Tả Phụ, chiều Trường Sinh, Hỏa – Linh đếm theo giờ, Thiên Y, Cô – Quả, Quang – Quý, cả vòng Thái Tuế. Lá số mẫu A ở phụ lục khớp app ở **mọi sao đọc được**. Tân Biên từng khác app ở 2 chỗ: **Khôi – Việt của Can Canh** và **giờ Tý từ 23h**. App đã đổi theo Tân Biên ở cả hai chỗ (5.5, 5.6).
 - **Nghiệm Lý (mục 10):** khớp Tân Biên ở **cả hai chỗ trên** (Canh Khôi Ngọ – Việt Dần; ngày mới bắt đầu từ giờ Tý). Tứ hóa khớp app 38/40 ô; khác ở Canh (sách ghi Đồng hóa Khoa, Âm hóa Kỵ). Sơ đồ Văn Tinh giải được ô Nhâm còn ngờ ở phụ lục D (Nhâm → Dần). Năm quan hệ ổn định giữa sao và cung chức ở cuối sách đều đúng trên mọi lá số của app và đã thành test.
+- **Tứ Hóa Phái (mục 11):** bảng Cục 60/60, bảng Tử Vi 150/150, Tứ hóa cột Khâm Thiên môn 40/40, Mệnh và Cục của 12 lá số đều khớp. Lệch rõ nhất: sách đếm **cả Hỏa lẫn Linh theo chiều thuận** (12/12 lá). Một lá Can Canh theo Khôi – Việt Sửu – Mùi. Về múi giờ, app giữ chuẩn UTC+7 (11.5).
+- **Tứ Hóa Phái tập 2 (mục 12):** 14 chính tinh trên 42 hình đều khớp, Tứ hóa khớp 39/39 ô gặp được, Tuần Không khớp cả 60 năm. Hỏa – Linh và Khôi – Việt Can Canh lệch đúng như ở tập 1.
 
 Kiểm thử mới trong `tests/tuvi.test.ts`:
 - Khối "Đối chiếu nguyên văn 《紫微斗數全書》": 148 ô bảng Tử Vi, cộng ví dụ 「正月初一…火局，酉宮起紫微」.
@@ -166,18 +170,20 @@ Mọi chỗ này đều đã hiện trong mục "Dị bản & phần chưa có" 
 - App: chia đôi tháng, ngày 1–15 tính tháng đó, từ ngày 16 tính tháng sau. Đây là cách được nhắc nhiều trong sách Việt nhưng chưa có trích dẫn cụ thể.
 - Ảnh hưởng: chỉ lá số sinh **ngày 1–15 của tháng nhuận** là cho kết quả khác nhau. Khi đó Mệnh, Thân và mọi sao an theo tháng (Phụ, Bật, Hình, Riêu, Y, và Tam Thai, Bát Tọa vốn an theo Phụ, Bật) dời đi một cung.
 - App đã hiện cảnh báo trong "Các bước tính" cho trường hợp này.
-- Tân Biên không bàn tháng nhuận, nên chỗ này **vẫn chưa có nguồn Việt**.
+- Tân Biên không bàn tháng nhuận. *Tứ Hóa Phái* (tr. 39) ghi cách của app là một trong hai phái, và lá số sinh tháng 5 nhuận của sách (H.69) an đúng theo cách này (11.1, 11.3).
 
 ### 5.4 Hỏa Tinh, Linh Tinh: đếm theo giờ
 - 全書 chỉ cho cặp cung khởi, không có câu nào nói đếm theo giờ hay chiều thuận nghịch.
 - Cách của app (khởi theo Chi năm, đếm theo giờ, Dương nam – Âm nữ thì Hỏa thuận Linh nghịch) là cách phổ biến trong sách tiếng Việt. App mới đối chiếu cách này qua hai trang web.
 - Dị bản đã ghi trong app: Đắc Lộc, Việt Viêm Tử, Nguyễn Mạnh Long.
 - **Tân Biên** ghi đúng cách của app: khởi theo nhóm Chi năm, đếm đến giờ sinh, Dương nam – Âm nữ thì Hỏa thuận Linh nghịch, Âm nam – Dương nữ thì ngược lại. Có nguồn in.
+- *Tứ Hóa Phái* theo cách khác: cả hai đếm thuận, đúng trên 12/12 lá số của sách (11.3). Cung khởi vẫn trùng app. Người hiệu đính cần chốt giữa hai cách. Tập 2 cho cùng kết quả trên 6/6 lá phân biệt được (12.2).
 
 ### 5.5 Khôi – Việt của Can Canh (đổi ngày 16/12/2026)
 - 全書: 「甲戊庚牛羊…六辛逢虎馬」, tức Canh cùng Giáp Mậu ở Sửu – Mùi. App từng theo cách này.
 - **Tân Biên** và **Nghiệm Lý** cùng xếp Canh với Tân: Khôi ở Ngọ, Việt ở Dần (9.2, 10.2). Nghiệm Lý còn nhắc cách Sửu – Mùi là "có sách lại ghi" và tỏ ý khó hiểu.
 - **Đã đổi:** `KHOI_VIET[6] = [6, 2]`. Test khối 全書 khai báo Can Canh là dị bản; hai khối Tân Biên và Nghiệm Lý nay so bằng nhau cả 10 Can. Cách của 全書 ghi trong mục dị bản của app.
+- *Tứ Hóa Phái* (H.64) cũng an Canh ở Sửu – Mùi. Tập 2 (H.9) cũng vậy. Vậy hiện có 2 nguồn Ngọ – Dần (Tân Biên, Nghiệm Lý) và 2 nguồn Sửu – Mùi (全書, Tứ Hóa Phái).
 
 ### 5.6 Giờ Tý 23h–24h (đổi ngày 16/12/2026)
 - 全書 không bàn. App từng theo phái "Tý muộn" (夜子時): sinh 23h–24h vẫn tính ngày âm của ngày đó.
@@ -211,7 +217,7 @@ Mọi trích dẫn dưới đây phải soát lại với bản quét trước k
 - [x] Ân Quang, Thiên Quý: Tân Biên. Riêng câu của Thiên Quý ("lùi lại một cung") có thể đọc hai cách; app dùng cách đối xứng với Ân Quang (9.2).
 - [x] Tám sao còn lại của vòng Thái Tuế: Tân Biên.
 - [x] Hỏa Tinh, Linh Tinh đếm theo giờ (5.4): Tân Biên.
-- [ ] Ngày 1–15 của tháng nhuận (5.3): Tân Biên không bàn.
+- [x] Ngày 1–15 của tháng nhuận (5.3): *Tứ Hóa Phái* tr. 39 (một trong hai phái).
 - [x] Âm dương thuận lý, nghịch lý: Tân Biên tr. 75, cùng định nghĩa với app.
 - [ ] Lưu Tứ hóa: Tân Biên không có.
 
@@ -222,6 +228,8 @@ Mọi trích dẫn dưới đây phải soát lại với bản quét trước k
 - [x] **Giờ Tý từ 23h:** Tân Biên ghi "từ 23 giờ (ngày hôm trước) đến 1 giờ", nghĩa là sinh lúc 23h đã tính sang ngày hôm sau. Nghiệm Lý ghi "Tí là khởi điểm ngày hôm sau"; Tử Vi Tổng Hợp ghi giờ Tý ban đêm "phải tính sang ngày mới". **Đã đổi theo sách Việt**: sinh 23h tính sang ngày hôm sau (5.6).
 - [x] Tứ hóa Can Canh: Nghiệm Lý ghi Nhật Vũ Đồng Âm, khác app, 全書 và Tân Biên (Nhật Vũ Âm Đồng). Giữ app, đã ghi vào mục dị bản (10.2).
 - [ ] Đại hạn khởi tại Mệnh (app, Tân Biên cách 1) hay tại cung kế bên (全書, Tân Biên cách 2): app giữ cách thông dụng; có thể ghi thêm vào mục dị bản.
+- [ ] **Hỏa – Linh:** giữ cách Tân Biên (app) hay đếm thuận cả hai như *Tứ Hóa Phái* (11.3, 12.2), hoặc cho người dùng chọn.
+- [x] Múi giờ miền Nam UTC+8: không xử lý, giữ chuẩn UTC+7 (11.5).
 
 ### 7.3 Độ sáng sao
 Bảng ở phụ lục A có thể làm căn cứ cho tính năng Miếu, Vượng, Hãm. Trước khi đưa vào app cần chốt ba việc:
@@ -269,6 +277,8 @@ Mức tin cậy ghi theo những gì dự án **đã tự xem**. Sách chưa có
 - Vân Đằng Thái Thứ Lang, *Tử Vi Đẩu Số Tân Biên* (Lập thành – Luận đoán), Sài Gòn, Tín Đức Thư Xã. Đã dùng ở mục 9.
 - Thiên Lương, *Tử Vi Nghiệm Lý Toàn Thư* (bản hải ngoại 1985; bản gõ 2007). Đã dùng ở mục 10. Sách đầu tay *Tử Vi Nghiệm Lý* (1974) chưa đối chiếu.
 - Nguyễn Phát Lộc, *Tử Vi Tổng Hợp* (1974). Đã ghi chép ở [docs/tu-vi-tong-hop/](tu-vi-tong-hop/). Gần như không bàn cách an sao; chỉ dùng câu về giờ Tý (10.2).
+
+- Nguyễn Anh Vũ, *Trung Châu Tử Vi Đẩu Số – Tứ Hóa Phái* (tập 1: NXB Hồng Đức, 2013; tập 2: 2012). Đã dùng ở mục 11 và 12. Sách nhắc bộ *Tam Hợp Phái* cùng tác giả, là bộ có dạy an phụ tinh: nên tìm.
 
 **Sách tiếng Việt (chưa có trong tay; để kiểm chéo Tân Biên)**
 - Song An Đỗ Văn Lưu, *Tử Vi Chỉ Nam*.
@@ -412,6 +422,181 @@ Phụ lục D ghi Văn Tinh của Nhâm đọc trên bản quét Tân Biên là 
 - Các lá số ví dụ khác (Tương Phổ, Quang Trung, Lưu Bang, Phan Bội Châu…) sinh trước 1901, ngoài khoảng lịch âm app đã kiểm. Phần lớn chỉ ghi Mệnh, Thân và vài sao, nên chưa đưa vào test.
 
 ---
+
+## 11. Đối chiếu với *Tứ Hóa Phái* tập 1 (Nguyễn Anh Vũ)
+
+Soát ngày 22/12/2026. Sách: Nguyễn Anh Vũ, *Trung Châu Tử Vi Đẩu Số – Tứ Hóa Phái*, Công ty Sách Thời Đại và NXB Hồng Đức, nộp lưu chiểu quý I/2013. Bản quét 824 trang (file "Tứ Hoá Phái - 1"), không có lớp chữ, được OCR trên máy. Số trang trong mục này là số trang sách (= trang PDF + 1).
+
+**Đã đọc:** chương 1–2 (nhập môn, lập mệnh bàn), phần vận hạn của chương 9 và các lá số ở chương 11. **Chưa đọc kỹ:** chương 3–8 và 10 (ý tượng Tứ hóa, Phi cung hóa, Tự hóa, luận đoán). Các bảng và lá số được đọc từ ảnh trang, không dựa vào chữ OCR.
+
+Đây là sách của **Bắc phái (Phi tinh Tứ hóa)**, chủ yếu theo Khâm Thiên môn. Sách không dạy cách an phụ tinh, nên phần phụ tinh dưới đây suy ra từ **lá số in sẵn**, không phải từ khẩu quyết. Những gì đọc được đã thành khối test `Đối chiếu Nguyễn Anh Vũ` trong [tests/tuvi.test.ts](../tests/tuvi.test.ts).
+
+### 11.1 Quy tắc viết thành lời, khớp app
+
+| Phần | Sách (trang) | Kết luận |
+|---|---|---|
+| Giờ Tý | Tr. 36–37: 23h đã là giờ Tý và là bắt đầu ngày mới | Khớp (5.6) |
+| Can cung (Ngũ hổ độn), an Mệnh – Thân, thứ tự 12 cung | Tr. 38–40, kèm ví dụ nữ sinh 1/10/1970 (Canh Tuất, Kim tứ cục, Mệnh Tân Tỵ) | Khớp, đã thành test |
+| Tháng nhuận | Tr. 39: nêu **hai phái**. Phái 1: ngày 1–15 tính tháng đó, sau đó tính tháng sau. Phái 2: tính như tháng đó lặp lại. Sách khuyên lập cả hai mệnh bàn | App theo phái 1 (5.3). Đây là trích dẫn tiếng Việt đầu tiên cho quy tắc này |
+| Bảng lập Cục | Tr. 42 | Khớp **60/60** |
+| Bảng an Tử Vi | Tr. 42–43 | Khớp **150/150** |
+| Đại hạn | Tr. 42: khởi tại Mệnh; Dương nam – Âm nữ thuận | Khớp |
+| Tứ hóa | Tr. 43, bảng so bốn cột | Cột "Toàn tập, Lục Bân Triệu, Khâm Thiên môn" khớp app **40/40** (11.2) |
+| Tiểu hạn: cung khởi | Tr. 731–732 | Khớp `TIEU_HAN_START`. Sách **bác** Tiểu hạn, Tứ Hóa phái chỉ dùng Lưu niên |
+| Đẩu Quân | Tr. 58–59 | Cách an lưu niên trùng Tân Biên. App chưa an |
+
+### 11.2 Bốn cột Tứ hóa (tr. 43)
+
+Chỉ ghi các Can có khác nhau; những Can còn lại cả bốn cột giống app. Thứ tự: Lộc, Quyền, Khoa, Kỵ.
+
+| Can | Toàn tập · Lục Bân Triệu · Khâm Thiên môn (= app) | Toàn thư · Mân phái | Vương Đình Chi | Toàn thư · một số chi Bắc phái |
+|---|---|---|---|---|
+| Mậu | Tham Âm **Bật** Cơ | như app | Tham Âm **Dương** Cơ | như app |
+| Canh | Dương Vũ **Âm Đồng** | Dương Vũ **Đồng Âm** | Dương Vũ **Phủ Đồng** | Dương Vũ **Đồng Tướng** |
+| Nhâm | Lương Tử **Phụ** Vũ | Lương Tử **Phủ** Vũ | Lương Tử **Phủ** Vũ | như app |
+
+- Sách gắn tên "Toàn thư" cho **hai cột khác nhau**, nên không dùng được bảng này để xác định 全書 ghi gì. Riêng Can Canh, cột "Toàn thư · Mân phái" ghi Đồng Âm, còn bản Wikisource của 全書 ghi 日武陰同 (Âm Đồng). Cần soát bản quét 全書.
+- 《紫微斗數全集》 (mục 8, chưa xem) theo sách này dùng đúng bảng của app. Đây là dẫn lại, chưa phải đã xem bản gốc.
+
+### 11.3 Mười hai lá số in sẵn
+
+Hình 54 (tr. 742) và hình 61–71 (tr. 777–811). Mỗi lá được dựng lại bằng `tuvi()`. Lá nào không ghi ngày thì dùng một ngày khớp tháng, giờ suy ngược từ Tả Phụ – Hữu Bật, Văn Xương – Văn Khúc.
+
+**Khớp:** cung Mệnh và Cục 12/12; 14 chính tinh, Tứ hóa năm sinh và các phụ tinh in trên lá (Tả, Hữu, Xương, Khúc, Lộc Tồn, Kình, Đà, Không, Kiếp, Hồng, Hỉ, Hình, Riêu…) đều đúng cung, trừ các chỗ dưới đây. Lá H.69 sinh 7/5 **nhuận** Tân Hợi được sách an theo tháng 5, đúng như app.
+
+**Khác:**
+
+| Chỗ | Sách | App | Ghi chú |
+|---|---|---|---|
+| **Hỏa Tinh, Linh Tinh** | Cả hai đếm **thuận** theo giờ, không xét âm dương, nam nữ: đúng ở **12/12** lá | Dương nam – Âm nữ: Hỏa thuận, Linh nghịch; còn lại đảo | Mỗi lá lệch đúng một trong hai sao. Trùng dị bản "Việt Viêm Tử" đã ghi trong app. Hai cách chỉ cho cùng kết quả khi sinh giờ Tý hoặc Ngọ |
+| **Khôi – Việt, Can Canh** | H.64 (Canh Tuất): Khôi Sửu, Việt Mùi | Khôi Ngọ, Việt Dần | Sách theo cách của 全書 (甲戊庚牛羊). Trong các lá đã đọc, chỉ một lá Can Canh có in Khôi – Việt |
+| Thiên Quý | H.54: cùng cung Ân Quang (Thìn) | Tuất | Là cách đọc thứ hai đã nêu ở 9.2 (đếm thuận từ Văn Khúc). Trong các lá đã đọc, chỉ lá này in Quang – Quý |
+
+**Lỗi in trong sách:** tr. 41 viết lẫn "Hỏa ngũ cục, Thổ lục cục" (đúng là Thổ ngũ, Hỏa lục); H.54 in chữ Khoa cạnh Thái Dương thay vì Thái Âm; H.66 in Linh Tinh hai lần (ô Tỵ là Hỏa Tinh); H.67 in chữ Khoa cạnh Văn Xương thay vì Tả Phụ.
+
+### 11.4 Sao app chưa an, thấy trên hình 54 (Quý Mão)
+
+Đây là một lá duy nhất, chỉ để kiểm chéo phụ lục D.
+- **Khớp Tân Biên:** Thiên Quan, Thiên Phúc, Thiên Tài, Thiên Thọ, Thai Phụ, Phong Cáo, Thiên Không, Thiên Thương, Thiên Sứ, Kiếp Sát, Phá Toái, Hoa Cái, Đào Hoa (sách gọi Hàm Trì).
+- **Khác:** Thiên Trù ở Hợi (Tân Biên và Nghiệm Lý: Tuất); Giải Thần ở Ngọ (Tân Biên: cùng cung Phượng Các, tức Mùi); Phi Liêm ở Tỵ và Đại Hao ở Thân, không trùng vị trí của vòng Bác Sĩ (Ngọ và Mão), có thể là sao cùng tên an theo Chi năm.
+
+### 11.5 Múi giờ lịch sử: giữ chuẩn UTC+7
+
+Tr. 37–38 liệt kê các giai đoạn đồng hồ Việt Nam không theo UTC+7, trong đó miền Nam dùng UTC+8 (1947–1955 và 1960 – 12/6/1975). Các mốc khớp dữ liệu múi giờ IANA (`zdump -v Asia/Ho_Chi_Minh`).
+
+**Đã chốt (22/12/2026):** app giữ chuẩn UTC+7, không xử lý múi giờ UTC+8 của miền Nam. [tuvi.ts](../src/calendar/tuvi.ts) coi giờ nhập là giờ UTC+7.
+
+### 11.6 Những gì sách không giúp được
+
+Độ sáng sao (sách nói một số chi phái Tứ Hóa không dùng miếu hãm), Lưu Tứ hóa theo nghĩa cách an (sách dùng cùng bảng Can), Thiên Y, Cô – Quả, Tam Thai – Bát Tọa bằng lời. Ngược lại, chương 3–8 là nguồn chi tiết cho **Phi cung hóa, Tự hóa, Lai nhân cung** (tr. 55–57), phần app ghi là chưa làm.
+
+---
+
+## 12. Đối chiếu với *Tứ Hóa Phái* tập 2 (Thiên Cơ Luận)
+
+Soát ngày 22/12/2026. Sách: Nguyễn Anh Vũ, *Trung Châu Tử Vi Đẩu Số – Tứ Hóa Phái*, tập 2 (bìa ghi ★★, ruột ghi "Phần 2: Thiên Cơ Luận"), Công ty Sách Thời Đại và NXB Hồng Đức, 2012. Bản quét 817 trang (file "Tứ Hoá Phái - 2"), không có lớp chữ. Số trang trong mục này là số trang sách, trùng số trang PDF.
+
+**Đã đọc:** toàn bộ các hình lá số, mục cung Thân (tr. 74–77), Tuần – Tiệt – Không (tr. 506–511), Âm Sát (tr. 565), Thái Âm hóa Khoa (tr. 433), các ví dụ cuối sách (tr. 792–804), và những đoạn tìm được theo từ khóa Tứ hóa, Khôi – Việt. **Chưa đọc kỹ:** phần lớn nội dung luận đoán (cung chức, hình phú các sao, chương 6), tức phần lớn cuốn sách. Chữ OCR chỉ dùng để tìm trang; mọi lá số được chép từ ảnh trang.
+
+Tập này bàn về cung vị, cung chức, tinh diệu và luận đoán, **gần như không dạy cách an sao**. Giá trị đối chiếu nằm ở lá số in sẵn. Đây là cùng tác giả, cùng bộ với tập 1 (mục 11), nên hai tập chỉ tính là **một nguồn**.
+
+### 12.1 Khớp app
+
+| Phần | Sách (trang) | Kết luận |
+|---|---|---|
+| Bố cục 14 chính tinh | 34 hình chỉ ghi chính tinh hoặc thêm vài sao (H.1–7, 10, 12–17, 19, 20, 23–33, 34, 35, 39–43) | Mỗi hình đúng là một trong 12 thế của app. Đã thành test |
+| Tám lá số có phụ tinh | H.9, 36, 44–49 | Khớp Mệnh, Cục, chính tinh và phụ tinh, trừ Hỏa – Linh và một chỗ Khôi – Việt (12.2). Đã thành test |
+| Tứ hóa | Lá số và lời văn (tr. 91, 433, 476, 640, 667–670, 796…) | Gặp **39/40** ô, cả 39 khớp app; riêng Nhâm hóa Quyền không thấy ghi. Nhâm hóa Khoa là Tả Phụ (tr. 640); Canh là Âm hóa Khoa, Đồng hóa Kỵ (tr. 91, H.9) |
+| Can cung (Ngũ hổ độn) | H.9 (năm Canh), H.27 (năm Bính) in đủ 12 cung | Khớp |
+| Cung an Thân theo giờ | Tr. 74–76 | Khớp. Đã thành test |
+| Đại hạn | Các hình có ghi tuổi | Khởi tại Mệnh; Dương nam thuận, Âm nam nghịch |
+| Tuần Không | Bảng sáu tuần giáp, tr. 507 | Khớp `tuanBranches` cả 60 năm. Đã thành test |
+| Giờ Tý: Không, Kiếp cùng ở Hợi; giờ Mão: Xương, Khúc đồng cung; tháng 3, 5: Phụ, Bật ở Ngọ và Thân | Tr. 418–419 | Khớp. Đã thành test |
+
+### 12.2 Khác app
+
+| Chỗ | Sách | App | Ghi chú |
+|---|---|---|---|
+| **Hỏa Tinh, Linh Tinh** | H.9, 44, 45, 46, 47, 48: cả hai đếm **thuận** theo giờ | Một trong hai sao đếm nghịch | Lặp lại kết quả của tập 1 (11.3), lần này có cả Dương nam (H.9, H.44) lẫn Âm nam. H.36 (giờ Tý) và H.49 (giờ Ngọ) không phân biệt được hai cách |
+| **Khôi – Việt, Can Canh** | H.9: Khôi Sửu, Việt Mùi | Khôi Ngọ, Việt Dần | Như H.64 của tập 1 |
+
+### 12.3 Sao và tên gọi app chưa có
+
+- **Âm Sát.** Tr. 565 ghi sao này chỉ ở sáu cung dương. Sáu lá số (tháng 1, 3, 3, 6, 9, 10) đều đúng với cách: **tháng Giêng ở Dần, mỗi tháng lùi 2 cung**. Đây là quy tắc **suy từ lá số**, sách không viết thành lời, và các tháng còn lại chưa có mẫu.
+- **Thiên Không.** Tr. 510: an sau Chi năm một cung theo chiều thuận, khác với Địa Không. Trùng Tân Biên (phụ lục D) và Nghiệm Lý (10.1). App chưa an.
+- **Tiệt Không.** Tr. 507 và 509 gọi là Tiệt Không (截空) và cho rằng tên "Triệt Không" trong sách Việt là đọc lầm. Sách không in bảng vị trí. App giữ tên "Triệt" quen dùng.
+
+### 12.4 Lỗi in trong sách
+
+| Chỗ | Sách in | Phải là |
+|---|---|---|
+| H.30 (tr. 410) | Mệnh Đinh Mão, "Kim tứ cục" | Đinh Mão là Hỏa lục cục (hoặc Can cung in sai) |
+| Ví dụ 1 (tr. 792) | Giáp Thìn (1953) | 1964 |
+| Ví dụ 2 (tr. 795) | Kỷ Sửu (1938) | 1949 (khớp "32 tuổi năm Canh Thân", và 16/10 âm đúng với lá số) |
+| H.41 (tr. 596) | Chữ Quyền cạnh Thiên Tướng | Ất hóa Quyền là Thiên Lương |
+
+---
+
+## 13. Soát lời diễn giải sao và cung theo 《紫微斗數全書》
+
+Nguồn: bản chữ Hán quyển 1–3 trên zh.wikisource (bản gõ tay, giản–phồn lẫn lộn, có lỗi chép). Lời trong app là **tóm lược ý chính**, không phải bản dịch từng chữ.
+
+### 13.1 Lỗi đã sửa
+
+- Tử Vi trước ghi là "đế tinh của Bắc Đẩu". 全書 ghi 中天之尊星 (quyển 1) và 南北斗化帝座 (quyển 2): không thuộc riêng Bắc Đẩu.
+- Bỏ các ý không thấy trong sách: Thiên Đồng "thích an nhàn, phúc đến muộn"; Cự Môn "làm nghề dùng lời"; Thiên Lương "hợp y dược"; Phá Quân "phá cũ dựng mới, đột phá"; Liêm Trinh "nguyên tắc"; Địa Không "tư duy phi thường"; "nghệ thuật" ở Văn Khúc, Thiên Riêu; Thiên Khôi dương quý nhân và Thiên Việt âm quý nhân, "từ phía nữ giới".
+- Cung: bỏ "bạn thân" (Huynh Đệ), "người trẻ dưới quyền, sức sáng tạo" (Tử Tức), "bề trên, người dìu dắt, giấy tờ, học vấn" (Phụ Mẫu).
+
+Toàn bộ trích dẫn đang hiển thị trong app nằm ở [src/calendar/tuvi-sources.ts](../src/calendar/tuvi-sources.ts). Đã dò máy từng câu với bản chữ Hán tải về và lớp chữ của PDF; ba câu máy không dò được do chữ bị ngắt (Cô–Quả tr. 173, Thiên Hỉ tr. 357, hình 安天府圖) đã soát bằng mắt.
+
+### 13.2 Nguyên văn làm căn cứ cho 32 sao
+
+| Sao | Nguyên văn (quyển 1, mục 諸星問答論; chỗ khác có ghi) |
+|---|---|
+| Tử Vi | 中天之尊星為帝座…諸宮降福能消百惡; 為官祿主; 為人忠厚老成，謙恭耿直; 無輔弼同行則為孤君 |
+| Thiên Cơ | 屬木…化氣曰善; 為兄弟主; 性急心慈，機謀多變; 有靈機應變之志，作事有方 |
+| Thái Dương | 日之精也…主人有貴氣; 官祿之樞機; 心慈…好濟施; 主人忠鯁，不較是非; 男作父星，女為夫主 |
+| Vũ Khúc | 屬金，乃財帛宮主; 性剛果決，有喜有怒，可福可災 |
+| Thiên Đồng | 屬水…為福德宮之主宰; 為人謙遜，稟性溫和。必慈鯁直，文墨精通; 不忌七殺相侵 |
+| Liêm Trinh | 屬火…在數司權令; 化囚為殺; 在身命為次桃花; 好忿好爭 (形性賦); 遇刑忌… |
+| Thiên Phủ | 屬土，南斗主令第一星; 天府為祿庫; 職掌財帛、田宅、衣祿; 能制羊陀，能化火鈴; 溫良端雅 |
+| Thái Âm | 水之精，為田宅主，化富; 聰明俊秀…端雅純祥; 男為妻宿，又作母星 |
+| Tham Lang | 屬水，化氣為桃花，乃主禍福之神; 其氣屬木，體屬水; 機深謀遠; 作巧成拙 |
+| Cự Môn | 屬水、金…化氣為暗; 掌執是非; 在廟敦厚溫良 (形性賦); 逢祿存則解其厄 |
+| Thiên Tướng | 屬水…化氣曰印; 言語誠實…有惻隱之心…抱不平之氣; 不隨惡而變志 |
+| Thiên Lương | 屬土…司壽化氣為蔭; 父母之主; 化暴戾為祥和; 性情磊落…厚重溫謙; 臨事果決 |
+| Thất Sát | 屬火、金。乃斗中之上將，實成敗之孤辰; 遇紫微則化權降福，遇火鈴則長其殺威; 喜怒不常 |
+| Phá Quân | 屬水…在數為耗星; 主人暴凶狡詐…與人寡合; 好行驚險 (形性賦); 惟天梁可制其惡，天祿可解其狂 |
+| Tả Phụ | 帝極主宰之星…諸宮降福; 敦厚慷慨風流; 左輔原屬土; 火忌冲破 |
+| Hữu Bật | 帝極主宰之星，守身命文墨精通; 右弼水為根; 女人賢良有志; 羊陀火忌冲破 |
+| Văn Xương | 主科甲…幽閑儒雅，清秀魁梧，博文廣記，機變異常 |
+| Văn Khúc | 属水…主科甲文车之宿; 口舌便佞 (形性賦); 詐偽莫逃 |
+| Thiên Khôi, Thiên Việt | 斗中司科之星; 上界和合之神; 必得貴人成就扶助; 具足威儀 (形性賦) |
+| Kình Dương | 化氣曰刑; 性粗行暴，孤單，視親為疏，翻恩為怨; 入廟性剛果決，機謀好勇，主權貴 |
+| Đà La | 化氣曰忌; 心行不正…性剛威猛，作事進退，橫成橫破，飄蕩不定; 暗疾 |
+| Hỏa Tinh | 南斗浮星…火星大殺將; 性氣亦沉毒，剛強出眾; 若得貪狼會，旺地貴無倫 |
+| Linh Tinh | 大殺鈴星將; 性格亦沉吟…威勢有聲名; 若與貪狼會，指日立邊庭 |
+| Địa Không (全書: 天空) | 亥上起子順安劫，逆向便是天空鄉 (cách an theo giờ, trùng Địa Không của app); 劫空為害最愁人，才智英雄誤一身 |
+| Địa Kiếp | 二星守身命，遇吉則吉，遇凶則凶; 定主破財 |
+| Thiên Hình | 不為僧道定主孤刑; 官事牢獄; 入廟名為天喜神; 刑居寅上并酉戌，更臨卯位自光明 |
+| Thiên Riêu (天姚) | 心性陰毒，多疑恐、善顏色、風流…主淫; 入廟旺主富貴; 居亥有學識; 因色犯刑 |
+| Thiên Khốc, Thiên Hư | 哭虛為惡曜; 六親多不足，煩惱過時光; 東謀西不就; 丑卯申宮吉，遇祿名顯揚 |
+| Lộc Tồn | 北斗第三星…主貴爵，掌人壽基; 主人慈厚信直，通文濟楚; 若獨守命而無吉化，乃看財奴耳; 最嫌落於陷空 |
+| Thiên Mã | 謂之驛馬; 與祿存同宮，謂之祿馬交馳; 逢空亡謂之死馬、亡馬 |
+
+### 13.3 Mười hai cung
+
+Căn cứ: Nguyễn Phát Lộc, *Tử Vi Tổng Hợp*, tr. 23 (định nghĩa từng cung), và một câu trong mục cung tương ứng ở quyển 2 của 全書.
+
+### 13.4 Mười một sao 全書 không luận
+
+Lấy từ *Tử Vi Tổng Hợp* (số trang theo bản điện tử dantocking.com): Thiên Y tr. 234; Long Trì, Phượng Các tr. 178, 250; Cô Thần, Quả Tú tr. 172–173 (sách luận chung với Đẩu Quân); Tam Thai, Bát Tọa tr. 250; Ân Quang, Thiên Quý tr. 179, 235; Hồng Loan tr. 187, 357, 368; Thiên Hỉ tr. 357. Đây là sách Việt năm 1974, không phải cổ thư.
+
+### 13.5 Phần cố ý không đưa vào app
+
+- Lời đoán về thọ yểu, chết đuối, tù tội, nghề hèn (ví dụ 七殺守身終是夭, 貪狼入廟必為娼).
+- Lời phán riêng về phụ nữ (淫奔, 刑夫克子, 偏房娼婢…).
+- Khác biệt theo Can sinh, theo cung cụ thể và độ sáng (độ sáng xem Phụ lục A).
 
 ## Phụ lục A. Độ sáng sao theo 《紫微斗數全書》
 

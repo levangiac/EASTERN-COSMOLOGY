@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { APP_PILL, basis } from '../cite';
+import type { ClaimId } from '../sources';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { GlyphField } from '../core/glyphfield';
@@ -6,31 +8,36 @@ import { elColor, glowSprite, makeLabel, polar, segLines, type Label, type Vec3 
 import { DIR_ANGLE, ELEMENTS, TRIGRAMS } from '../data';
 import { allHexByFuxi, fuxiAngle, hexByNum, hexOf, palaceMap, thac, tieuTuc, tong, type Hex } from '../logic';
 import { btn, chip, el, miniHex, seg, type Seg } from '../ui';
-import { kinhOf, songHtml } from '../kinh';
+import { KINH_SOAN, kinhOf, songHtml } from '../kinh';
 
 type Layout = 'grid' | 'ring' | 'wen' | 'palace' | 'month';
 const SP = 2.15;
 
-const TEXT: Record<Layout, { title: string; body: string }> = {
+const TEXT: Record<Layout, { title: string; body: string; claims: ClaimId[] }> = {
   grid: {
+    claims: ['genesis.split', 'bagua.xiantian'],
     title: 'Bảng Tiên thiên 8 × 8',
-    body: 'Hàng là quẻ dưới (nội quái, hào 1–3), cột là quẻ trên (ngoại quái, hào 4–6), cùng theo thứ tự Tiên thiên. Đọc từ trái sang phải, trên xuống dưới là thứ tự Phục Hy: Càn, Quải, Đại Hữu…',
+    body: 'Hàng là quẻ dưới, cột là quẻ trên, cùng theo thứ tự Tiên thiên. Đọc từ trái sang phải, từ trên xuống dưới là đi đúng thứ tự Phục Hy: Càn, Quải, Đại Hữu…',
   },
   ring: {
+    claims: ['genesis.split', 'bagua.xiantian'],
     title: 'Vòng tròn Phục Hy',
-    body: 'Cùng thứ tự đó xếp thành vòng: Càn ở Nam, Khôn ở Bắc. Hai quẻ đối nhau qua tâm luôn là thác của nhau (đổi tất cả sáu hào) — Tiên thiên chủ đối đãi.',
+    body: 'Uốn thứ tự ấy thành vòng, Càn ở Nam, Khôn ở Bắc. Hai quẻ đối nhau qua tâm luôn đổi nhau cả sáu hào: đúng thế đối đãi của Tiên thiên.',
   },
   wen: {
+    claims: ['hex.wen', 'hex.thacTong'],
     title: 'Thứ tự Văn Vương — 32 cặp',
-    body: '「二二相耦，非覆即變」: cứ hai quẻ một cặp, hoặc lật ngược (tổng — đường xanh lam) hoặc đổi hết (thác — đường tím). 56 quẻ ghép theo tổng; 8 quẻ lật ngược vẫn y nguyên (Càn, Khôn, Di, Đại Quá, Khảm, Ly, Trung Phu, Tiểu Quá) ghép theo thác.',
+    body: 'Kinh văn lại đi theo một thứ tự khác, từng cặp hai quẻ, 「二二相耦，非覆即變」: hoặc lật ngược nhau (tổng, đường xanh lam), hoặc đổi hết hào (thác, đường tím). 56 quẻ ghép theo tổng; còn 8 quẻ lật ngược vẫn y nguyên (Càn, Khôn, Di, Đại Quá, Khảm, Ly, Trung Phu, Tiểu Quá) thì ghép theo thác.',
   },
   palace: {
+    claims: ['hex.palace'],
     title: 'Bát cung (Kinh Phòng, đời Hán)',
-    body: 'Từ quẻ thuần, biến lần lượt hào 1 đến hào 5, rồi hai bước quay về; hào 6 không bao giờ biến. Mỗi cung một nan hoa, từ trong ra ngoài: Bản cung → Nhất thế → Nhị thế → Tam thế → Tứ thế → Ngũ thế → Du hồn → Quy hồn. Tám cung đặt theo phương Hậu thiên; đây là nền của phép Lục hào.',
+    body: 'Từ một quẻ thuần, đổi lần lượt hào 1 đến hào 5 rồi quay lui hai bước, hào 6 giữ nguyên, thì được một nhà tám quẻ. Mỗi cung là một nan hoa, từ trong ra ngoài: Bản cung → Nhất thế → Nhị thế → Tam thế → Tứ thế → Ngũ thế → Du hồn → Quy hồn. Tám cung đặt theo phương Hậu thiên; phép Lục hào dựng trên nền này.',
   },
   month: {
+    claims: ['hex.month'],
     title: 'Tiêu tức — 12 quẻ tháng',
-    body: 'Dương lớn dần từ dưới lên rồi âm lớn dần: Phục (tháng 11) → Lâm → Thái → Đại Tráng → Quải → Càn (tháng 4) → Cấu → Độn → Bĩ → Quan → Bác → Khôn (tháng 10). Vòng đặt Nam ở trên, nên mùa Xuân ở bên Đông (trái).',
+    body: 'Mười hai quẻ cho thấy âm dương thở theo năm: dương lớn dần từ dưới lên, đến cực thì âm lớn dần. Phục (tháng 11) → Lâm → Thái → Đại Tráng → Quải → Càn (tháng 4) → Cấu → Độn → Bĩ → Quan → Bác → Khôn (tháng 10). Vòng đặt Nam ở trên, nên mùa Xuân ở bên Đông (trái).',
   },
 };
 
@@ -125,7 +132,7 @@ export class Hexagrams extends Chapter {
 
   private buildPanel(): void {
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Mỗi quẻ kép gồm một quẻ đơn ở <b>dưới</b> (nội quái, hào 1–3) và một quẻ đơn ở <b>trên</b> (ngoại quái, hào 4–6): 8 × 8 = <b>64</b> quẻ. Ba hào dưới mang màu hành của nội quái, ba hào trên mang màu hành của ngoại quái.</p>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Chồng hai quẻ đơn lên nhau thì được quẻ kép sáu vạch: quẻ <b>dưới</b> là nội quái (hào 1–3), quẻ <b>trên</b> là ngoại quái (hào 4–6), 8 × 8 = <b>64</b> quẻ, mỗi nửa mang màu hành của quẻ đơn ở đó. Cùng một bộ 64 quẻ có nhiều cách xếp, mỗi cách làm lộ ra một trật tự.</p>${basis('hex.six')}`);
     this.segCtl = seg([
       { id: 'grid', label: 'Bảng 8×8' }, { id: 'ring', label: 'Vòng Phục Hy' }, { id: 'wen', label: 'Văn Vương' },
       { id: 'palace', label: 'Bát cung' }, { id: 'month', label: 'Tiêu tức' },
@@ -160,7 +167,7 @@ export class Hexagrams extends Chapter {
     this.setLabels(l);
     const T = TEXT[l];
     this.card.className = 'card glow';
-    this.card.innerHTML = `<div class="big">${T.title}</div><p style="margin:6px 0 0">${T.body}</p>`;
+    this.card.innerHTML = `<div class="big">${T.title}</div><p style="margin:6px 0 0">${T.body}</p>${basis(...T.claims)}`;
     this.renderExtra();
     if (this.active) this.stage.flyTo(this.camFor(l), [0, 0, 0], 1.4);
   }
@@ -252,7 +259,8 @@ export class Hexagrams extends Chapter {
       <div class="kinh" style="margin-top:10px"><p class="yi">${k.y}</p>
         <div class="verse">${k.han}：${k.judg}</div><p>${k.que}</p>
         <div class="tuong"><b>象曰：${k.xiang}</b><br>Đại tượng: ${k.tuong}</div>
-        <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Ứng dụng vào đời sống</summary>${songHtml(k.song)}</details></div>
+        <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Ứng dụng vào đời sống</summary>${songHtml(k.song)}</details>
+        <p class="hint" style="margin:8px 0 0">${APP_PILL} ${KINH_SOAN}</p></div>
       <div class="row" style="margin-bottom:0"><button class="btn primary sm" id="openHex">Xem hào &amp; biến →</button></div></div>`;
     this.info.querySelectorAll<HTMLButtonElement>('button[data-n]').forEach((b) => b.addEventListener('click', () => this.select(hexByNum(Number(b.dataset.n)))));
     this.info.querySelector('#openHex')!.addEventListener('click', () => this.app.openHex(h.lines, []));

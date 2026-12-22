@@ -1,0 +1,46 @@
+// Khối "Căn cứ" dùng chung cho các chương: trích nguyên văn + vị trí trong sách, hoặc nói rõ là không có nguồn.
+// Dữ liệu trích dẫn ở ./sources.ts. Thuần chuỗi HTML, chỉ phần nhớ trạng thái mở/đóng là đụng DOM.
+import { CLAIMS, WORKS, type ClaimId, type Cite } from './sources';
+
+/** Những khối đang mở, để vẽ lại panel không làm khối tự đóng. */
+const opened = new Set<string>();
+if (typeof document !== 'undefined') {
+  // 'toggle' không nổi bọt nên phải nghe ở pha capture
+  document.addEventListener('toggle', (e) => {
+    const d = e.target as HTMLDetailsElement;
+    const k = d.dataset?.claim;
+    if (!k) return;
+    if (d.open) opened.add(k); else opened.delete(k);
+  }, true);
+}
+
+const quoteHtml = ([work, at, quote]: Cite): string => {
+  const w = WORKS[work];
+  return `<p><q${w.lang === 'vi' ? '' : ' lang="zh"'}>${quote}</q> <small>${w.title}, ${w.url ? `<a href="${w.url}" target="_blank" rel="noopener">${at}</a>` : at}</small></p>`;
+};
+
+/**
+ * Khối "Căn cứ". Trích dẫn trùng nhau chỉ in một lần; ghi chú (dị thuyết, chỗ app tự chọn) in dưới trích dẫn.
+ * Không có trích dẫn nào thì tiêu đề khối là "Ghi chú nguồn". `key` để nhớ khối đang mở khi vẽ lại panel.
+ */
+export function citeBlock(key: string, cites: readonly Cite[], notes: readonly string[] = []): string {
+  const seen = new Set<string>();
+  const quotes: string[] = [];
+  for (const q of cites) {
+    const k = `${q[0]}|${q[2]}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    quotes.push(quoteHtml(q));
+  }
+  const head = quotes.length ? `Căn cứ (${quotes.length})` : 'Ghi chú nguồn';
+  return `<details class="cite" data-claim="${key}"${opened.has(key) ? ' open' : ''}><summary>${head}</summary>${quotes.join('')}${[...new Set(notes)].map((n) => `<p class="note">${n}</p>`).join('')}</details>`;
+}
+
+/** Khối "Căn cứ" gộp của một hay nhiều khẳng định trong sources.ts. */
+export function basis(...ids: ClaimId[]): string {
+  const claims = ids.map((id) => CLAIMS[id]);
+  return citeBlock(ids.join('+'), claims.flatMap((c) => c.cites ?? []), claims.flatMap((c) => (c.note ? [c.note] : [])));
+}
+
+/** Nhãn cho lời do ứng dụng soạn (không phải lời sách). */
+export const APP_PILL = '<span class="pill unverified">ứng dụng soạn</span>';

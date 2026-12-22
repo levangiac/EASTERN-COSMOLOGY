@@ -69,8 +69,12 @@ export function xungNgay(day: Pillar): XungNgay {
 
 // ---------------- Ngày kỵ dân gian (theo ngày âm lịch) ----------------
 export interface KyNgay { id: 'nguyetky' | 'tamnuong' | 'duongcong'; name: string; text: string }
-/** Dương công kỵ nhật: 13 ngày âm lịch trong năm (tháng 7 có hai ngày). Tháng nhuận tính như tháng chính. */
-const DUONG_CONG: Record<number, number[]> = { 1: [13], 2: [11], 3: [9], 4: [7], 5: [5], 6: [3], 7: [8, 29], 8: [27], 9: [25], 10: [23], 11: [21], 12: [19] };
+/**
+ * Dương công kỵ nhật: 13 ngày âm lịch trong năm (tháng 7 có hai ngày), theo 《協紀辨方書》 quyển 36 「楊公忌」 (sách chép để bác bỏ).
+ * Cách sinh ra: từ mùng 1 Tết cứ 28 ngày một (ngày sao Thất), coi mỗi tháng 30 ngày. Nhiều lịch Việt ghi mùng 8 tháng 7
+ * thay vì mùng 1. Tháng nhuận tính như tháng chính.
+ */
+const DUONG_CONG: Record<number, number[]> = { 1: [13], 2: [11], 3: [9], 4: [7], 5: [5], 6: [3], 7: [1, 29], 8: [27], 9: [25], 10: [23], 11: [21], 12: [19] };
 export function kyNgay(l: VnLunar): KyNgay[] {
   const out: KyNgay[] = [];
   if ([5, 14, 23].includes(l.day)) out.push({ id: 'nguyetky', name: 'Nguyệt kỵ', text: 'Mùng 5, 14, 23 âm lịch ("mùng năm, mười bốn, hăm ba — đi chơi cũng lỗ"): dân gian kiêng khởi sự, đi xa.' });
@@ -112,6 +116,8 @@ export function leOf(c: CivilDate, l: VnLunar, tomorrow: VnLunar): Le[] {
   if (!l.leap && l.month === 12 && tomorrow.day === 1 && tomorrow.month === 1) out.push({ name: 'Giao thừa (Trừ tịch)', short: 'Giao thừa', kind: 'am', off: true });
   const dl = LE_DUONG[`${c.d}/${c.m}`];
   if (dl) out.push({ name: dl[0], short: dl[1], kind: 'duong', off: dl[2] });
+  // Nghị quyết 28/2026/QH16 (24/4/2026, hiệu lực 01/7/2026), Điều 2: từ đó 24/11 là Ngày Văn hóa Việt Nam, nghỉ hưởng lương.
+  if (c.d === 24 && c.m === 11 && c.y >= 2026) out.push({ name: 'Ngày Văn hóa Việt Nam', short: 'Văn hóa VN', kind: 'duong', off: true });
   return out;
 }
 

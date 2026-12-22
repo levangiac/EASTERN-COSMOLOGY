@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { APP_PILL, basis } from '../cite';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { GlyphField } from '../core/glyphfield';
@@ -226,7 +227,7 @@ export class Divination extends Chapter {
   // ===================== panel =====================
   private buildPanel(): void {
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Giải quẻ là đặt những quan hệ đã được quy tắc xác định vào hoàn cảnh của câu hỏi; đi theo một <b>quy trình cố định</b> để không đọc tùy hứng.</p>
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Đã có quẻ và phép biến, giờ mới đến diễn giải: đặt những quan hệ ấy vào đúng hoàn cảnh của câu hỏi. Để không đọc tùy hứng, ta đi lần lượt <b>năm bước</b>.</p>
       <h3>1 · Đặt câu hỏi</h3>
       <p class="hint" style="margin:0 0 6px">Rõ một việc, một khung thời gian — và đừng đặt sẵn câu trả lời mình muốn nghe.</p>`);
     this.question.placeholder = 'Ví dụ: Trong ba tháng tới, việc hợp tác với A có nên tiếp tục không?';
@@ -234,18 +235,19 @@ export class Divination extends Chapter {
 
     p.insertAdjacentHTML('beforeend', '<h3>2 · Gieo quẻ bằng 3 đồng xu</h3>');
     const coin = el('div');
-    coin.innerHTML = `<p>Ba đồng xu, mặt ngửa tính <b>3</b>, mặt sấp tính <b>2</b> (theo câu 「參天兩地」: trời 3, đất 2). Tung sáu lần, lần đầu là hào 1 (dưới cùng). Tổng ba đồng quyết định loại hào:</p>
+    coin.innerHTML = `<p>Gieo ba đồng xu sáu lần, lần đầu được hào 1 ở dưới cùng. Mỗi lần, mặt ngửa tính <b>3</b>, mặt sấp tính <b>2</b>; tổng ba đồng cho biết loại hào:</p>
       <table class="t"><thead><tr><th>Tổng</th><th>Tên</th><th>Vẽ</th><th>Ghi chú</th></tr></thead><tbody>${[6, 7, 8, 9].map((v) => `<tr><td><b>${v}</b></td><td>${LINE_VALUE[v].name}</td><td style="letter-spacing:1px;white-space:nowrap">${LINE_VALUE[v].draw}</td><td class="sub">${LINE_VALUE[v].note}</td></tr>`).join('')}</tbody></table>`;
     const cr = el('div', 'row');
     this.btnsCoin = [btn('Tung 1 lần', () => this.tossOnce(), 'primary'), btn('Tung đủ 6 lần', () => this.tossAll()), btn('Làm lại', () => this.reset())];
     cr.append(...this.btnsCoin);
     coin.append(cr);
+    coin.insertAdjacentHTML('beforeend', basis('coin.values'));
     p.append(coin);
     this.result.style.scrollMarginTop = '64px'; // tiêu đề chương dính ở đầu bảng không che mất phần đầu kết quả
     p.append(this.logBox, this.progress, this.result);
     p.insertAdjacentHTML('beforeend', '<h3>Nhật ký</h3>');
     p.append(this.journalBox);
-    p.insertAdjacentHTML('beforeend', `<p class="hint" style="margin-top:14px">Công cụ này mô phỏng cấu trúc và quy tắc lập quẻ theo tài liệu, không phải lời tiên đoán. Quẻ chỉ đúng cho khoảnh khắc nó được lập.</p>
+    p.insertAdjacentHTML('beforeend', `<p class="hint" style="margin-top:14px">Công cụ này mô phỏng cấu trúc và quy tắc lập quẻ theo tài liệu, không phải lời tiên đoán. Một quẻ chỉ ứng với câu hỏi và lúc nó được lập. Trình tự năm bước là do ứng dụng sắp xếp.</p>
       <p class="hint">${KINH_NGUON} Xem mục Tâm pháp — sách nên đọc.</p>`);
   }
 
@@ -434,7 +436,7 @@ export class Divination extends Chapter {
       try { localStorage.setItem(HAN_KEY, cb.checked ? '1' : '0'); } catch { /* bộ nhớ bị chặn */ }
     });
     box.append(hanToggle);
-    box.insertAdjacentHTML('beforeend', `<p class="hint" style="margin:0 0 4px"><b>Lời nào được đọc:</b> ${r.chuHi.text}</p>`);
+    box.insertAdjacentHTML('beforeend', `<p class="hint" style="margin:0 0 4px"><b>Lời nào được đọc:</b> ${r.chuHi.text}</p>${basis('chuhi.rules')}`);
 
     // lời Kinh cần đọc theo quy tắc Chu Hi — mục ★ là lời lấy làm chính
     box.insertAdjacentHTML('beforeend', reads.map(({ x, p }) => `<div class="card kinh${x.main ? ' glow' : ''}">
@@ -443,7 +445,7 @@ export class Divination extends Chapter {
         <div class="verse han">${p.han}</div>${vietHtml(p.viet)}</div>`).join('')
       + `<p class="hint" style="margin-top:0">${r.chuHi.n} hào động → quy tắc Chu Hi cho ${r.chuHi.n} hào. ★ = lời lấy làm chính${r.chuHi.n === 3 ? '; với ba hào động vẫn đọc cả hai lời quẻ, lời không có ★ là phần bổ sung' : ''}.</p>
       <details class="card"><summary>Từ đoán trong lời Kinh: cát, hung, hối, lận…</summary>
-        <table class="t" style="margin-bottom:0"><tbody>${TU_DOAN.map(([h, n, y]) => `<tr><td style="font-family:var(--han);color:var(--gold);white-space:nowrap">${h}</td><td style="white-space:nowrap">${n}</td><td class="sub">${y}</td></tr>`).join('')}</tbody></table></details>`);
+        <table class="t" style="margin-bottom:0"><tbody>${TU_DOAN.map(([h, n, y]) => `<tr><td style="font-family:var(--han);color:var(--gold);white-space:nowrap">${h}</td><td style="white-space:nowrap">${n}</td><td class="sub">${y}</td></tr>`).join('')}</tbody></table>${basis('tudoan.terms')}</details>`);
 
     // hai quẻ: ý chính, lời quẻ (nếu chưa hiện ở trên), Đại tượng
     const shown = new Set(reads.filter(({ x }) => x.kind === 'thoan').map(({ x }) => x.source));
@@ -463,8 +465,9 @@ export class Divination extends Chapter {
     box.insertAdjacentHTML('beforeend', `<details class="card kinh"${moved ? '' : ' open'}><summary>Sáu hào của quẻ ${r.chu.name} (từ hào 1 lên)</summary><ol class="yao">${yao}${yong}</ol></details>`);
 
     box.insertAdjacentHTML('beforeend', `<details class="card"><summary>Ba góc nhìn phụ: quẻ thác, quẻ tổng, hỗ quái (cho người muốn xem sâu)</summary>
+      <p class="hint">Nhìn quẻ chủ thêm từ ba phía: đổi hết âm dương, lật ngược, và lấy bốn hào ở giữa.</p>
       <ol class="steps">${([['Quẻ thác', 'mặt ngược', r.thacHex], ['Quẻ tổng', 'góc nhìn người kia', r.tongHex], ['Hỗ quái', 'điều đang ngầm diễn ra', r.hoHex]] as [string, string, Hex][])
-        .map(([n, hint, h]) => `<li><b>${n}</b> (${hint}): ${h.fullName} — <span class="sub">${kinhOf(h.num).y}</span></li>`).join('')}</ol></details>`);
+        .map(([n, hint, h]) => `<li><b>${n}</b> (${hint}): ${h.fullName} — <span class="sub">${kinhOf(h.num).y}</span></li>`).join('')}</ol><p class="hint">${APP_PILL} Ba quẻ lập theo phép trong sách; lời gợi ý trong ngoặc là cách đọc của ứng dụng.</p>${basis('hex.thacTong', 'hex.ho')}</details>`);
 
     // ứng dụng vào đời sống: quẻ chủ (lúc này) và, nếu có hào động, quẻ biến (khi việc chuyển)
     box.insertAdjacentHTML('beforeend', `<h3>Ứng dụng vào đời sống</h3>

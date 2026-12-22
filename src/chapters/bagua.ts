@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { basis } from '../cite';
+import type { ClaimId } from '../sources';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { GlyphField } from '../core/glyphfield';
@@ -17,22 +19,25 @@ const LAC_LINES: { n: number[]; name: string }[] = [
 ];
 const cellPos = (n: number): Vec3 => { const [c, r] = CELL[n]; return [(c - 1) * 5.6, (1 - r) * 5.6, 0]; };
 
-const MODE_TEXT: Record<Mode, { title: string; body: string; verse: string; note: string }> = {
+const MODE_TEXT: Record<Mode, { title: string; body: string; verse: string; note: string; claim: ClaimId }> = {
   tien: {
+    claim: 'bagua.xiantian',
     title: 'Tiên thiên — chủ đối đãi',
-    body: 'Cấu trúc cân bằng: bốn cặp quẻ đối nhau qua tâm, mỗi cặp bù nhau trọn vẹn (dương ↔ âm ở cả ba vạch).',
+    body: 'Tám quẻ đứng đối nhau từng cặp qua tâm, dương bên này đúng bằng âm bên kia ở cả ba vạch: một thế cân bằng trọn vẹn, chưa chuyển động.',
     verse: '天地定位，山澤通氣，雷風相薄，水火不相射',
     note: 'Càn–Khôn · Đoài–Cấn · Ly–Khảm · Chấn–Tốn',
   },
   hau: {
+    claim: 'bagua.houtian',
     title: 'Hậu thiên — chủ lưu hành',
-    body: 'Vận hành theo phương và mùa, khởi từ Chấn ở phương Đông rồi đi một vòng một năm. Phong thủy dùng phương vị Hậu thiên. Điểm sáng chạy theo thứ tự trong câu Thuyết quái.',
+    body: 'Cũng tám quẻ ấy xếp lại theo phương và mùa, thế cân bằng chuyển thành vận hành: khởi từ Chấn ở phương Đông, đi một vòng là hết một năm. Điểm sáng chạy theo đúng thứ tự trong câu Thuyết quái.',
     verse: '帝出乎震，齊乎巽，相見乎離，致役乎坤，說言乎兌，戰乎乾，勞乎坎，成言乎艮',
     note: 'Cổ đồ vẽ phương Nam ở trên, Bắc ở dưới, Đông bên trái, Tây bên phải.',
   },
   lac: {
+    claim: 'bagua.luoshu',
     title: 'Lạc thư — nền số của Hậu thiên',
-    body: 'Một ma phương 3×3 mà mọi hàng, cột, đường chéo đều cộng bằng 15. Hai ô đối nhau qua tâm luôn cộng bằng 10; số lẻ nằm ở bốn hướng chính, số chẵn ở bốn góc.',
+    body: 'Đằng sau phương vị Hậu thiên là một ma phương 3×3: hàng, cột, đường chéo đều cộng bằng 15, hai ô đối nhau qua tâm cộng bằng 10, số lẻ giữ bốn phương chính, số chẵn giữ bốn góc.',
     verse: '戴九履一，左三右七，二四為肩，六八為足',
     note: 'Phương Nam ở trên. Bấm vào một hàng để thấy tổng 15.',
   },
@@ -133,14 +138,14 @@ export class Bagua extends Chapter {
 
     // panel
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Mỗi quẻ đơn là một “ký tự” gồm <b>tượng, tính chất, hành, số</b> và <b>người trong nhà</b>; thuộc bảng này là nền cho mọi phần sau.</p>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Chia ba lần thì được <b>tám quẻ đơn</b>. Mỗi quẻ mang một <b>tượng</b> trong trời đất, một <b>tính</b>, một <b>hành</b>, một <b>con số</b> và một <b>người trong nhà</b>; nắm được tám quẻ là có chìa để đọc mọi quẻ ghép về sau.</p>`);
     this.segCtl = seg([
       { id: 'tien', label: 'Tiên thiên' }, { id: 'hau', label: 'Hậu thiên' }, { id: 'lac', label: 'Lạc thư' },
     ], 'tien', (id) => this.setMode(id as Mode));
     p.append(this.segCtl.root, this.modeCard, this.info);
     p.insertAdjacentHTML('beforeend', '<h3>Tám quẻ</h3>');
     p.append(this.table);
-    p.insertAdjacentHTML('beforeend', `<p class="hint"><b>Mẹo nhớ hình quẻ:</b> Càn ba liền, Khôn sáu đứt, Chấn ngửa chén, Cấn úp chén, Ly giữa rỗng, Khảm giữa đầy, Đoài khuyết trên, Tốn đứt dưới.</p>`);
+    p.insertAdjacentHTML('beforeend', `<p class="hint"><b>Mẹo nhớ hình quẻ:</b> Càn ba liền, Khôn sáu đứt, Chấn ngửa chén, Cấn úp chén, Ly giữa rỗng, Khảm giữa đầy, Đoài khuyết trên, Tốn đứt dưới.</p>${basis('bagua.mnemonic')}`);
     this.setMode('tien', true);
     this.select(0);
   }
@@ -166,7 +171,7 @@ export class Bagua extends Chapter {
     this.dirLabels.forEach((l) => { l.visible = m !== 'lac'; });
     const T = MODE_TEXT[m];
     this.modeCard.className = 'card glow';
-    this.modeCard.innerHTML = `<div class="big">${T.title}</div><p style="margin:6px 0">${T.body}</p><div class="verse" style="margin:8px 0 4px">${T.verse}</div><div class="hint">${T.note}</div>`;
+    this.modeCard.innerHTML = `<div class="big">${T.title}</div><p style="margin:6px 0">${T.body}</p><div class="verse" style="margin:8px 0 4px">${T.verse}</div><div class="hint">${T.note}</div>${basis(T.claim)}`;
     if (m === 'lac') {
       const row = el('div', 'row');
       row.style.marginBottom = '0';
@@ -202,7 +207,7 @@ export class Bagua extends Chapter {
         <dt>Tiên thiên</dt><dd>số ${t.preNum} · phương ${t.preDir}</dd>
         <dt>Hậu thiên</dt><dd>số ${t.postNum} · phương ${t.postDir}</dd>
         <dt>Hình quẻ</dt><dd>${t.meo}</dd>
-      </dl></div>`;
+      </dl>${basis('bagua.qualities', 'bagua.hanh', 'bagua.mnemonic')}</div>`;
     this.table.querySelectorAll('tr.click').forEach((tr, i) => tr.classList.toggle('sel', i === idx));
   }
 

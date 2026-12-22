@@ -1,9 +1,11 @@
 // Cơ sở tri thức quan hệ Sinh – Khắc – Hợp – Xung – Hình – Hại – Phá.
 // Mỗi quy tắc là dữ liệu có cấu trúc (không suy diễn từ hình ảnh). Quan hệ không có trong cơ sở dữ liệu thì KHÔNG được báo là có.
+import type { ClaimId } from '../sources';
 import { BRANCHES, STEMS, type ElementKey } from './sexagenary';
 
 export type RelKind = 'sinh' | 'khac' | 'tyhoa' | 'hop' | 'tamhop' | 'tamhoi' | 'xung' | 'hinh' | 'tuhinh' | 'hai' | 'pha' | 'canhop' | 'canxung';
-export type SourceStatus = 'dataset' | 'cited' | 'unverified';
+/** cited: có trích nguyên văn (xem `claim` trong sources.ts); unverified: chưa dẫn được sách. */
+export type SourceStatus = 'cited' | 'unverified';
 export type Evidence = 'definitional' | 'convention' | 'variant';
 
 export interface Entity { id: string; kind: 'can' | 'chi' | 'hanh'; name: string; han: string; element: ElementKey; idx: number }
@@ -15,7 +17,7 @@ export interface RelationType {
   definition: string;
   calculation: string;
   interpretation: string;
-  source: { text: string; status: SourceStatus };
+  source: { text: string; status: SourceStatus; claim: ClaimId };
   evidence: Evidence;
   school: string;
 }
@@ -43,7 +45,7 @@ export const entity = (id: string): Entity => BY_ID.get(id)!;
 export const chiId = (i: number): string => `chi:${i}`;
 export const canId = (i: number): string => `can:${i}`;
 
-const UNVERIFIED = { text: 'Quy ước thông dụng trong Tử Bình / lịch pháp truyền thống — dự án chưa đối chiếu nguyên văn cổ thư', status: 'unverified' as const };
+const from = (claim: ClaimId, text: string) => ({ claim, text, status: 'cited' as const });
 
 export const RELATION_TYPES: Record<RelKind, RelationType> = {
   sinh: {
@@ -51,91 +53,91 @@ export const RELATION_TYPES: Record<RelKind, RelationType> = {
     definition: 'Hành này làm nảy sinh, nuôi dưỡng hành kia.',
     calculation: 'Mộc → Hỏa → Thổ → Kim → Thủy → Mộc. Với Can/Chi, xét theo hành của chúng.',
     interpretation: 'Quan hệ có hướng (A sinh B). Không mặc nhiên là "tốt": bị sinh quá nhiều cũng có thể là gánh nặng, tùy ngữ cảnh luận giải.',
-    source: { text: 'Tài liệu “Kinh Dịch từng phần”, mục 4 (Ngũ hành)', status: 'dataset' }, evidence: 'definitional', school: 'Thống nhất ở mức định nghĩa.',
+    source: from('wuxing.sheng', '《淮南子》 天文訓; 《白虎通》 五行'), evidence: 'definitional', school: 'Thống nhất ở mức định nghĩa.',
   },
   khac: {
     kind: 'khac', name: 'Tương khắc', han: '相克', scope: 'any',
     definition: 'Hành này chế ngự, kiềm chế hành kia.',
     calculation: 'Mộc → Thổ → Thủy → Hỏa → Kim → Mộc.',
     interpretation: 'Quan hệ có hướng (A khắc B). Không mặc nhiên là "xấu": kiềm chế cũng có thể là điều tiết, cân bằng.',
-    source: { text: 'Tài liệu “Kinh Dịch từng phần”, mục 4 (Ngũ hành)', status: 'dataset' }, evidence: 'definitional', school: 'Thống nhất ở mức định nghĩa.',
+    source: from('wuxing.ke', '《五行大義》 quyển 2; 《白虎通》 五行'), evidence: 'definitional', school: 'Thống nhất ở mức định nghĩa.',
   },
   tyhoa: {
     kind: 'tyhoa', name: 'Tỷ hòa', han: '比和', scope: 'any',
     definition: 'Hai bên cùng một hành.',
     calculation: 'hành(A) = hành(B).',
     interpretation: 'Đồng loại, cùng nhịp; không có chiều sinh hay khắc.',
-    source: { text: 'Tài liệu “Kinh Dịch từng phần”, mục 4 (Ngũ hành)', status: 'dataset' }, evidence: 'definitional', school: 'Thống nhất ở mức định nghĩa.',
+    source: from('wuxing.tyhoa', '《三命通會》 (thuật ngữ thuật số)'), evidence: 'definitional', school: 'Thống nhất ở mức định nghĩa.',
   },
   hop: {
     kind: 'hop', name: 'Lục hợp', han: '六合', scope: 'chi',
     definition: 'Sáu cặp Địa chi "hợp" nhau, kết hợp hoặc ràng buộc.',
     calculation: 'Tý–Sửu, Dần–Hợi, Mão–Tuất, Thìn–Dậu, Tỵ–Thân, Ngọ–Mùi.',
     interpretation: 'Truyền thống xem là gắn kết, hỗ trợ. "Hóa" thành hành khác (ghi kèm mỗi cặp) chỉ xảy ra khi đủ điều kiện (như nguyệt lệnh) tùy trường phái.',
-    source: UNVERIFIED, evidence: 'convention', school: 'Hành "hóa" của cặp Ngọ–Mùi khác nhau giữa các phái (Hỏa hoặc Thổ; có nơi gọi là Nhật–Nguyệt).',
+    source: from('rel.hop', '《協紀辨方書》 quyển 1'), evidence: 'convention', school: 'Danh sách sáu cặp có trong sách; hành "hóa" ghi kèm mỗi cặp là theo cách dùng Tử Bình, ứng dụng chưa dẫn được sách.',
   },
   tamhop: {
     kind: 'tamhop', name: 'Tam hợp', han: '三合', scope: 'chi',
     definition: 'Bộ ba Địa chi cách nhau 4 vị trí, hợp thành một cục hành.',
     calculation: 'Thân–Tý–Thìn (Thủy), Hợi–Mão–Mùi (Mộc), Dần–Ngọ–Tuất (Hỏa), Tỵ–Dậu–Sửu (Kim); thành viên giữa là "đế vượng" của cục.',
     interpretation: 'Truyền thống xem là cộng hưởng mạnh, cùng một hướng. Hai trong ba chi (bán hợp) được một số phái tính là hợp yếu.',
-    source: { text: 'Thường dẫn Hoài Nam Tử, “Thiên văn huấn” (木生於亥，壯於卯，死於未…)', status: 'cited' }, evidence: 'convention', school: 'Bán hợp (2 trong 3) được tính ở nhiều phái nhưng không phải tất cả.',
+    source: from('rel.tamhop', '《協紀辨方書》 quyển 1'), evidence: 'convention', school: 'Bán hợp (2 trong 3) được tính ở nhiều phái nhưng không phải tất cả.',
   },
   tamhoi: {
     kind: 'tamhoi', name: 'Tam hội', han: '三會', scope: 'chi',
     definition: 'Ba Địa chi liền nhau cùng một phương/mùa, hội thành một cục hành.',
     calculation: 'Dần–Mão–Thìn (Mộc, phương Đông), Tỵ–Ngọ–Mùi (Hỏa, Nam), Thân–Dậu–Tuất (Kim, Tây), Hợi–Tý–Sửu (Thủy, Bắc).',
     interpretation: 'Truyền thống xem là lực của một mùa/phương tập trung rất mạnh.',
-    source: UNVERIFIED, evidence: 'convention', school: 'Dùng nhiều trong Tử Bình; một số phái xếp mạnh hơn tam hợp, một số ngược lại.',
+    source: from('rel.tamhoi', '《三命通會》 quyển 3'), evidence: 'convention', school: 'Dùng nhiều trong Tử Bình; một số phái xếp mạnh hơn tam hợp, một số ngược lại.',
   },
   xung: {
     kind: 'xung', name: 'Lục xung', han: '六沖', scope: 'chi',
     definition: 'Hai Địa chi đối nhau qua tâm vòng 12 chi (cách 6 vị trí).',
     calculation: 'chi(B) = (chi(A) + 6) mod 12: Tý–Ngọ, Sửu–Mùi, Dần–Thân, Mão–Dậu, Thìn–Tuất, Tỵ–Hợi.',
     interpretation: 'Truyền thống xem là đối nghịch, va chạm, biến động, phá thế đứng yên. Không đồng nghĩa "xấu": biến động cũng có thể mở ra việc mới.',
-    source: UNVERIFIED, evidence: 'convention', school: 'Thống nhất khá cao về danh sách cặp.',
+    source: from('rel.xung', '《五行大義》 quyển 2'), evidence: 'convention', school: 'Thống nhất khá cao về danh sách cặp.',
   },
   hinh: {
     kind: 'hinh', name: 'Tam hình', han: '三刑', scope: 'chi',
     definition: 'Các nhóm Địa chi "hình" nhau: ràng buộc, tổn thương, thị phi.',
-    calculation: 'Dần–Tỵ–Thân (vô ân chi hình), Sửu–Tuất–Mùi (trì thế chi hình), Tý–Mão (vô lễ chi hình).',
+    calculation: 'Dần–Tỵ–Thân (vô ân chi hình), Sửu–Tuất–Mùi (thị thế chi hình 恃勢), Tý–Mão (vô lễ chi hình).',
     interpretation: 'Truyền thống xem là cản trở, ma sát, kéo nhau vào ràng buộc. Mỗi nhóm có tên riêng gắn với một kiểu ràng buộc.',
-    source: UNVERIFIED, evidence: 'variant', school: 'Nhiều phái chỉ tính khi đủ cả ba chi; nhiều phái tính cả từng cặp trong bộ ba (bán hình).',
+    source: from('rel.hinh', '《三命通會》 quyển 2'), evidence: 'variant', school: 'Nhiều phái chỉ tính khi đủ cả ba chi; nhiều phái tính cả từng cặp trong bộ ba (bán hình).',
   },
   tuhinh: {
     kind: 'tuhinh', name: 'Tự hình', han: '自刑', scope: 'chi',
     definition: 'Chi tự hình chính nó khi xuất hiện lặp lại.',
     calculation: 'Thìn–Thìn, Ngọ–Ngọ, Dậu–Dậu, Hợi–Hợi.',
     interpretation: 'Truyền thống xem là tự cản trở mình, mâu thuẫn nội tại.',
-    source: UNVERIFIED, evidence: 'variant', school: 'Một số phái không dùng tự hình hoặc giới hạn bộ chi áp dụng.',
+    source: from('rel.tuhinh', '《三命通會》 quyển 2'), evidence: 'variant', school: 'Một số phái không dùng tự hình hoặc giới hạn bộ chi áp dụng.',
   },
   hai: {
     kind: 'hai', name: 'Lục hại', han: '六害', scope: 'chi',
     definition: 'Sáu cặp Địa chi "hại" nhau: cản trở gián tiếp, bất hòa ngầm.',
     calculation: 'Tý–Mùi, Sửu–Ngọ, Dần–Tỵ, Mão–Thìn, Thân–Hợi, Dậu–Tuất (mỗi cặp là chi bị chi hợp của đối phương "xung" mất).',
     interpretation: 'Truyền thống xem là gây hại gián tiếp, thường nhẹ hơn xung.',
-    source: UNVERIFIED, evidence: 'convention', school: 'Còn gọi là lục xuyên (六穿).',
+    source: from('rel.hai', '《三命通會》 quyển 2; 《協紀辨方書》 quyển 6'), evidence: 'convention', school: 'Còn gọi là lục xuyên (六穿).',
   },
   pha: {
     kind: 'pha', name: 'Lục phá', han: '六破', scope: 'chi',
     definition: 'Sáu cặp Địa chi "phá" nhau: làm hao tổn, đổ vỡ điều đã có.',
     calculation: 'Tý–Dậu, Sửu–Thìn, Dần–Hợi, Mão–Ngọ, Tỵ–Thân, Mùi–Tuất.',
     interpretation: 'Truyền thống xem là làm tan vỡ kết nối. Có cặp vừa hợp vừa phá (Dần–Hợi, Tỵ–Thân) nên cần xét theo ngữ cảnh.',
-    source: UNVERIFIED, evidence: 'convention', school: 'Mức quan trọng của "phá" thấp hơn xung/hình ở đa số phái.',
+    source: from('rel.pha', '《協紀辨方書》 quyển 4'), evidence: 'convention', school: 'Mức quan trọng của "phá" thấp hơn xung/hình ở đa số phái.',
   },
   canhop: {
     kind: 'canhop', name: 'Thiên can ngũ hợp', han: '天干五合', scope: 'can',
     definition: 'Năm cặp Thiên can hợp nhau, có hành "hóa" kèm theo.',
     calculation: 'Giáp–Kỷ (Thổ), Ất–Canh (Kim), Bính–Tân (Thủy), Đinh–Nhâm (Mộc), Mậu–Quý (Hỏa).',
     interpretation: 'Truyền thống xem là gắn kết; "hóa" chỉ thành khi hội đủ điều kiện về tháng và các can chi xung quanh.',
-    source: UNVERIFIED, evidence: 'convention', school: 'Điều kiện "hóa thành" khác nhau giữa các phái.',
+    source: from('rel.canhop', '《協紀辨方書》 quyển 1'), evidence: 'convention', school: 'Điều kiện "hóa thành" khác nhau giữa các phái.',
   },
   canxung: {
     kind: 'canxung', name: 'Thiên can tương xung', han: '天干相沖', scope: 'can',
     definition: 'Bốn cặp Thiên can đối nhau (cách 6 vị trí, cùng hành tương khắc).',
     calculation: 'Giáp–Canh, Ất–Tân, Bính–Nhâm, Đinh–Quý. Mậu, Kỷ không có can xung.',
     interpretation: 'Truyền thống xem là đối kháng giữa hai can.',
-    source: UNVERIFIED, evidence: 'convention', school: 'Một số sách gọi các cặp này là "tương khắc" thay vì "xung".',
+    source: from('rel.canxung', '《五行大義》 quyển 2'), evidence: 'convention', school: 'Một số sách gọi các cặp này là "tương khắc" thay vì "xung".',
   },
 };
 
@@ -151,7 +153,7 @@ export const INSTANCES: RelationInstance[] = [
   { kind: 'tamhoi', members: ch(2, 3, 4), result: 'Mộc (phương Đông, mùa Xuân)' }, { kind: 'tamhoi', members: ch(5, 6, 7), result: 'Hỏa (phương Nam, mùa Hạ)' },
   { kind: 'tamhoi', members: ch(8, 9, 10), result: 'Kim (phương Tây, mùa Thu)' }, { kind: 'tamhoi', members: ch(11, 0, 1), result: 'Thủy (phương Bắc, mùa Đông)' },
   ...[0, 1, 2, 3, 4, 5].map((i) => ({ kind: 'xung' as const, members: ch(i, i + 6) })),
-  { kind: 'hinh', members: ch(2, 5, 8), label: 'Vô ân chi hình' }, { kind: 'hinh', members: ch(1, 10, 7), label: 'Trì thế chi hình' },
+  { kind: 'hinh', members: ch(2, 5, 8), label: 'Vô ân chi hình' }, { kind: 'hinh', members: ch(1, 10, 7), label: 'Thị thế chi hình' },
   { kind: 'hinh', members: ch(0, 3), label: 'Vô lễ chi hình' },
   ...[4, 6, 9, 11].map((i) => ({ kind: 'tuhinh' as const, members: ch(i, i) })),
   ...[[0, 7], [1, 6], [2, 5], [3, 4], [8, 11], [9, 10]].map(([a, b]) => ({ kind: 'hai' as const, members: ch(a, b) })),

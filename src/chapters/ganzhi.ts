@@ -1,4 +1,5 @@
 import { parseCivil } from '../calendar/jdn';
+import { basis } from '../cite';
 import * as THREE from 'three';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
@@ -95,10 +96,10 @@ export class GanZhi extends Chapter {
 
     // panel
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Mười <b>Thiên can</b> và mười hai <b>Địa chi</b> ghép từng cặp cùng âm dương, quay vòng thành <b>Lục thập Hoa giáp</b> — 60 tổ hợp, vì bội chung nhỏ nhất của 10 và 12 là 60.</p>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Dịch xem sự biến qua quẻ; lịch pháp đếm sự biến qua thời gian. Mười <b>Thiên can</b> và mười hai <b>Địa chi</b> ghép từng cặp cùng âm dương, quay vòng thành <b>Lục thập Hoa giáp</b>: 60 tổ hợp, vì 60 là bội chung nhỏ nhất của 10 và 12.</p>${basis('ganzhi.sixty')}`);
     this.bar = dateBar(app.date, () => this.refresh());
     p.append(this.bar.root, this.pillarBox, this.detail);
-    p.insertAdjacentHTML('beforeend', '<h3>Chọn tay Can và Chi</h3><p class="hint">Bấm một Can (vòng trong), một Chi (vòng giữa) hoặc một ô của vòng 60 trên cảnh 3D. Can và Chi khác âm dương thì không tạo thành tổ hợp hợp lệ.</p>');
+    p.insertAdjacentHTML('beforeend', '<h3>Tự chọn Can và Chi</h3><p class="hint">Bấm một Can (vòng trong), một Chi (vòng giữa) hoặc một ô của vòng 60 trên cảnh 3D. Can và Chi khác âm dương thì không tạo thành tổ hợp hợp lệ.</p>');
     const nav = el('div', 'row');
     nav.append(btn('‹ Cặp trước', () => this.step(-1), 'sm'), btn('Cặp sau ›', () => this.step(1), 'sm'));
     p.append(nav, el('h3', '', 'Cách tính'), this.calc);
@@ -129,7 +130,7 @@ export class GanZhi extends Chapter {
       <li><b>Năm</b> (đổi tại Lập xuân, ${v.baziYear}): idx = (${v.baziYear} − 4) mod 60 = ${v.year.idx60} → ${pillarName(v.year)}.</li>
       <li><b>Tháng</b>: tiết khí đang hiệu lực là <i>${lx.def.vi}</i> (${fmtDate(lx.vn)} ${fmtTime(lx.vn)}) → Chi ${BRANCHES[v.month_.branch].name}. Can = ((Can năm mod 5) × 2 + 2 + (Chi tháng − 2)) mod 10 = ${v.month.stem.idx} → ${pillarName(v.month)}.</li>
       ${v.hour ? `<li><b>Giờ</b>: Chi giờ = ${v.hour.branch.idx} (${v.hour.branch.name}). Can = ((Can ngày${this.app.date.h === 23 ? ' + 1' : ''} mod 5) × 2 + Chi giờ) mod 10 = ${v.hour.stem.idx} → ${pillarName(v.hour)}.${this.app.date.h === 23 ? ' (23h là giờ Tý đầu của ngày hôm sau theo vòng 60 nên Can tính theo ngày kế.)' : ''}</li>` : ''}</ol>
-      <p class="hint">Ngày dân sự đổi lúc nửa đêm giờ Việt Nam (${d.d}/${d.m}/${d.y}). Năm đổi theo Lập xuân (tính thiên văn), không theo Tết âm lịch. Các dị bản (giờ Tý 23h, năm âm lịch) xem ở chương Lịch.</p>`;
+      <p class="hint">Ngày dân sự đổi lúc nửa đêm giờ Việt Nam (${d.d}/${d.m}/${d.y}). Năm đổi theo Lập xuân (tính thiên văn), không theo Tết âm lịch. Các dị bản (giờ Tý 23h, năm âm lịch) xem ở chương Lịch.</p>${basis('ganzhi.wuhu', 'ganzhi.wushu')}`;
   }
 
   private step(dir: number): void {
@@ -173,7 +174,7 @@ export class GanZhi extends Chapter {
       const rem10 = pil.idx60 % 10, rem12 = pil.idx60 % 12;
       html += `<dt>Số học</dt><dd>${pil.idx60} ≡ ${rem10} (mod 10), ≡ ${rem12} (mod 12)</dd>`;
     }
-    html += '</dl></div>';
+    html += `</dl>${b ? basis('ganzhi.animals') : ''}</div>`;
     this.detail.innerHTML = html;
   }
 

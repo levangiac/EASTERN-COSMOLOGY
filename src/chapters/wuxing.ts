@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { basis } from '../cite';
 import { Chapter, type App } from './chapter';
 import type { Stage } from '../core/stage';
 import { GlyphField } from '../core/glyphfield';
@@ -86,7 +87,7 @@ export class WuXing extends Chapter {
 
   private buildPanel(): void {
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Ngũ hành là năm trạng thái vận động. Trong Dịch số, nó dùng để xét quan hệ giữa các quẻ đơn: <b>sinh</b> là giúp, <b>khắc</b> là chế ngự.</p>`);
+    p.insertAdjacentHTML('beforeend', `<p class="lead">Mỗi quẻ đơn thuộc một trong <b>ngũ hành</b>, năm trạng thái vận động. Nhờ đó hai quẻ có thể nâng nhau hoặc kìm nhau: <b>sinh</b> là giúp, <b>khắc</b> là chế ngự.</p>${basis('wuxing.def')}`);
     const row = el('div', 'row');
     row.append(
       seg([{ id: 'both', label: 'Cả hai' }, { id: 'sinh', label: 'Tương sinh' }, { id: 'khac', label: 'Tương khắc' }], 'both', (v) => { this.show = v as Show; this.applyEdgeStyle(); }).root,
@@ -95,13 +96,14 @@ export class WuXing extends Chapter {
     p.append(row);
     p.insertAdjacentHTML('beforeend', `<p><span class="good">●</span> <b>Tương sinh</b>: Mộc sinh Hỏa, Hỏa sinh Thổ, Thổ sinh Kim, Kim sinh Thủy, Thủy sinh Mộc.<br>
       <span class="bad">●</span> <b>Tương khắc</b>: Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim, Kim khắc Mộc.<br>
-      <b>Tỷ hòa</b>: cùng một hành.</p>`);
+      <b>Tỷ hòa</b>: cùng một hành.</p>${basis('wuxing.sheng', 'wuxing.ke', 'wuxing.tyhoa')}`);
     p.append(this.info);
     p.insertAdjacentHTML('beforeend', '<h3>Bảng đối chiếu</h3>');
     p.append(this.table);
     this.renderTable();
+    p.insertAdjacentHTML('beforeend', basis('wuxing.season', 'bagua.hanh'));
 
-    p.insertAdjacentHTML('beforeend', '<h3>Xét hai quẻ</h3><p class="hint">Khi xét hai quẻ A và B có năm quan hệ: A sinh B, B sinh A, A khắc B, B khắc A, A và B tỷ hòa.</p>');
+    p.insertAdjacentHTML('beforeend', '<h3>Xét hai quẻ</h3><p class="hint">Đặt hai quẻ A và B cạnh nhau, giữa chúng là một trong năm quan hệ: A sinh B, B sinh A, A khắc B, B khắc A, hoặc hai bên tỷ hòa.</p>');
     const mk = (init: number) => {
       const s = el('select');
       TRIGRAMS.forEach((t) => s.append(new Option(`${t.sym} ${t.name} (${ELEMENTS[t.hanh].name})`, String(t.idx))));
