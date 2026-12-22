@@ -52,7 +52,7 @@ Mở thẳng một lá số: `/?b=1990-05-15&h=10&g=nam&p=quanloc#tuvi` (`b` ng�
 
 ## Căn cứ hiển thị
 
-Lời trình bày như kiến thức cổ đi kèm khối “Căn cứ (n)” (sách, vị trí, nguyên văn chữ Hán); lời do ứng dụng soạn hoặc quy ước dân gian chưa dẫn được sách thì ghi rõ. Trích dẫn ở `src/sources.ts` (Tử Vi: `src/calendar/tuvi-sources.ts`); sửa trích dẫn thì phải dò lại nguồn. Kết quả soát, các thay đổi và phần còn thiếu: [docs/doi-chieu-noi-dung.md](docs/doi-chieu-noi-dung.md).
+Lời trình bày như kiến thức cổ đi kèm khối “Căn cứ (n)” (sách, vị trí, nguyên văn chữ Hán kèm nghĩa tiếng Việt); lời do ứng dụng soạn hoặc quy ước dân gian chưa dẫn được sách thì ghi rõ. Trích dẫn ở `src/sources.ts` (Tử Vi: `src/calendar/tuvi-sources.ts`); sửa trích dẫn thì phải dò lại nguồn. Nghĩa tiếng Việt ở `src/quote-vi.ts` là do ứng dụng dịch, chưa đối chiếu với bản dịch in; `tests/quote.test.ts` kiểm tra câu nào cũng có nghĩa. Nhãn và tiêu đề trên giao diện chỉ dùng tiếng Việt; chữ Hán còn lại ở nguyên văn và ghi chú về chữ chép sai. Kết quả soát, các thay đổi và phần còn thiếu: [docs/doi-chieu-noi-dung.md](docs/doi-chieu-noi-dung.md).
 
 ## Cấu trúc mã
 
@@ -60,6 +60,7 @@ Lời trình bày như kiến thức cổ đi kèm khối “Căn cứ (n)” (s
 src/
   data.ts          bảng dữ liệu chép từ tài liệu (quẻ đơn, bảng 64 quẻ, tiêu tức, tâm pháp…)
   sources.ts       trích dẫn và danh sách sách dẫn của 13 chương; cite.ts vẽ khối “Căn cứ”
+  quote-vi.ts      nghĩa tiếng Việt của từng câu trích chữ Hán
   logic.ts         quy tắc thuần hàm: biến/thác/tổng/hỗ/giao, bát cung, ngũ hành, Mai Hoa, Chu Hi
   lunar.ts         đổi ngày dương → âm lịch (Intl)
   kinh/            lời Kinh 64 quẻ: han.ts (nguyên văn, sinh tự động), viet.ts (dịch nghĩa), song.ts (ứng dụng đời sống), index.ts (tra theo quy tắc Chu Hi)
@@ -71,6 +72,7 @@ src/
 tests/logic.test.ts      kiểm chứng bảng 64 quẻ bằng chính quy tắc “二二相耦，非覆即變”, các ví dụ trong tài liệu
 tests/calendar.test.ts   lịch pháp với dữ liệu tham chiếu độc lập
 tests/kinh.test.ts       lời Kinh: đầu hào khớp bảng 64 quẻ, đủ lời cho 4 096 kết quả gieo
+tests/quote.test.ts      câu trích chữ Hán nào cũng có nghĩa tiếng Việt, không thừa
 tests/tuvi.test.ts       lá số Tử Vi: bảng đồng cung kinh điển, nạp âm, Cục, Mệnh/Thân, Đại hạn…
 ```
 

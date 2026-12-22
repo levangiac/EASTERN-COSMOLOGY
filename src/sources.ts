@@ -8,53 +8,54 @@ export type Cite = readonly [work: WorkId, at: string, quote: string];
 export interface Claim { cites?: readonly Cite[]; note?: string }
 
 const ws = (title: string, page: string): Work => ({ title, url: `https://zh.wikisource.org/wiki/${page.replace(/ /g, '_')}` });
-const sk = (title: string, juan: string): Work => ws(`《${title}》 ${juan}`, `${title} (四庫全書本)/${juan}`);
+/** Sách Tứ khố: `title` là tên tiếng Việt để hiện, `page` + `juan` là đường dẫn trên Wikisource. */
+const sk = (title: string, page: string, juan: string): Work => ws(title, `${page} (四庫全書本)/${juan}`);
 
 export const WORKS = {
-  xici1: ws('《周易》繫辭上', '周易/繫辭上'),
-  xici2: ws('《周易》繫辭下', '周易/繫辭下'),
-  shuogua: ws('《周易》說卦', '周易/說卦'),
-  wenyan: ws('《周易》文言', '周易/文言'),
-  meng: ws('《周易》蒙卦', '周易/蒙'),
-  benyi1: sk('周易本義', '卷1'),
-  benyi2: sk('周易本義', '卷2'),
-  benyi3: sk('周易本義', '卷3'),
-  benyi4: sk('周易本義', '卷4'),
-  guage: sk('周易本義', '卦歌'),
-  qimeng1: sk('易學啟蒙通釋', '卷上'),
-  qimeng2: sk('易學啟蒙通釋', '卷下'),
-  taijitu: ws('周敦頤《太極圖說》', '太極圖說'),
-  yulei: ws('《朱子語類》 卷94', '朱子語類/卷094'),
-  zhengyi: ws('孔穎達《周易正義》序卦疏', '周易正義/序卦'),
-  lai0: sk('周易集註', '卷首上'),
-  lai1: sk('周易集註', '卷01'),
-  wbMing: ws('王弼《周易略例》明爻通變', '周易略例/明爻通變'),
-  wbGua: ws('王弼《周易略例》明卦適變通爻', '周易略例/明卦適變通爻'),
-  wbBian: ws('王弼《周易略例》辯位', '周易略例/辯位'),
-  qzd: sk('周易乾鑿度', '卷上'),
-  jingshi: sk('京氏易傳', '卷下'),
-  yili: ws('賈公彥《儀禮注疏》 卷1', '儀禮註疏_(底本不詳)/卷一'),
-  zengshan: ws('《增刪卜易》', '增刪卜易/2'),
-  meihua: ws('《梅花易數》 卷1', '梅花易數/卷一'),
-  huainan: ws('《淮南子》天文訓', '淮南子/天文訓'),
-  baihu: ws('《白虎通》 卷3 五行', '白虎通/卷03'),
-  wuxingdayi1: ws('蕭吉《五行大義》 卷1', '五行大義/1'),
-  wuxingdayi2: ws('蕭吉《五行大義》 卷2', '五行大義/2'),
-  sanming1: sk('三命通會', '卷01'),
-  sanming2: sk('三命通會', '卷02'),
-  sanming3: sk('三命通會', '卷03'),
-  xieji1: sk('欽定協紀辨方書', '卷01'),
-  xieji4: sk('欽定協紀辨方書', '卷04'),
-  xieji6: sk('欽定協紀辨方書', '卷06'),
-  xieji7: sk('欽定協紀辨方書', '卷07'),
-  xieji10: sk('欽定協紀辨方書', '卷10'),
-  xieji11: sk('欽定協紀辨方書', '卷11'),
-  xieji35: sk('欽定協紀辨方書', '卷35'),
-  xieji36: sk('欽定協紀辨方書', '卷36'),
-  hanshu: ws('《漢書》律曆志', '漢書/卷021'),
-  jijie: ws('《月令七十二候集解》 (đề tên Ngô Trừng, đời Nguyên)', '月令七十二候集解'),
-  lunyu: ws('《論語》子罕', '論語/子罕第九'),
-  xunzi: ws('《荀子》大略', '荀子/大略篇'),
+  xici1: ws('Kinh Dịch, Hệ từ thượng', '周易/繫辭上'),
+  xici2: ws('Kinh Dịch, Hệ từ hạ', '周易/繫辭下'),
+  shuogua: ws('Kinh Dịch, Thuyết quái', '周易/說卦'),
+  wenyan: ws('Kinh Dịch, Văn ngôn', '周易/文言'),
+  meng: ws('Kinh Dịch, quẻ Mông', '周易/蒙'),
+  benyi1: sk('Chu Dịch bản nghĩa, quyển 1', '周易本義', '卷1'),
+  benyi2: sk('Chu Dịch bản nghĩa, quyển 2', '周易本義', '卷2'),
+  benyi3: sk('Chu Dịch bản nghĩa, quyển 3', '周易本義', '卷3'),
+  benyi4: sk('Chu Dịch bản nghĩa, quyển 4', '周易本義', '卷4'),
+  guage: sk('Chu Dịch bản nghĩa, bài ca các quẻ', '周易本義', '卦歌'),
+  qimeng1: sk('Dịch học khải mông thông thích, quyển thượng', '易學啟蒙通釋', '卷上'),
+  qimeng2: sk('Dịch học khải mông thông thích, quyển hạ', '易學啟蒙通釋', '卷下'),
+  taijitu: ws('Chu Đôn Di, Thái cực đồ thuyết', '太極圖說'),
+  yulei: ws('Chu Tử ngữ loại, quyển 94', '朱子語類/卷094'),
+  zhengyi: ws('Khổng Dĩnh Đạt, Chu Dịch chính nghĩa, sớ Tự quái', '周易正義/序卦'),
+  lai0: sk('Chu Dịch tập chú, quyển đầu (thượng)', '周易集註', '卷首上'),
+  lai1: sk('Chu Dịch tập chú, quyển 1', '周易集註', '卷01'),
+  wbMing: ws('Vương Bật, Chu Dịch lược lệ: Minh hào thông biến', '周易略例/明爻通變'),
+  wbGua: ws('Vương Bật, Chu Dịch lược lệ: Minh quái thích biến thông hào', '周易略例/明卦適變通爻'),
+  wbBian: ws('Vương Bật, Chu Dịch lược lệ: Biện vị', '周易略例/辯位'),
+  qzd: sk('Chu Dịch càn tạc độ, quyển thượng', '周易乾鑿度', '卷上'),
+  jingshi: sk('Kinh thị Dịch truyện, quyển hạ', '京氏易傳', '卷下'),
+  yili: ws('Giả Công Ngạn, Nghi lễ chú sớ, quyển 1', '儀禮註疏_(底本不詳)/卷一'),
+  zengshan: ws('Tăng san bốc dịch', '增刪卜易/2'),
+  meihua: ws('Mai Hoa Dịch số, quyển 1', '梅花易數/卷一'),
+  huainan: ws('Hoài Nam Tử, Thiên văn huấn', '淮南子/天文訓'),
+  baihu: ws('Bạch Hổ thông, quyển 3: Ngũ hành', '白虎通/卷03'),
+  wuxingdayi1: ws('Tiêu Cát, Ngũ hành đại nghĩa, quyển 1', '五行大義/1'),
+  wuxingdayi2: ws('Tiêu Cát, Ngũ hành đại nghĩa, quyển 2', '五行大義/2'),
+  sanming1: sk('Tam mệnh thông hội, quyển 1', '三命通會', '卷01'),
+  sanming2: sk('Tam mệnh thông hội, quyển 2', '三命通會', '卷02'),
+  sanming3: sk('Tam mệnh thông hội, quyển 3', '三命通會', '卷03'),
+  xieji1: sk('Hiệp kỷ biện phương thư, quyển 1', '欽定協紀辨方書', '卷01'),
+  xieji4: sk('Hiệp kỷ biện phương thư, quyển 4', '欽定協紀辨方書', '卷04'),
+  xieji6: sk('Hiệp kỷ biện phương thư, quyển 6', '欽定協紀辨方書', '卷06'),
+  xieji7: sk('Hiệp kỷ biện phương thư, quyển 7', '欽定協紀辨方書', '卷07'),
+  xieji10: sk('Hiệp kỷ biện phương thư, quyển 10', '欽定協紀辨方書', '卷10'),
+  xieji11: sk('Hiệp kỷ biện phương thư, quyển 11', '欽定協紀辨方書', '卷11'),
+  xieji35: sk('Hiệp kỷ biện phương thư, quyển 35', '欽定協紀辨方書', '卷35'),
+  xieji36: sk('Hiệp kỷ biện phương thư, quyển 36', '欽定協紀辨方書', '卷36'),
+  hanshu: ws('Hán thư, Luật lịch chí', '漢書/卷021'),
+  jijie: ws('Nguyệt lệnh thất thập nhị hậu tập giải (đề tên Ngô Trừng, đời Nguyên)', '月令七十二候集解'),
+  lunyu: ws('Luận ngữ, thiên Tử Hãn', '論語/子罕第九'),
+  xunzi: ws('Tuân Tử, thiên Đại lược', '荀子/大略篇'),
   nq28: { title: 'Nghị quyết 28/2026/QH16', lang: 'vi', url: 'https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-quyet-so-28-2026-qh16-ve-phat-trien-van-hoa-viet-nam-119260508142130402.htm' },
 } satisfies Record<string, Work>;
 export type WorkId = keyof typeof WORKS;
@@ -68,21 +69,21 @@ const claims = {
       ['yulei', 'lời Chu Hy', '「無極而太極」，只是說無形而有理'],
       ['yulei', 'lời Chu Hy', '「無極而太極」，不是太極之外別有無極，無中自有此理'],
     ],
-    note: 'Kinh truyện 《周易》 chỉ nói Thái cực; “Vô cực” là chữ của Chu Đôn Di (Tống). Bản Thái cực đồ thuyết trên Wikisource chép 「自無極而為太極」, bản Chu Hy dùng chép 「無極而太極」: hai cách chép dẫn tới hai cách hiểu (có trước – sau, hoặc chỉ là hai cách nói về một thể). Lời ở thẻ Vô cực viết theo cách giảng của Chu Hy.',
+    note: 'Kinh truyện Chu Dịch chỉ nói Thái cực; “Vô cực” là chữ của Chu Đôn Di (Tống). Bản Thái cực đồ thuyết trên Wikisource chép “từ Vô cực mà thành Thái cực”, bản Chu Hy dùng chép “Vô cực mà Thái cực”: hai cách chép dẫn tới hai cách hiểu (có trước – sau, hoặc chỉ là hai cách nói về một thể). Lời ở thẻ Vô cực viết theo cách giảng của Chu Hy.',
   },
   'taiji.liangyi': {
     cites: [
       ['shuogua', 'ch. 2', '立天之道，曰陰與陽；立地之道，曰柔與剛'],
       ['benyi3', 'chú Hệ từ thượng', '始於一畫以分陰陽；四象者，次為二畫以分太少；八卦者，次為三畫'],
     ],
-    note: 'Câu chú giải trên nói về 兩儀 (bản điện tử chép nhầm thành 雨儀). Hình đĩa âm dương “hai con cá” không có trong kinh truyện; ứng dụng dùng làm hình minh họa. Việc chia đôi tiếp đến 64 quẻ là phép của Thiệu Ung.',
+    note: 'Câu chú giải trên nói về Lưỡng nghi (bản điện tử chép nhầm chữ “lưỡng” 兩 thành chữ “vũ” 雨). Hình đĩa âm dương “hai con cá” không có trong kinh truyện; ứng dụng dùng làm hình minh họa. Việc chia đôi tiếp đến 64 quẻ là phép của Thiệu Ung.',
   },
   'genesis.split': {
     cites: [
       ['xici1', 'ch. 11', '易有太極，是生兩儀，兩儀生四象，四象生八卦'],
       ['qimeng1', 'dẫn Thiệu Ung', '一分為二，二分為四，四分為八，八分為十六，十六分為三十二，三十二分為六十四'],
     ],
-    note: 'Cách chia đôi liên tiếp tới 64 là của Thiệu Ung và Chu Hy (Tống). Kinh văn chỉ nói tới Bát quái; Lai Tri Đức (Minh, 《周易集註》) phản bác, cho rằng 64 quẻ thành do chồng 8 quẻ lên 8 quẻ.',
+    note: 'Cách chia đôi liên tiếp tới 64 là của Thiệu Ung và Chu Hy (Tống). Kinh văn chỉ nói tới Bát quái; Lai Tri Đức (đời Minh, sách Chu Dịch tập chú) phản bác, cho rằng 64 quẻ thành do chồng 8 quẻ lên 8 quẻ.',
   },
   'genesis.bottomUp': {
     cites: [['qzd', 'quyển thượng', '易氣從下生'], ['lai1', 'quẻ Càn', '凡畫卦者，自下而上，故謂下爻爲初']],
@@ -94,7 +95,7 @@ const claims = {
       ['xici1', 'ch. 11', '闔戶謂之坤，闢戶謂之乾'],
       ['xici1', 'ch. 2', '剛柔者，晝夜之象也'],
     ],
-    note: 'Bốn cặp động–tĩnh, sáng–tối, cứng–mềm, mở–đóng lấy từ các câu trên; chữ “tỏa ra / thu vào” là cách diễn của ứng dụng cho 闢 (mở) / 闔 (đóng).',
+    note: 'Bốn cặp động–tĩnh, sáng–tối, cứng–mềm, mở–đóng lấy từ các câu trên; chữ “tỏa ra / thu vào” là cách diễn của ứng dụng cho hai chữ “tịch” (mở) và “hạp” (đóng).',
   },
 
   // ---------- Bát quái ----------
@@ -116,10 +117,10 @@ const claims = {
   },
   'bagua.luoshu': {
     cites: [
-      ['wuxingdayi1', 'dẫn 黃帝九宮經', '戴九。履一。左三。右七。二四爲肩。六八爲足'],
+      ['wuxingdayi1', 'dẫn Hoàng Đế cửu cung kinh', '戴九。履一。左三。右七。二四爲肩。六八爲足'],
       ['wuxingdayi1', 'cùng đoạn', '坎一。坤二。震三。巽四。中宮五。乾六。兌七。艮八。離九'],
     ],
-    note: 'Tên “Lạc thư” cho đồ 9 số (và “Hà đồ” cho đồ 10 số) theo Thiệu Ung, Chu Hy; Lưu Mục gọi ngược lại (《易學啟蒙》 có bàn).',
+    note: 'Tên “Lạc thư” cho đồ 9 số (và “Hà đồ” cho đồ 10 số) theo Thiệu Ung, Chu Hy; Lưu Mục gọi ngược lại (sách Dịch học khải mông có bàn).',
   },
   'bagua.qualities': {
     cites: [
@@ -129,21 +130,21 @@ const claims = {
     ],
   },
   'bagua.hanh': {
-    cites: [['meihua', 'mục 八宮所屬五行', '乾、兌，金；坤、艮，土；震、巽，木；坎，水；離，火']],
-    note: 'Gán hành cho quẻ không có trong Thập dực; 《梅花易數》 đề tên Thiệu Ung nhưng là sách đời sau.',
+    cites: [['meihua', 'mục Ngũ hành của tám cung', '乾、兌，金；坤、艮，土；震、巽，木；坎，水；離，火']],
+    note: 'Gán hành cho quẻ không có trong Thập dực; Mai Hoa Dịch số đề tên Thiệu Ung nhưng là sách đời sau.',
   },
-  'bagua.mnemonic': { cites: [['guage', '八卦取象歌', '乾三連，坤六斷，震仰盂，艮覆盌，離中虛，坎中滿，兌上缺，巽下斷']] },
+  'bagua.mnemonic': { cites: [['guage', 'bài ca lấy tượng tám quẻ', '乾三連，坤六斷，震仰盂，艮覆盌，離中虛，坎中滿，兌上缺，巽下斷']] },
 
   // ---------- Ngũ hành ----------
   'wuxing.def': { cites: [['baihu', 'mở đầu', '言行者，欲言為天行氣之義也']] },
-  'wuxing.sheng': { cites: [['huainan', 'phần can chi', '水生木，木生火，火生土，土生金，金生水'], ['baihu', 'mục 五行', '木生火，火生土，土生金，金生水，水生木']] },
-  'wuxing.ke': { cites: [['wuxingdayi2', 'thiên 論相剋', '木剋土。土剋水。水剋火。火剋金。金剋木'], ['baihu', 'mục 五行', '眾勝寡，故水勝火也']] },
+  'wuxing.sheng': { cites: [['huainan', 'phần can chi', '水生木，木生火，火生土，土生金，金生水'], ['baihu', 'mục Ngũ hành', '木生火，火生土，土生金，金生水，水生木']] },
+  'wuxing.ke': { cites: [['wuxingdayi2', 'thiên Luận tương khắc', '木剋土。土剋水。水剋火。火剋金。金剋木'], ['baihu', 'mục Ngũ hành', '眾勝寡，故水勝火也']] },
   'wuxing.tyhoa': {
-    cites: [['sanming2', 'mục 三刑', '比和為兄弟']],
-    note: '比和 (cùng hành) là thuật ngữ của các sách thuật số (Tử Bình, Mai Hoa), không có trong kinh truyện.',
+    cites: [['sanming2', 'mục Tam hình', '比和為兄弟']],
+    note: '“Tỷ hòa” (cùng hành) là thuật ngữ của các sách thuật số (Tử Bình, Mai Hoa), không có trong kinh truyện.',
   },
   'wuxing.season': {
-    cites: [['huainan', 'phần can chi', '甲乙寅卯，木也；丙丁巳午，火也；戊己四季，土也；庚辛申酉，金也；壬癸亥子，水也'], ['baihu', 'mục 五行', '土王四季，各十八日']],
+    cites: [['huainan', 'phần can chi', '甲乙寅卯，木也；丙丁巳午，火也；戊己四季，土也；庚辛申酉，金也；壬癸亥子，水也'], ['baihu', 'mục Ngũ hành', '土王四季，各十八日']],
   },
 
   // ---------- 64 quẻ ----------
@@ -151,7 +152,7 @@ const claims = {
   'hex.palace': {
     cites: [
       ['jingshi', 'quyển hạ', '一世二世為地易，三世四世為人易，五世六世為天易，游魂歸魂為鬼易'],
-      ['guage', '分宮卦象次序', '乾為天，天風姤，天山遯，天地否，風地觀，山地剥，火地晋，火天大有'],
+      ['guage', 'thứ tự quẻ theo tám cung', '乾為天，天風姤，天山遯，天地否，風地觀，山地剥，火地晋，火天大有'],
     ],
     note: 'Bát cung là phép của Kinh Phòng (Hán), dùng trong bói Lục hào; không phải thứ tự trong kinh văn.',
   },
@@ -201,22 +202,22 @@ const claims = {
   'coin.values': {
     cites: [
       ['shuogua', 'ch. 1', '參天兩地而倚數'],
-      ['yili', 'sớ 士冠禮', '但古用木畫地，今則用錢。以三少為重錢，重錢則九也。三多為交錢，交錢則六也'],
+      ['yili', 'sớ thiên Sĩ quán lễ', '但古用木畫地，今則用錢。以三少為重錢，重錢則九也。三多為交錢，交錢則六也'],
       ['zengshan', 'phép gieo', '三个背'],
     ],
-    note: 'Sớ Nghi lễ chứng rằng đời Đường đã gieo tiền thay cỏ thi và chia 6·7·8·9, nhưng không nói mặt nào là 3. “Ngửa 3, sấp 2” là quy ước của ứng dụng: nhiều nơi tính mặt lưng (背) là 3; hãy tự định một lần rồi giữ nguyên. Đoạn gieo tiền trong bản 《增刪卜易》 trên Wikisource có thể do người chép thêm.',
+    note: 'Sớ Nghi lễ chứng rằng đời Đường đã gieo tiền thay cỏ thi và chia 6·7·8·9, nhưng không nói mặt nào là 3. “Ngửa 3, sấp 2” là quy ước của ứng dụng: nhiều nơi tính mặt lưng là 3; hãy tự định một lần rồi giữ nguyên. Đoạn gieo tiền trong bản Tăng san bốc dịch trên Wikisource có thể do người chép thêm.',
   },
   'chuhi.rules': {
     cites: [
-      ['qimeng2', '考變占', '一爻變，則以本卦變爻辭占'],
-      ['qimeng2', '考變占', '二爻變，則以本卦二變爻辭占，仍以上爻為主'],
-      ['qimeng2', '考變占', '今以例推之當如此'],
-      ['qimeng2', '考變占', '三爻變，則占本卦及之卦之彖辭'],
-      ['qimeng2', '考變占', '四爻變，則以之卦二不變爻占，仍以下爻為主'],
-      ['qimeng2', '考變占', '五爻變，則以之卦不變爻占'],
-      ['qimeng2', '考變占', '六爻變，則乾坤占二用，餘卦占之卦彖辭'],
+      ['qimeng2', 'Khảo biến chiêm (phép xem hào biến)', '一爻變，則以本卦變爻辭占'],
+      ['qimeng2', 'Khảo biến chiêm (phép xem hào biến)', '二爻變，則以本卦二變爻辭占，仍以上爻為主'],
+      ['qimeng2', 'Khảo biến chiêm (phép xem hào biến)', '今以例推之當如此'],
+      ['qimeng2', 'Khảo biến chiêm (phép xem hào biến)', '三爻變，則占本卦及之卦之彖辭'],
+      ['qimeng2', 'Khảo biến chiêm (phép xem hào biến)', '四爻變，則以之卦二不變爻占，仍以下爻為主'],
+      ['qimeng2', 'Khảo biến chiêm (phép xem hào biến)', '五爻變，則以之卦不變爻占'],
+      ['qimeng2', 'Khảo biến chiêm (phép xem hào biến)', '六爻變，則乾坤占二用，餘卦占之卦彖辭'],
     ],
-    note: 'Đây là quy tắc Chu Hy đề xuất trong 《易學啟蒙》. Riêng trường hợp 2 và 4 hào động, sách tự nhận kinh truyện không nói, phải suy theo lệ (「今以例推之當如此」).',
+    note: 'Đây là quy tắc Chu Hy đề xuất trong Dịch học khải mông. Riêng trường hợp 2 và 4 hào động, sách tự nhận kinh truyện không nói, phải suy theo lệ (“nay theo lệ mà suy thì nên như vậy”).',
   },
   'tudoan.terms': {
     cites: [
@@ -224,85 +225,85 @@ const claims = {
       ['xici1', 'ch. 3', '悔吝者，言乎其小疵也。无咎者，善補過也'],
       ['wenyan', 'quẻ Càn', '貞者，事之幹也'],
     ],
-    note: 'Hệ từ định nghĩa 吉, 凶, 悔, 吝, 无咎; Văn ngôn giải 貞. Lời giải 厲, 悔亡 và cách đọc 貞凶 / 貞厲 là của ứng dụng theo các chú giải thông dụng.',
+    note: 'Hệ từ định nghĩa cát, hung, hối, lận, vô cữu; Văn ngôn giải chữ trinh. Lời giải chữ lệ, “hối vong” và cách đọc “trinh hung”, “trinh lệ” là của ứng dụng theo các chú giải thông dụng.',
   },
 
   // ---------- Can Chi ----------
-  'ganzhi.sixty': { cites: [['sanming1', 'mục 論納音', '以十干十二支衍而成六十']] },
-  'ganzhi.wuhu': { cites: [['sanming2', '古歌 (khởi tháng)', '甲巳之年丙作首，乙庚之嵗戊為頭']], note: '“巳” trong câu trên là lỗi chép của 己 (Kỷ) ở bản điện tử.' },
-  'ganzhi.wushu': { cites: [['sanming2', '古歌 (khởi giờ)', '甲巳還加甲，乙庚丙作初']] },
+  'ganzhi.sixty': { cites: [['sanming1', 'mục Luận nạp âm', '以十干十二支衍而成六十']] },
+  'ganzhi.wuhu': { cites: [['sanming2', 'bài ca cổ (khởi tháng)', '甲巳之年丙作首，乙庚之嵗戊為頭']], note: 'Chữ 巳 (Tỵ) trong câu trên là lỗi chép của chữ 己 (Kỷ) ở bản điện tử.' },
+  'ganzhi.wushu': { cites: [['sanming2', 'bài ca cổ (khởi giờ)', '甲巳還加甲，乙庚丙作初']] },
   'ganzhi.animals': {
-    cites: [['sanming2', 'dẫn 王充《論衡》', '寅木也，其禽虎'], ['sanming2', 'cùng đoạn', '卯兔也']],
-    note: 'Sách Trung Hoa ghi 卯 là thỏ (兔); Việt Nam đổi thành mèo.',
+    cites: [['sanming2', 'dẫn Luận hành của Vương Sung', '寅木也，其禽虎'], ['sanming2', 'cùng đoạn', '卯兔也']],
+    note: 'Sách Trung Hoa ghi Mão là thỏ; Việt Nam đổi thành mèo.',
   },
 
   // ---------- Quan hệ ----------
   'rel.hop': {
-    cites: [['xieji1', '六合', '子與丑合，寅與亥合，卯與戌合，辰與酉合，巳與申合，午與未合']],
+    cites: [['xieji1', 'Lục hợp', '子與丑合，寅與亥合，卯與戌合，辰與酉合，巳與申合，午與未合']],
     note: 'Hành “hóa” của mỗi cặp không nằm trong câu trên.',
   },
   'rel.tamhop': {
-    cites: [['xieji1', '三合, dẫn 考原', '水生於申，旺於子，墓於辰，故申子辰合水局也'], ['xieji1', '三合', '申子辰合水局，亥卯未合木局，寅午戌合火局，己酉丑合金局']],
-    note: '“己酉丑” trong câu trên là lỗi chép của 巳酉丑.',
+    cites: [['xieji1', 'Tam hợp, dẫn Khảo nguyên', '水生於申，旺於子，墓於辰，故申子辰合水局也'], ['xieji1', 'Tam hợp', '申子辰合水局，亥卯未合木局，寅午戌合火局，己酉丑合金局']],
+    note: '“Kỷ Dậu Sửu” (己酉丑) trong câu nguyên văn trên là lỗi chép của “Tỵ Dậu Sửu” (巳酉丑).',
   },
   'rel.tamhoi': {
-    cites: [['sanming3', 'mục 孤辰寡宿', '寅卯辰屬東方木位'], ['sanming3', 'cùng đoạn', '巳午未南方火位'], ['sanming3', 'cùng đoạn', '申酉戌屬西方金位'], ['sanming3', 'cùng đoạn', '亥子丑屬北方水位']],
+    cites: [['sanming3', 'mục Cô thần, Quả tú', '寅卯辰屬東方木位'], ['sanming3', 'cùng đoạn', '巳午未南方火位'], ['sanming3', 'cùng đoạn', '申酉戌屬西方金位'], ['sanming3', 'cùng đoạn', '亥子丑屬北方水位']],
   },
-  'rel.xung': { cites: [['wuxingdayi2', '第十三論衝破', '子午衝破。丑未衝破。寅申衝破。卯酉衝破。辰戌衝破。巳亥衝破']] },
+  'rel.xung': { cites: [['wuxingdayi2', 'thiên 13: Luận xung phá', '子午衝破。丑未衝破。寅申衝破。卯酉衝破。辰戌衝破。巳亥衝破']] },
   'rel.hinh': {
-    cites: [['sanming2', '論三刑', '寅逆至巳，巳逆至申，極十數而為無恩之刑'], ['sanming2', '論三刑', '丑順至戍，戍順至未，極十數而為恃勢之刑'], ['sanming2', '論三刑', '故數自卯順至子，子逆至卯，極十數而為無禮之刑']],
-    note: 'Cùng mục, 《三車一覧》 gán ngược (寅巳申 là “thị thế”, 丑戌未 là “vô ân”). “戍” là lỗi chép của 戌.',
+    cites: [['sanming2', 'Luận tam hình', '寅逆至巳，巳逆至申，極十數而為無恩之刑'], ['sanming2', 'Luận tam hình', '丑順至戍，戍順至未，極十數而為恃勢之刑'], ['sanming2', 'Luận tam hình', '故數自卯順至子，子逆至卯，極十數而為無禮之刑']],
+    note: 'Cùng mục, sách Tam xa nhất lãm gán ngược (Dần–Tỵ–Thân là “thị thế”, Sửu–Tuất–Mùi là “vô ân”). Chữ 戍 (thú) trong nguyên văn là lỗi chép của chữ 戌 (Tuất).',
   },
-  'rel.tuhinh': { cites: [['sanming2', '論三刑', '寅午戍加巳午未，則寅刑巳，午見午自刑']], note: 'Bốn chi tự hình: 辰, 午, 酉, 亥.' },
+  'rel.tuhinh': { cites: [['sanming2', 'Luận tam hình', '寅午戍加巳午未，則寅刑巳，午見午自刑']], note: 'Bốn chi tự hình: Thìn, Ngọ, Dậu, Hợi.' },
   'rel.hai': {
-    cites: [['sanming2', '論六害', '子未相害'], ['sanming2', '論六害', '丑午相害'], ['xieji6', '月害', '衝其所合，是以害也']],
+    cites: [['sanming2', 'Luận lục hại', '子未相害'], ['sanming2', 'Luận lục hại', '丑午相害'], ['xieji6', 'Nguyệt hại', '衝其所合，是以害也']],
   },
-  'rel.pha': { cites: [['xieji4', 'dẫn 洞源經', '對七為衝，隔三為破'], ['xieji4', 'cùng đoạn', '辰破丑而丑衝未，亥破寅而寅衝申']] },
-  'rel.canhop': { cites: [['xieji1', '五合化氣', '甲己化土，乙庚化金，丙辛化水，丁壬化木，戊癸化火']] },
+  'rel.pha': { cites: [['xieji4', 'dẫn Động nguyên kinh', '對七為衝，隔三為破'], ['xieji4', 'cùng đoạn', '辰破丑而丑衝未，亥破寅而寅衝申']] },
+  'rel.canhop': { cites: [['xieji1', 'Ngũ hợp hóa khí', '甲己化土，乙庚化金，丙辛化水，丁壬化木，戊癸化火']] },
   'rel.canxung': {
-    cites: [['wuxingdayi2', '第十三論衝破', '甲庚衝破。乙辛衝破。丙壬衝破。丁癸衝破']],
-    note: 'Cùng đoạn, 《五行大義》 còn kể 戊壬, 甲戌, 乙己; ứng dụng theo cách thông dụng, chỉ lấy bốn cặp.',
+    cites: [['wuxingdayi2', 'thiên 13: Luận xung phá', '甲庚衝破。乙辛衝破。丙壬衝破。丁癸衝破']],
+    note: 'Cùng đoạn, Ngũ hành đại nghĩa còn kể Mậu–Nhâm, Giáp–Mậu, Ất–Kỷ; ứng dụng theo cách thông dụng, chỉ lấy bốn cặp.',
   },
 
   // ---------- Kiến Trừ, lịch ----------
   'truc.rule': {
     cites: [
       ['huainan', 'phần Thái âm', '寅爲建，卯爲除，辰爲滿，巳爲平'],
-      ['xieji4', 'dẫn 曆書', '其法從月建上起建，與斗杓所指相應，如正月建寅，則寅日起建，順行十二辰是也'],
-      ['xieji4', 'dẫn 曆書', '每月交節則疊兩值日'],
+      ['xieji4', 'dẫn Lịch thư', '其法從月建上起建，與斗杓所指相應，如正月建寅，則寅日起建，順行十二辰是也'],
+      ['xieji4', 'dẫn Lịch thư', '每月交節則疊兩值日'],
     ],
   },
   'truc.scope': {
-    note: 'Danh mục “nên / kỵ” lấy từ mục 用事 của 《協紀辨方書》 quyển 11 (lịch quan đời Thanh), chỉ giữ phần nhắc đến Trực (và tên khác của Trực). Sách còn xét hàng chục thần sát khác có thể đảo kết quả, nên đây không phải ngày tốt xấu đầy đủ; cũng không phải kết luận khoa học.',
+    note: 'Danh mục “nên / kỵ” lấy từ mục “Dụng sự” của Hiệp kỷ biện phương thư quyển 11 (lịch quan đời Thanh), chỉ giữ phần nhắc đến Trực (và tên khác của Trực). Sách còn xét hàng chục thần sát khác có thể đảo kết quả, nên đây không phải ngày tốt xấu đầy đủ; cũng không phải kết luận khoa học.',
   },
   'than.ngay': {
     cites: [
-      ['xieji7', '黃道黑道', '寅申青龍起子，卯酉起寅，辰戌起辰，巳亥起午，子午起申，丑未起戌，順行十二辰'],
-      ['xieji7', '黃道黑道', '月起日，則建寅之月子日為青龍，丑日為明堂；日起時，則子日申時起青龍'],
-      ['xieji7', '神樞經', '青龍、明堂、金匱、天德、玉堂、司命，皆月内天黄道之神也'],
+      ['xieji7', 'Hoàng đạo, hắc đạo', '寅申青龍起子，卯酉起寅，辰戌起辰，巳亥起午，子午起申，丑未起戌，順行十二辰'],
+      ['xieji7', 'Hoàng đạo, hắc đạo', '月起日，則建寅之月子日為青龍，丑日為明堂；日起時，則子日申時起青龍'],
+      ['xieji7', 'Thần khu kinh', '青龍、明堂、金匱、天德、玉堂、司命，皆月内天黄道之神也'],
     ],
-    note: 'Chính 《協紀辨方書》 cũng ghi là không rõ vì sao 12 thần này tốt hay xấu.',
+    note: 'Chính Hiệp kỷ biện phương thư cũng ghi là không rõ vì sao 12 thần này tốt hay xấu.',
   },
   'tu28': {
-    cites: [['xieji36', '伏斷日', '二十八宿選擇之法來自西域']],
+    cites: [['xieji36', 'Ngày phục đoạn', '二十八宿選擇之法來自西域']],
     note: 'Phân loại “tú tốt / tú xấu” là bảng lịch Việt thông dụng, chưa dẫn được sách cổ. Vòng 28 ngày được đối chiếu với lịch Việt và hoàng lịch hiện hành.',
   },
-  'napam': { cites: [['sanming1', '論納音', '取納音聲而定之為納音，即甲子乙丑海中金之類是也']] },
+  'napam': { cites: [['sanming1', 'Luận nạp âm', '取納音聲而定之為納音，即甲子乙丑海中金之類是也']] },
   'ky.nguyet': {
     cites: [
-      ['xieji6', '月忌日, dẫn 《齊東野語》', '俗以每月初五、十四、二十三日為月忌，凡事必避之，其說不經'],
+      ['xieji6', 'Ngày nguyệt kỵ, dẫn Tề Đông dã ngữ', '俗以每月初五、十四、二十三日為月忌，凡事必避之，其說不經'],
       ['xieji35', 'mục cưới gả', '凡月忌日不忌嫁娶'],
     ],
   },
   'ky.duongcong': {
     cites: [
-      ['xieji36', '楊公忌', '故正月十三，二月十一，以至七月初一、二十九，而終于十二月十九，凡十三日'],
-      ['xieji36', '楊公忌', '邪説誣民，莫此為甚'],
+      ['xieji36', 'Dương công kỵ', '故正月十三，二月十一，以至七月初一、二十九，而終于十二月十九，凡十三日'],
+      ['xieji36', 'Dương công kỵ', '邪説誣民，莫此為甚'],
     ],
-    note: '《協紀辨方書》 (quan lịch đời Thanh) bác bỏ ngày kỵ này. Nhiều lịch Việt ghi mùng 8 tháng 7; ứng dụng theo mùng 1 của nguyên văn, đúng với phép đếm 28 tú sinh ra danh sách.',
+    note: 'Hiệp kỷ biện phương thư (quan lịch đời Thanh) bác bỏ ngày kỵ này. Nhiều lịch Việt ghi mùng 8 tháng 7; ứng dụng theo mùng 1 của nguyên văn, đúng với phép đếm 28 tú sinh ra danh sách.',
   },
   'ky.tamnuong': { note: 'Tam nương (3, 7, 13, 18, 22, 27): tục kiêng dân gian; chưa dẫn được sách cổ nào.' },
-  'hy.than': { cites: [['xieji7', '喜神, dẫn 考原', '喜神者，見丙也。假令甲巳之干，用五虎元起丙寅，寅為艮，故在艮也']] },
+  'hy.than': { cites: [['xieji7', 'Hỷ thần, dẫn Khảo nguyên', '喜神者，見丙也。假令甲巳之干，用五虎元起丙寅，寅為艮，故在艮也']] },
   'tai.than': { note: 'Hướng Tài thần theo lịch Việt phổ thông; chưa dẫn được sách cổ nào.' },
   'age.xung': { note: 'Danh sách “tuổi xung” là quy tắc suy ra từ các trang lịch Việt (đối chiếu 10 ngày), không thấy sách nào ghi thành lời.' },
   'holiday': {

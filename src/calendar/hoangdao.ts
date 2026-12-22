@@ -12,7 +12,7 @@ export interface Than { vi: string; han: string; good: boolean; alias?: string }
 export const THAN_12: Than[] = [
   { vi: 'Thanh Long', han: '青龍', good: true }, { vi: 'Minh Đường', han: '明堂', good: true },
   { vi: 'Thiên Hình', han: '天刑', good: false }, { vi: 'Chu Tước', han: '朱雀', good: false },
-  { vi: 'Kim Quỹ', han: '金匱', good: true }, { vi: 'Kim Đường', han: '金堂', good: true, alias: 'Bảo Quang 寶光, Thiên Đức 天德' },
+  { vi: 'Kim Quỹ', han: '金匱', good: true }, { vi: 'Kim Đường', han: '金堂', good: true, alias: 'Bảo Quang, Thiên Đức' },
   { vi: 'Bạch Hổ', han: '白虎', good: false }, { vi: 'Ngọc Đường', han: '玉堂', good: true },
   { vi: 'Thiên Lao', han: '天牢', good: false }, { vi: 'Huyền Vũ', han: '玄武', good: false },
   { vi: 'Tư Mệnh', han: '司命', good: true }, { vi: 'Câu Trần', han: '勾陳', good: false },

@@ -87,11 +87,11 @@ export const OFFICERS: Officer[] = BASE.map(([vi, han, summary, quote], idx) => 
 export function officerCites(o: Officer): Cite[] {
   const extra = EXTRA_KY[o.idx];
   return [
-    ['xieji4', `${o.han}, lời án`, o.quote],
-    ...o.nen.map((a): Cite => ['xieji11', `${ACTIVITY_RULES[a].han} 宜`, ACTIVITY_RULES[a].yi]),
-    ...o.ky.filter((a) => a !== extra?.a).map((a): Cite => ['xieji11', `${ACTIVITY_RULES[a].han} 忌`, ACTIVITY_RULES[a].ji]),
-    ...(extra ? [['xieji10', `${o.han}日`, extra.quote] as Cite] : []),
-    ...(o.also ? [['xieji10', `${o.han}日`, o.also.quote] as Cite] : []),
+    ['xieji4', `${o.vi}, lời án`, o.quote],
+    ...o.nen.map((a): Cite => ['xieji11', `${ACTIVITY_RULES[a].vi}, phần nên`, ACTIVITY_RULES[a].yi]),
+    ...o.ky.filter((a) => a !== extra?.a).map((a): Cite => ['xieji11', `${ACTIVITY_RULES[a].vi}, phần kỵ`, ACTIVITY_RULES[a].ji]),
+    ...(extra ? [['xieji10', `ngày ${o.vi}`, extra.quote] as Cite] : []),
+    ...(o.also ? [['xieji10', `ngày ${o.vi}`, o.also.quote] as Cite] : []),
   ];
 }
 

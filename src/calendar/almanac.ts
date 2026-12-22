@@ -115,7 +115,7 @@ export function almanac(inp: AlmanacInput): AlmanacResult {
   const lun = solarToLunarVN(inp.y, inp.m, inp.d);
   const nmWarn = newMoonNearMidnight(jdn);
   if (nmWarn) warnings.push(nmWarn);
-  if (inp.h === 23) warnings.push('Giờ Tý 23h–24h ("Tý muộn", 夜子時): trụ ngày giữ ngày dương hiện tại, Can giờ lấy theo ngày hôm sau (nối tiếp vòng 60). Phái đổi ngày từ 23h thì chuyển cả trụ ngày sang hôm sau.');
+  if (inp.h === 23) warnings.push('Giờ Tý 23h–24h ("Tý muộn"): trụ ngày giữ ngày dương hiện tại, Can giờ lấy theo ngày hôm sau (nối tiếp vòng 60). Phái đổi ngày từ 23h thì chuyển cả trụ ngày sang hôm sau.');
 
   const o = OFFICERS[officer.index];
   const verdict = (a: Activity): 'nen' | 'ky' | 'neutral' => (o.nen.includes(a) ? 'nen' : o.ky.includes(a) ? 'ky' : 'neutral');

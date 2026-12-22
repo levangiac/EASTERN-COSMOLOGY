@@ -63,7 +63,7 @@ export class Mindset extends Chapter {
   private pick(i: number): void {
     this.idx = (i + TAM_PHAP.length) % TAM_PHAP.length;
     const t = TAM_PHAP[this.idx];
-    this.card.innerHTML = `<div class="sub">${this.idx + 1} / ${TAM_PHAP.length}</div><div class="big" style="margin:2px 0 8px"><span style="font-family:var(--han);color:var(--gold)">${t.han}</span> &nbsp;${t.tieu}</div><p style="margin:0">${t.noi}</p>${basis(t.claim)}`;
+    this.card.innerHTML = `<div class="sub">${this.idx + 1} / ${TAM_PHAP.length}</div><div class="big" style="margin:2px 0 8px"><span style="color:var(--gold)">${t.tieu}</span></div><p style="margin:0">${t.noi}</p>${basis(t.claim)}`;
     this.dots.innerHTML = '';
     TAM_PHAP.forEach((x, k) => {
       const b = btn(String(k + 1), () => this.pick(k), `sm${k === this.idx ? ' primary' : ''}`);
@@ -71,7 +71,7 @@ export class Mindset extends Chapter {
       this.dots.append(b);
     });
     this.hero.element.style.opacity = '0';
-    window.setTimeout(() => { this.hero.setHtml(t.han); this.hero.element.style.opacity = '0.92'; }, 260);
+    window.setTimeout(() => { this.hero.setHtml(`<b>${t.nhan}</b>`); this.hero.element.style.opacity = '0.92'; }, 260);
     this.spawnRipple();
   }
 

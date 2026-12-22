@@ -89,7 +89,7 @@ export class Transformations extends Chapter {
     p.append(seg([{ id: 'mark', label: 'Đánh dấu hào động' }, { id: 'flip', label: 'Đổi dương ↔ âm' }], 'mark', (v) => { this.clickMode = v as 'mark' | 'flip'; }).root);
 
     p.insertAdjacentHTML('beforeend', '<h3>Quy tắc biến đổi</h3>');
-    this.opSeg = seg((Object.keys(OPS) as OpId[]).map((k) => ({ id: k, label: `${OPS[k].han} ${OPS[k].label}`, title: OPS[k].hint })), this.op, (v) => this.setOp(v as OpId));
+    this.opSeg = seg((Object.keys(OPS) as OpId[]).map((k) => ({ id: k, label: OPS[k].label, title: OPS[k].hint })), this.op, (v) => this.setOp(v as OpId));
     p.append(this.opSeg.root, this.opHint, this.resultCard);
     p.insertAdjacentHTML('beforeend', basis('op.bien', 'hex.thacTong', 'hex.ho', 'op.giao'));
 
@@ -120,7 +120,7 @@ export class Transformations extends Chapter {
     p.insertAdjacentHTML('beforeend', basis('line.positions'));
     p.insertAdjacentHTML('beforeend', `<p class="hint">Hào dương gọi là <b>cửu</b>, hào âm gọi là <b>lục</b>. Ví dụ hào dương ở vị trí 1 là “sơ cửu”, hào âm ở vị trí 5 là “lục ngũ”.</p>${basis('line.cuuluc')}
       <h3>Tỷ và Thừa</h3>
-      <p class="hint"><b>Tỷ</b>: hai hào kề nhau; khác loại thì thân, cùng loại thì xa. <b>Thừa (承)</b>: âm ở ngay dưới dương, đỡ dương, là thuận. <b>Thừa (乘)</b>: âm ở ngay trên dương, cưỡi dương, là nghịch.</p>${basis('line.tythua')}`);
+      <p class="hint"><b>Tỷ</b>: hai hào kề nhau; khác loại thì thân, cùng loại thì xa. <b>Thừa (đỡ)</b>: âm ở ngay dưới dương, đỡ dương, là thuận. <b>Thừa (cưỡi)</b>: âm ở ngay trên dương, cưỡi dương, là nghịch.</p>${basis('line.tythua')}`);
 
     for (let k = 1; k <= 64; k++) this.jump.append(new Option(`${k}. ${hexByNum(k).fullName}`, String(k)));
     this.jump.addEventListener('change', () => { this.setLines(hexByNum(Number(this.jump.value)).lines.slice(), [], false); });
@@ -164,7 +164,7 @@ export class Transformations extends Chapter {
 
     this.mainLabel.setHtml(`<b>${h.fullName}</b><span class="s">Quẻ gốc · số ${h.num}</span>`);
     this.resLabel.setHtml(`<b>${r.fullName}</b><span class="s">${OPS[this.op].label} · số ${r.num}</span>`);
-    this.opLabel.setHtml(`<span style="font-family:var(--han);font-size:28px;color:var(--gold)">${OPS[this.op].han}</span><br><b>${OPS[this.op].label}</b>`);
+    this.opLabel.setHtml(`<b>${OPS[this.op].label}</b>`);
 
     // nhãn từng hào
     const ung = ungOf(this.lines);
@@ -205,7 +205,7 @@ export class Transformations extends Chapter {
       <div><div class="big">${h.fullName}</div><div class="sub">Quẻ số ${h.num} · nội quái ${h.lower.sym} ${h.lower.name}, ngoại quái ${h.upper.sym} ${h.upper.name}</div></div></div>
       <p class="hint" style="margin:8px 0 0">${kinhOf(h.num).y} <span class="pill unverified">ứng dụng soạn</span></p>
       <p style="margin:10px 0 4px">${mv}</p>
-      <p class="hint" style="margin:0">Cặp Văn Vương: <b>${partner.name}</b> (${kind}) — 「二二相耦，非覆即變」 (Khổng Dĩnh Đạt)</p></div>`;
+      <p class="hint" style="margin:0">Cặp Văn Vương: <b>${partner.name}</b> (${kind}) — “không lật ngược nhau thì đổi hết hào” (Khổng Dĩnh Đạt)</p></div>`;
   }
 
   private renderResult(h: Hex, r: Hex): void {
@@ -222,7 +222,7 @@ export class Transformations extends Chapter {
   private renderRelations(): void {
     const rows = tyThua(this.lines).map((e) => {
       const ty = e.than ? 'thân (khác loại)' : 'xa (cùng loại)';
-      const th = e.thua === 'thuan' ? '<span class="good">Thừa 承: âm đỡ dương, thuận</span>' : e.thua === 'nghich' ? '<span class="bad">Thừa 乘: âm cưỡi dương, nghịch</span>' : '<span class="sub">—</span>';
+      const th = e.thua === 'thuan' ? '<span class="good">Thừa (đỡ): âm đỡ dương, thuận</span>' : e.thua === 'nghich' ? '<span class="bad">Thừa (cưỡi): âm cưỡi dương, nghịch</span>' : '<span class="sub">—</span>';
       return `<tr><td>${e.a + 1}–${e.b + 1}</td><td>${ty}</td><td>${th}</td></tr>`;
     }).join('');
     this.relList.innerHTML = `<table class="t"><thead><tr><th>Hào kề</th><th>Tỷ</th><th>Thừa</th></tr></thead><tbody>${rows}</tbody></table>`;

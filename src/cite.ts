@@ -1,6 +1,7 @@
 // Khối "Căn cứ" dùng chung cho các chương: trích nguyên văn + vị trí trong sách, hoặc nói rõ là không có nguồn.
 // Dữ liệu trích dẫn ở ./sources.ts. Thuần chuỗi HTML, chỉ phần nhớ trạng thái mở/đóng là đụng DOM.
 import { CLAIMS, WORKS, type ClaimId, type Cite } from './sources';
+import { QUOTE_VI } from './quote-vi';
 
 /** Những khối đang mở, để vẽ lại panel không làm khối tự đóng. */
 const opened = new Set<string>();
@@ -14,9 +15,13 @@ if (typeof document !== 'undefined') {
   }, true);
 }
 
+/** Câu trích; câu chữ Hán kèm nghĩa tiếng Việt ngay bên dưới. */
+export const quoteBody = (quote: string, chinese: boolean): string =>
+  chinese ? `<q lang="zh">${quote}</q><span class="q-vi">${QUOTE_VI[quote] ?? ''}</span>` : `<q>${quote}</q>`;
+
 const quoteHtml = ([work, at, quote]: Cite): string => {
   const w = WORKS[work];
-  return `<p><q${w.lang === 'vi' ? '' : ' lang="zh"'}>${quote}</q> <small>${w.title}, ${w.url ? `<a href="${w.url}" target="_blank" rel="noopener">${at}</a>` : at}</small></p>`;
+  return `<p>${quoteBody(quote, w.lang !== 'vi')} <small>${w.title}, ${w.url ? `<a href="${w.url}" target="_blank" rel="noopener">${at}</a>` : at}</small></p>`;
 };
 
 /**

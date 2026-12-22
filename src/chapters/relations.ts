@@ -91,7 +91,7 @@ export class Relations extends Chapter {
       lb.visible = !!n;
       if (n) {
         const e = entity(n.id);
-        lb.setHtml(`<b>${e.name}</b><span class="s">${e.han}</span>`);
+        lb.setHtml(`<b>${e.name}</b>`);
       }
     }
     this.previewRow.innerHTML = '';
@@ -240,10 +240,10 @@ export class Relations extends Chapter {
     const row = el('div', 'row');
     if (this.previewKind) {
       const t = RELATION_TYPES[this.previewKind];
-      row.append(el('span', '', `Đang xem tất cả: <b>${t.name}</b> ${t.han}`), btn('Bỏ', () => { this.previewKind = null; this.rebuild(); }, 'sm'));
+      row.append(el('span', '', `Đang xem tất cả: <b>${t.name}</b>`), btn('Bỏ', () => { this.previewKind = null; this.rebuild(); }, 'sm'));
     } else if (!this.ids.length) row.append(el('span', 'hint', 'Chưa chọn nút nào — bấm vào các nút trên cảnh 3D.'));
     else {
-      this.ids.forEach((id) => { const e = entity(id); row.append(btn(`${e.name} ${e.han} ✕`, () => this.toggle(id), 'sm')); });
+      this.ids.forEach((id) => { const e = entity(id); row.append(btn(`${e.name} ✕`, () => this.toggle(id), 'sm')); });
       row.append(btn('Xóa chọn', () => { this.ids = []; this.rebuild(); }, 'sm'));
     }
     this.selBox.append(row);
@@ -262,7 +262,7 @@ export class Relations extends Chapter {
   private typeCard(kind: RelKind): HTMLElement {
     const t = RELATION_TYPES[kind];
     const card = el('div', 'card glow');
-    card.innerHTML = `<div class="big"><span class="swatch" style="background:#${COLORS[kind].toString(16).padStart(6, '0')}"></span>${t.name} <span style="font-family:var(--han);color:var(--gold)">${t.han}</span></div>
+    card.innerHTML = `<div class="big"><span class="swatch" style="background:#${COLORS[kind].toString(16).padStart(6, '0')}"></span>${t.name}</div>
       <p style="margin:6px 0">${t.definition}</p><p class="hint" style="margin:0"><b>Quy tắc:</b> ${t.calculation}</p>${this.detailsHtml(kind)}`;
     return card;
   }
@@ -283,7 +283,7 @@ export class Relations extends Chapter {
     const card = el('div', 'card');
     const extra = [f.partial ? '<span class="pill unverified">một phần của bộ — tùy phái</span>' : '', f.viaPair ? `<span class="pill">cặp ${f.viaPair.map((i) => entity(i).name).join('–')}</span>` : '',
       f.instance.note ? `<span class="pill">${f.instance.note}</span>` : ''].join(' ');
-    card.innerHTML = `<div><span class="swatch" style="background:#${COLORS[t.kind].toString(16).padStart(6, '0')}"></span><b>${t.name}</b> <span style="font-family:var(--han);color:var(--gold)">${t.han}</span> ${extra}</div>
+    card.innerHTML = `<div><span class="swatch" style="background:#${COLORS[t.kind].toString(16).padStart(6, '0')}"></span><b>${t.name}</b> ${extra}</div>
       <p style="margin:6px 0 4px"><b>${f.text}</b></p><p class="hint" style="margin:0">${t.interpretation}</p>${this.detailsHtml(t.kind)}`;
     return card;
   }
@@ -336,7 +336,7 @@ export class Relations extends Chapter {
     if (h !== this.hover) { this.hover = h; this.stage.setCursor(h >= 0); }
     if (h >= 0) {
       const e = entity(this.nodeIds[h]!);
-      this.tip.setHtml(`<b>${e.name}</b> ${e.han} · ${ELEMENT_NAMES[e.element].name}${e.kind === 'chi' ? ` · ${(e.idx % 2 === 0) ? 'dương' : 'âm'}` : ''}`);
+      this.tip.setHtml(`<b>${e.name}</b> · ${ELEMENT_NAMES[e.element].name}${e.kind === 'chi' ? ` · ${(e.idx % 2 === 0) ? 'dương' : 'âm'}` : ''}`);
       this.tip.position.set(this.pos[h].x, this.pos[h].y + 1.4, 0);
       this.tip.visible = true;
     } else this.tip.visible = false;

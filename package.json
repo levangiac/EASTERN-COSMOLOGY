@@ -7,7 +7,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "tsx tests/logic.test.ts && tsx tests/calendar.test.ts && tsx tests/tuvi.test.ts && tsx tests/kinh.test.ts"
+    "test": "tsx tests/logic.test.ts && tsx tests/calendar.test.ts && tsx tests/tuvi.test.ts && tsx tests/kinh.test.ts && tsx tests/quote.test.ts"
   },
   "type": "module",
   "dependencies": {

@@ -137,8 +137,8 @@ export class SolarTerms extends Chapter {
     this.status.innerHTML = `<div class="card"><dl class="kv">
       <dt>Kinh độ Mặt Trời</dt><dd><b>${this.lambda.toFixed(3)}°</b> <span class="sub">lúc 12:00 giờ VN</span></dd>
       <dt>Trái Đất (nhật tâm)</dt><dd>${norm360(this.lambda + 180).toFixed(3)}°</dd>
-      <dt>Tiết khí trước</dt><dd>${prev.def.vi} ${prev.def.han} — ${fmtDate(prev.vn)} ${fmtTime(prev.vn)} (${dayDiff(prev.vn, d)} ngày trước)</dd>
-      <dt>Tiết khí sau</dt><dd>${next.def.vi} ${next.def.han} — ${fmtDate(next.vn)} ${fmtTime(next.vn)} (sau ${dayDiff(d, next.vn)} ngày)</dd></dl></div>`;
+      <dt>Tiết khí trước</dt><dd>${prev.def.vi} — ${fmtDate(prev.vn)} ${fmtTime(prev.vn)} (${dayDiff(prev.vn, d)} ngày trước)</dd>
+      <dt>Tiết khí sau</dt><dd>${next.def.vi} — ${fmtDate(next.vn)} ${fmtTime(next.vn)} (sau ${dayDiff(d, next.vn)} ngày)</dd></dl></div>`;
     this.renderTable(list);
     this.renderInfo(prev);
   }
@@ -148,7 +148,7 @@ export class SolarTerms extends Chapter {
     let html = '<table class="t"><thead><tr><th>Tiết khí</th><th>λ</th><th>Ngày giờ (VN)</th><th>Cách</th></tr></thead><tbody>';
     sorted.forEach((t, i) => {
       const gap = i ? ((t.utcMs - sorted[i - 1].utcMs) / 86400000).toFixed(2) : '—';
-      html += `<tr class="click${t.def.idx === this.sel ? ' sel' : ''}" data-i="${t.def.idx}"><td>${t.def.kind === 'tiet' ? '◆' : '●'} <b>${t.def.vi}</b> <span class="sub">${t.def.han}</span></td><td>${t.def.lambda}°</td><td>${fmtDate(t.vn)} ${fmtTime(t.vn)}</td><td>${gap}</td></tr>`;
+      html += `<tr class="click${t.def.idx === this.sel ? ' sel' : ''}" data-i="${t.def.idx}"><td>${t.def.kind === 'tiet' ? '◆' : '●'} <b>${t.def.vi}</b></td><td>${t.def.lambda}°</td><td>${fmtDate(t.vn)} ${fmtTime(t.vn)}</td><td>${gap}</td></tr>`;
     });
     this.table.innerHTML = html + '</tbody></table><p class="hint">◆ tiết (mở đầu một tháng) · ● trung khí · “Cách” = số ngày kể từ tiết khí trước.</p>';
     this.table.querySelectorAll<HTMLElement>('tr.click').forEach((tr) => tr.addEventListener('click', () => this.pickTerm(Number(tr.dataset.i))));
@@ -168,9 +168,8 @@ export class SolarTerms extends Chapter {
     const role = def.kind === 'tiet'
       ? `Là <b>tiết</b>: mở đầu tháng <b>${BRANCHES[def.branch!].name}</b> trong lịch tiết khí (nguyệt kiến). Dùng để xác định Can Chi tháng và Trực.${def.idx === 0 ? ' Đồng thời là mốc đổi năm trong Tử Bình/bát tự.' : ''}`
       : 'Là <b>trung khí</b>: nằm giữa tháng. Trong lịch âm dương, tháng không chứa trung khí được coi là tháng nhuận.';
-    this.info.innerHTML = `<div class="card glow"><div class="hexhead"><span class="gl-char" style="font-family:var(--han);font-size:40px">${def.han}</span>
-      <div><div class="big">${def.vi}</div><div class="sub">${def.season} · kinh độ ${def.lambda}° · ${def.kind === 'tiet' ? 'tiết' : 'trung khí'}</div></div></div>
-      <p style="margin:8px 0">${def.meaning}</p>${citeBlock(`tiet-${def.idx}`, [['jijie', def.han, TERM_QUOTES[def.idx]]], [CLAIMS['terms.climate'].note!])}<p style="margin:6px 0">${role}</p>
+    this.info.innerHTML = `<div class="card glow"><div class="hexhead"><div><div class="big">${def.vi}</div><div class="sub">${def.season} · kinh độ ${def.lambda}° · ${def.kind === 'tiet' ? 'tiết' : 'trung khí'}</div></div></div>
+      <p style="margin:8px 0">${def.meaning}</p>${citeBlock(`tiet-${def.idx}`, [['jijie', def.vi, TERM_QUOTES[def.idx]]], [CLAIMS['terms.climate'].note!])}<p style="margin:6px 0">${role}</p>
       <dl class="kv"><dt>Thời điểm (VN)</dt><dd><b>${fmtDate(t.vn)} ${fmtTime(t.vn)}</b></dd><dt>Thời điểm (UTC)</dt><dd>${new Date(t.utcMs).toISOString().replace('T', ' ').slice(0, 16)}</dd></dl>
       ${near < 20 ? `<p class="hint" style="margin:6px 0 0">⚑ Tiết khí cách nửa đêm ${near} phút: nếu dùng múi giờ/phương pháp khác, ngày có thể thay đổi.</p>` : ''}</div>`;
     this.markers.forEach((m, i) => m.label.element.classList.toggle('sel', i === def.idx));
@@ -220,7 +219,7 @@ export class SolarTerms extends Chapter {
     if (h !== this.hover) { this.hover = h; this.stage.setCursor(h >= 0); }
     if (h >= 0) {
       const tm = TERMS[h];
-      this.tip.setHtml(`<b>${tm.vi}</b> ${tm.han} · ${tm.lambda}° · ${tm.kind === 'tiet' ? 'tiết' : 'trung khí'}`);
+      this.tip.setHtml(`<b>${tm.vi}</b> · ${tm.lambda}° · ${tm.kind === 'tiet' ? 'tiết' : 'trung khí'}`);
       this.tip.position.copy(orbitPos(tm.lambda).add(new THREE.Vector3(0, 0, 1.6)));
       this.tip.visible = true;
     } else this.tip.visible = false;

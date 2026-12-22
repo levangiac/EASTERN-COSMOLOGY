@@ -7,7 +7,7 @@ import { glowSprite, makeLabel, ringLine, taijituMesh, damp, type Label } from '
 import { ELEMENTS } from '../data';
 import { almanac } from '../calendar/almanac';
 import { findRelations, canId, chiId } from '../calendar/relations';
-import { BRANCHES, STEMS, pillarFromIdx, pillarFromStemBranch, pillarHan, pillarName, type Pillar } from '../calendar/sexagenary';
+import { BRANCHES, STEMS, pillarFromIdx, pillarFromStemBranch, pillarName, type Pillar } from '../calendar/sexagenary';
 import { fmtDate, fmtTime, btn, chip, dateBar, el, type DateBar } from '../ui';
 
 const R_STEM = 6.4, R_BR = 9.6, R_60 = 13.0;
@@ -64,8 +64,8 @@ export class GanZhi extends Chapter {
         mesh.setMatrixAt(i, _o.matrix);
         // nhãn
         if (kind !== 'cycle' || i % 5 === 0) {
-          const html = kind === 'stem' ? `<b>${STEMS[i].name}</b><span class="s">${STEMS[i].han}</span>`
-            : kind === 'branch' ? `<b>${BRANCHES[i].name}</b><span class="s">${BRANCHES[i].han}</span>` : `<span class="s">${i + 1}</span>`;
+          const html = kind === 'stem' ? `<b>${STEMS[i].name}</b>`
+            : kind === 'branch' ? `<b>${BRANCHES[i].name}</b>` : `<span class="s">${i + 1}</span>`;
           const l = makeLabel(html, 'tri');
           const r2 = R + (kind === 'cycle' ? 1.0 : 1.25);
           l.position.set(Math.cos(a) * r2, Math.sin(a) * r2, 0);
@@ -119,7 +119,7 @@ export class GanZhi extends Chapter {
     const row = el('div', 'pillars');
     labels.forEach(([t, pl, sub]) => {
       if (!pl) return;
-      const b = el('button', '', `<small>${t}</small><span class="hz">${pillarHan(pl)}</span>${pillarName(pl)}<small>${sub}</small>`);
+      const b = el('button', '', `<small>${t}</small><span class="hz">${pillarName(pl)}</span><small>${sub}</small>`);
       b.addEventListener('click', () => this.selectPillar(pl));
       row.append(b);
     });
@@ -156,18 +156,17 @@ export class GanZhi extends Chapter {
   private render(): void {
     const s = this.selStem !== null ? STEMS[this.selStem] : null, b = this.selBr !== null ? BRANCHES[this.selBr] : null;
     const pil = s && b ? pillarFromStemBranch(s.idx, b.idx) : null;
-    const chipEl = (x: { element: keyof typeof ELEMENTS }) => chip(`${ELEMENTS[x.element].han} ${ELEMENTS[x.element].name}`, ELEMENTS[x.element].color);
+    const chipEl = (x: { element: keyof typeof ELEMENTS }) => chip(ELEMENTS[x.element].name, ELEMENTS[x.element].color);
     let html = '<div class="card glow">';
     if (pil) {
-      html += `<div class="hexhead"><span class="gl-char" style="font-family:var(--han);font-size:40px">${pillarHan(pil)}</span>
-        <div><div class="big">${pillarName(pil)}</div><div class="sub">Vị trí thứ <b>${pil.idx60 + 1}</b> / 60 · idx ${pil.idx60}</div></div></div>`;
+      html += `<div class="hexhead"><div><div class="big">${pillarName(pil)}</div><div class="sub">Vị trí thứ <b>${pil.idx60 + 1}</b> / 60 · idx ${pil.idx60}</div></div></div>`;
     } else {
       html += `<div class="big">${s && b ? `${s.name} ${b.name} — không tồn tại` : 'Chưa đủ Can và Chi'}</div>
         <p class="bad" style="margin:6px 0 0">${s && b ? `Can ${s.name} (${s.yang ? 'dương' : 'âm'}) và Chi ${b.name} (${b.yang ? 'dương' : 'âm'}) khác âm dương nên không nằm trong 60 Hoa giáp.` : ''}</p>`;
     }
     html += '<dl class="kv">';
-    if (s) html += `<dt>Thiên can</dt><dd><b>${s.name}</b> ${s.han} · ${s.yang ? 'dương' : 'âm'} · ${chipEl(s)} · thứ ${s.idx + 1}/10</dd>`;
-    if (b) html += `<dt>Địa chi</dt><dd><b>${b.name}</b> ${b.han} · ${b.yang ? 'dương' : 'âm'} · ${chipEl(b)} · thứ ${b.idx + 1}/12<br><span class="sub">${b.animal} · giờ ${b.hours}</span></dd>`;
+    if (s) html += `<dt>Thiên can</dt><dd><b>${s.name}</b> · ${s.yang ? 'dương' : 'âm'} · ${chipEl(s)} · thứ ${s.idx + 1}/10</dd>`;
+    if (b) html += `<dt>Địa chi</dt><dd><b>${b.name}</b> · ${b.yang ? 'dương' : 'âm'} · ${chipEl(b)} · thứ ${b.idx + 1}/12<br><span class="sub">${b.animal} · giờ ${b.hours}</span></dd>`;
     if (pil) {
       const rel = findRelations([canId(pil.stem.idx), chiId(pil.branch.idx)]).filter((f) => ['sinh', 'khac', 'tyhoa'].includes(f.type.kind));
       html += `<dt>Can – Chi</dt><dd>${rel.map((f) => f.text).join('; ') || '—'}</dd>`;
@@ -245,7 +244,7 @@ export class GanZhi extends Chapter {
       const a = ang(h.i, k === 'stem' ? 10 : k === 'branch' ? 12 : 60), R = k === 'stem' ? R_STEM : k === 'branch' ? R_BR : R_60;
       const v = new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, 0).applyAxisAngle(new THREE.Vector3(0, 0, 1), this.rings[k].rotation.z);
       this.tip.position.set(v.x, v.y + 1.2, 0);
-      this.tip.setHtml(k === 'stem' ? `<b>${STEMS[h.i].name}</b> ${STEMS[h.i].han}` : k === 'branch' ? `<b>${BRANCHES[h.i].name}</b> ${BRANCHES[h.i].han}` : `<b>${pillarName(pillarFromIdx(h.i))}</b> ${pillarHan(pillarFromIdx(h.i))} · ${h.i + 1}/60`);
+      this.tip.setHtml(k === 'stem' ? `<b>${STEMS[h.i].name}</b>` : k === 'branch' ? `<b>${BRANCHES[h.i].name}</b>` : `<b>${pillarName(pillarFromIdx(h.i))}</b> · ${h.i + 1}/60`);
       this.tip.visible = true;
     } else this.tip.visible = false;
     void damp;

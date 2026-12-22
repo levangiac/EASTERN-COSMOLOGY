@@ -50,10 +50,10 @@ export const TU_DOAN: [string, string, string][] = [
   ['厲', 'lệ — nguy', 'chỗ nguy hiểm, phải cảnh giác'],
   ['无咎', 'vô cữu — không lỗi', 'khéo sửa lỗi; tự mình không có lỗi'],
   ['悔亡', 'hối vong — hối mất', 'điều đáng hối đã qua'],
-  ['貞', 'trinh — giữ chính', 'chính và bền; 貞吉: giữ chính thì tốt; 貞凶 / 貞厲: tùy chú — “dù chính cũng xấu / nguy” hoặc “cố giữ thì xấu / nguy”'],
+  ['貞', 'trinh — giữ chính', 'chính và bền; “trinh cát”: giữ chính thì tốt; “trinh hung”, “trinh lệ”: tùy chú — “dù chính cũng xấu / nguy” hoặc “cố giữ thì xấu / nguy”'],
 ];
 
 /** Nhắc ngắn đặt cạnh lời giải ở các chương khác (kèm APP_PILL). */
-export const KINH_SOAN = 'Dịch nghĩa, “ý chính” và phần ứng dụng đời sống do ứng dụng soạn (căn cứ Chu Hi 《周易本義》), không phải lời Kinh.';
+export const KINH_SOAN = 'Dịch nghĩa, “ý chính” và phần ứng dụng đời sống do ứng dụng soạn (căn cứ Chu Hi, Chu Dịch bản nghĩa), không phải lời Kinh.';
 /** Nguồn văn bản — hiện ở cuối mục giải quẻ. */
-export const KINH_NGUON = 'Nguyên văn: lời hào theo bản 《御纂周易折中》 Vũ Anh điện 1715 (yigua.art chép và soát với ảnh quét); lời quẻ, Đại tượng và dấu câu theo Wikisource 《周易》. Dịch nghĩa, “ý chính” và phần ứng dụng đời sống do ứng dụng soạn, lấy Chu Hi 《周易本義》 làm căn cứ (đã hiệu đính hai vòng, mọi chỗ sửa nghĩa có trích chú), chỉ để tham khảo — nên đối chiếu một bản dịch in.';
+export const KINH_NGUON = 'Nguyên văn: lời hào theo bản Ngự toản Chu Dịch chiết trung Vũ Anh điện 1715 (yigua.art chép và soát với ảnh quét); lời quẻ, Đại tượng và dấu câu theo Chu Dịch trên Wikisource. Dịch nghĩa, “ý chính” và phần ứng dụng đời sống do ứng dụng soạn, lấy Chu Dịch bản nghĩa của Chu Hi làm căn cứ (đã hiệu đính hai vòng, mọi chỗ sửa nghĩa có trích chú), chỉ để tham khảo — nên đối chiếu một bản dịch in.';

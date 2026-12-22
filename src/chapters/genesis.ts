@@ -20,7 +20,7 @@ const STEPS: { id: string; label: string; title: string; text: string }[] = [
   { id: '3', label: 'Bát quái', title: 'Bát quái — 8', text: 'Thêm vạch thứ ba, bốn thành tám quẻ đơn: Càn, Đoài, Ly, Chấn, Tốn, Khảm, Cấn, Khôn, đúng thứ tự Tiên thiên 1 đến 8.' },
   { id: '4', label: '16', title: 'Thêm vạch thứ tư — 16', text: 'Phép chia không dừng ở tám: thêm một vạch nữa phía trên, tám thành mười sáu.' },
   { id: '5', label: '32', title: 'Thêm vạch thứ năm — 32', text: 'Lại thêm một vạch, thành ba mươi hai. Quẻ luôn lớn lên từ dưới, dương trước âm sau.' },
-  { id: '6', label: '64', title: 'Lục thập tứ quái — 64', text: 'Đến vạch thứ sáu thì đủ 2⁶ = 64 quẻ, tất cả từ phép 「一分為二」, một chia làm hai. Bấm vào một quẻ để xem hào và biến của nó.' },
+  { id: '6', label: '64', title: 'Lục thập tứ quái — 64', text: 'Đến vạch thứ sáu thì đủ 2⁶ = 64 quẻ, tất cả từ phép “một chia làm hai”. Bấm vào một quẻ để xem hào và biến của nó.' },
 ];
 const TIER_NAMES: Record<number, string[]> = {
   1: ['Dương', 'Âm'],
@@ -135,7 +135,7 @@ export class Genesis extends Chapter {
         const l = this.labels[off(L) - off(1) + n];
         const lines = this.field.items[off(L) + n].lines.slice(0, L);
         l.setHtml(L === 3
-          ? `<span class="hz">${trigramOf(lines).han}</span>${trigramOf(lines).name}<span class="s">${trigramOf(lines).tuong}</span>`
+          ? `<b>${trigramOf(lines).name}</b><span class="s">${trigramOf(lines).tuong}</span>`
           : `<b>${TIER_NAMES[L][n]}</b>`);
         l.visible = true;
       }

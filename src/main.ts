@@ -140,7 +140,7 @@ function start(): void {
   CHAPTER_LIST.forEach((c, i) => {
     if (c.group) { const sep = document.createElement('span'); sep.className = 'sep'; nav.append(sep); }
     const b = document.createElement('button');
-    b.innerHTML = `<span class="h">${c.han}</span><span class="t">${i + 1}. ${c.title}</span>`;
+    b.innerHTML = `<span class="t"><span class="n">${i + 1}. </span>${c.title}</span>`;
     b.title = c.title;
     b.type = 'button';
     b.addEventListener('click', () => go(c.id));
@@ -150,7 +150,7 @@ function start(): void {
     navBtns.set(c.id, b);
   });
 
-  // điện thoại: thanh lùi / mục lục / tới, vì hàng chữ Hán không đủ chỗ ghi tên Việt
+  // điện thoại: thanh lùi / mục lục / tới, vì hàng nút chương không đủ chỗ
   const tocBtns = new Map<ChapterId, HTMLButtonElement>();
   let tocGrid: HTMLElement | null = null;
   toc.innerHTML = '<div class="toc-head"><b>Mục lục</b><button type="button" class="toc-x" aria-label="Đóng">✕</button></div>';
@@ -164,7 +164,7 @@ function start(): void {
     }
     const b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = `<span class="t">${i + 1}. ${c.title}</span><span class="h">${c.han}</span>`;
+    b.innerHTML = `<span class="t">${i + 1}. ${c.title}</span>`;
     b.addEventListener('click', () => { toc.close(); go(c.id); });
     tocGrid.append(b);
     tocBtns.set(c.id, b);
@@ -176,7 +176,6 @@ function start(): void {
   mNext.addEventListener('click', () => step(1));
   const syncMnav = (id: ChapterId) => {
     const i = ids.indexOf(id), c = CHAPTER_LIST[i];
-    mMenu.querySelector('.h')!.textContent = c.han;
     mMenu.querySelector('.t')!.textContent = `${i + 1}. ${c.title}`;
     mPrev.disabled = i === 0;
     mNext.disabled = i === ids.length - 1;
@@ -197,7 +196,6 @@ function start(): void {
     if (reducedMotion()) return;
     const i = ids.indexOf(c.id);
     card.querySelector('.cc-num')!.textContent = `${String(i + 1).padStart(2, '0')} / ${ids.length}`;
-    card.querySelector('.cc-han')!.textContent = c.han;
     card.querySelector('.cc-title')!.textContent = c.title;
     card.classList.remove('show');
     void card.offsetWidth; // khởi động lại hoạt ảnh

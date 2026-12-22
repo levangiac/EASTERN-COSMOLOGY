@@ -97,7 +97,7 @@ export class Officers extends Chapter {
       const p = at(ang(o.idx), R);
       group.position.copy(p);
       this.root.add(group);
-      const label = makeLabel(`<span class="hz">${o.han}</span><b>${o.vi}</b>`, 'tri');
+      const label = makeLabel(`<b>${o.vi}</b>`, 'tri');
       label.position.set(p.x, H + 2.4, p.z);
       this.root.add(label);
       this.pillars.push({ group, shaft, mats, label, baseY: 0 });
@@ -125,7 +125,7 @@ export class Officers extends Chapter {
       <div class="verse" style="font-size:14px">Trực = (Chi ngày − Chi tháng + 12) mod 12<small>Chi tháng lấy theo tiết khí (nguyệt kiến), không phải tháng âm lịch.</small></div>${basis('truc.rule')}`);
     this.bar = dateBar(app.date, () => this.refresh(), false);
     p.append(this.bar.root, this.calc, el('h3', '', 'Trực đang xem'), this.detail, el('h3', '', 'Các ngày quanh đây'), this.strip, el('h3', '', 'Mười hai Trực'), this.grid);
-    OFFICERS.forEach((o) => this.grid.append(btn(`${o.han} ${o.vi}`, () => { this.sel = o.idx; this.renderDetail(); }, 'sm')));
+    OFFICERS.forEach((o) => this.grid.append(btn(o.vi, () => { this.sel = o.idx; this.renderDetail(); }, 'sm')));
     this.refresh();
   }
 
@@ -142,8 +142,8 @@ export class Officers extends Chapter {
     const jie = v.month_.jie, nxt = v.month_.next;
     this.calc.innerHTML = `<div class="card glow"><div class="sub">Các bước tính</div><ol class="steps">
       <li><b>Chi của ngày</b>: ${fmtDate(d)} (${WEEKDAYS[weekdayOf(v.jdn)]}) → Can Chi ngày <b>${pillarName(v.day)}</b> → chỉ số Chi = <b>${o.dayBranch}</b> (${BRANCHES[o.dayBranch].name}).</li>
-      <li><b>Chi của tháng theo tiết khí</b>: tiết đang hiệu lực là <i>${jie.def.vi}</i> (${jie.def.han}), ${fmtDate(jie.vn)} ${fmtTime(jie.vn)} → tháng <b>${BRANCHES[o.monthBranch].name}</b> (chỉ số <b>${o.monthBranch}</b>). Tiết kế tiếp: ${nxt.def.vi} ngày ${fmtDate(nxt.vn)}.</li>
-      <li><b>Công thức</b>: ${o.formula} → <b>Trực ${o.officer.vi}</b> ${o.officer.han}.</li></ol>
+      <li><b>Chi của tháng theo tiết khí</b>: tiết đang hiệu lực là <i>${jie.def.vi}</i>, ${fmtDate(jie.vn)} ${fmtTime(jie.vn)} → tháng <b>${BRANCHES[o.monthBranch].name}</b> (chỉ số <b>${o.monthBranch}</b>). Tiết kế tiếp: ${nxt.def.vi} ngày ${fmtDate(nxt.vn)}.</li>
+      <li><b>Công thức</b>: ${o.formula} → <b>Trực ${o.officer.vi}</b>.</li></ol>
       ${v.warnings.map((w) => `<p class="hint" style="margin:6px 0 0">⚑ ${w}</p>`).join('')}</div>`;
   }
 
@@ -159,11 +159,10 @@ export class Officers extends Chapter {
         if (almanac(c).verified.officer.index === o.idx) { nextDay = `Ngày ${o.vi} gần nhất sau ngày đang chọn: ${fmtDate(c)}`; break; }
       }
     }
-    this.detail.innerHTML = `<div class="card"><div class="hexhead"><span class="gl-char" style="font-family:var(--han);font-size:44px">${o.han}</span>
-      <div><div class="big">Trực ${o.vi}</div><div class="sub">thứ ${o.idx + 1}/12${same ? ' · <b class="good">đúng ngày đang chọn</b>' : ''}</div></div></div>
+    this.detail.innerHTML = `<div class="card"><div class="hexhead"><div><div class="big">Trực ${o.vi}</div><div class="sub">thứ ${o.idx + 1}/12${same ? ' · <b class="good">đúng ngày đang chọn</b>' : ''}</div></div></div>
       <p style="margin:8px 0">${o.summary}</p>
       <dl class="kv"><dt>Sách ghi nên</dt><dd>${list(o.nen.map((a) => ACTIVITIES[a]), '#5fe3b0')}${o.also ? `<div class="sub">Ngoài danh sách chọn: ${o.also.vi}.</div>` : ''}</dd><dt>Sách ghi kỵ</dt><dd>${list(o.ky.map((a) => ACTIVITIES[a]), '#ff7a6a')}</dd></dl>
-      <p class="hint" style="margin:8px 0 0">Theo 《協紀辨方書》, chỉ xét riêng Trực. Sách còn xét nhiều thần sát khác.</p>
+      <p class="hint" style="margin:8px 0 0">Theo Hiệp kỷ biện phương thư, chỉ xét riêng Trực. Sách còn xét nhiều thần sát khác.</p>
       ${citeBlock(`truc-${o.idx}`, officerCites(o), [CLAIMS['truc.scope'].note!])}
       ${nextDay ? `<p class="hint" style="margin:6px 0 0">${nextDay}</p>` : ''}</div>`;
   }
@@ -233,7 +232,7 @@ export class Officers extends Chapter {
     this.light.intensity = 90;
     this.pointer.geometry.setFromPoints([at(ang(o.dayBranch, this.offset), R_IN, 0.5), at(ang(o.index), R, 0.5)]);
 
-    this.center.setHtml(`<span style="font-family:var(--han);font-size:34px;color:var(--gold)">${o.officer.han}</span>`);
+    this.center.setHtml(`<span style="font-family:var(--serif);font-weight:700;font-size:26px;color:var(--gold)">${o.officer.vi}</span>`);
     void cp;
 
     let h = -1;
@@ -245,7 +244,7 @@ export class Officers extends Chapter {
     if (h >= 0) {
       const p = at(ang(h), R, HEIGHTS[h] + 4.2);
       this.tip.position.copy(p);
-      this.tip.setHtml(`<b>Trực ${OFFICERS[h].vi}</b> ${OFFICERS[h].han}`);
+      this.tip.setHtml(`<b>Trực ${OFFICERS[h].vi}</b>`);
       this.tip.visible = true;
     } else this.tip.visible = false;
     void monthOfDate; void jdnOf;

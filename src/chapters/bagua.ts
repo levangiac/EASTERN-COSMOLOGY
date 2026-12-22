@@ -19,12 +19,13 @@ const LAC_LINES: { n: number[]; name: string }[] = [
 ];
 const cellPos = (n: number): Vec3 => { const [c, r] = CELL[n]; return [(c - 1) * 5.6, (1 - r) * 5.6, 0]; };
 
-const MODE_TEXT: Record<Mode, { title: string; body: string; verse: string; note: string; claim: ClaimId }> = {
+const MODE_TEXT: Record<Mode, { title: string; body: string; verse: string; verseVi: string; note: string; claim: ClaimId }> = {
   tien: {
     claim: 'bagua.xiantian',
     title: 'Tiên thiên — chủ đối đãi',
     body: 'Tám quẻ đứng đối nhau từng cặp qua tâm, dương bên này đúng bằng âm bên kia ở cả ba vạch: một thế cân bằng trọn vẹn, chưa chuyển động.',
     verse: '天地定位，山澤通氣，雷風相薄，水火不相射',
+    verseVi: 'Trời và đất định vị trí, núi và đầm thông hơi, sấm và gió xô đẩy nhau, nước và lửa không diệt nhau.',
     note: 'Càn–Khôn · Đoài–Cấn · Ly–Khảm · Chấn–Tốn',
   },
   hau: {
@@ -32,6 +33,7 @@ const MODE_TEXT: Record<Mode, { title: string; body: string; verse: string; note
     title: 'Hậu thiên — chủ lưu hành',
     body: 'Cũng tám quẻ ấy xếp lại theo phương và mùa, thế cân bằng chuyển thành vận hành: khởi từ Chấn ở phương Đông, đi một vòng là hết một năm. Điểm sáng chạy theo đúng thứ tự trong câu Thuyết quái.',
     verse: '帝出乎震，齊乎巽，相見乎離，致役乎坤，說言乎兌，戰乎乾，勞乎坎，成言乎艮',
+    verseVi: 'Đế (chủ tể muôn vật) ra ở Chấn, ngay ngắn ở Tốn, thấy nhau ở Ly, ra sức ở Khôn, vui ở Đoài, giao tranh ở Càn, khó nhọc ở Khảm, hoàn thành ở Cấn.',
     note: 'Cổ đồ vẽ phương Nam ở trên, Bắc ở dưới, Đông bên trái, Tây bên phải.',
   },
   lac: {
@@ -39,6 +41,7 @@ const MODE_TEXT: Record<Mode, { title: string; body: string; verse: string; note
     title: 'Lạc thư — nền số của Hậu thiên',
     body: 'Đằng sau phương vị Hậu thiên là một ma phương 3×3: hàng, cột, đường chéo đều cộng bằng 15, hai ô đối nhau qua tâm cộng bằng 10, số lẻ giữ bốn phương chính, số chẵn giữ bốn góc.',
     verse: '戴九履一，左三右七，二四為肩，六八為足',
+    verseVi: 'Đội 9, đạp 1; trái 3, phải 7; 2 và 4 làm vai, 6 và 8 làm chân.',
     note: 'Phương Nam ở trên. Bấm vào một hàng để thấy tổng 15.',
   },
 };
@@ -76,7 +79,7 @@ export class Bagua extends Chapter {
         lines: t.lines, color: elColor(t.hanh), scale: 1.9, show: 1, pos: this.posOf(t.idx, 'tien'), delay: t.idx * 0.06, data: t.idx,
       }, true);
       this.field.items[t.idx].show = 0;
-      const nl = makeLabel(`<span class="hz">${t.han}</span><b>${t.name}</b><span class="s">${t.tuong}</span>`, 'tri');
+      const nl = makeLabel(`<b>${t.name}</b><span class="s">${t.tuong}</span>`, 'tri');
       const nb = makeLabel('', 'num');
       this.nameLabels.push(nl); this.numLabels.push(nb);
       this.root.add(nl, nb);
@@ -171,7 +174,7 @@ export class Bagua extends Chapter {
     this.dirLabels.forEach((l) => { l.visible = m !== 'lac'; });
     const T = MODE_TEXT[m];
     this.modeCard.className = 'card glow';
-    this.modeCard.innerHTML = `<div class="big">${T.title}</div><p style="margin:6px 0">${T.body}</p><div class="verse" style="margin:8px 0 4px">${T.verse}</div><div class="hint">${T.note}</div>${basis(T.claim)}`;
+    this.modeCard.innerHTML = `<div class="big">${T.title}</div><p style="margin:6px 0">${T.body}</p><div class="verse" style="margin:8px 0 4px">${T.verse}<small>${T.verseVi}</small></div><div class="hint">${T.note}</div>${basis(T.claim)}`;
     if (m === 'lac') {
       const row = el('div', 'row');
       row.style.marginBottom = '0';
@@ -198,10 +201,10 @@ export class Bagua extends Chapter {
     const t = TRIGRAMS[idx], e = ELEMENTS[t.hanh];
     this.info.innerHTML = `<div class="card">
       <div class="hexhead">${miniHex(t.lines, [], 'lg')}
-        <div><div class="big">${t.sym} ${t.name} <span style="font-family:var(--han);color:var(--gold)">${t.han}</span></div>
+        <div><div class="big">${t.sym} ${t.name}</div>
         <div class="sub">${t.tuong} · ${t.tuongHV} — ${t.tinh.toLowerCase()}</div></div></div>
       <dl class="kv">
-        <dt>Hành</dt><dd>${chip(`${e.han} ${e.name}`, e.color)} <span class="sub">${e.mua} · ${e.phuong}</span></dd>
+        <dt>Hành</dt><dd>${chip(e.name, e.color)} <span class="sub">${e.mua} · ${e.phuong}</span></dd>
         <dt>Người trong nhà</dt><dd>${t.nguoi}</dd>
         <dt>Thân thể</dt><dd>${t.than}</dd>
         <dt>Tiên thiên</dt><dd>số ${t.preNum} · phương ${t.preDir}</dd>

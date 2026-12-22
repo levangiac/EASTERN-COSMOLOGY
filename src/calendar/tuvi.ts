@@ -21,27 +21,27 @@ export type PalaceId = typeof PALACES[number]['id'];
 
 // ---------- sao ----------
 export type StarKind = 'chinh' | 'cat' | 'sat' | 'phu';
-export interface StarDef { id: string; name: string; han: string; kind: StarKind; /** chữ Hán gọn dùng trên ô lá số */ abbr: string; /** sao phụ nhỏ: mặc định ẩn trên ô lá số cho đỡ rối */ minor?: boolean }
+export interface StarDef { id: string; name: string; han: string; kind: StarKind; /** sao phụ nhỏ: mặc định ẩn trên ô lá số cho đỡ rối */ minor?: boolean }
 
-const S = (id: string, name: string, han: string, kind: StarKind, abbr: string, minor = false): StarDef => ({ id, name, han, kind, abbr, minor });
+const S = (id: string, name: string, han: string, kind: StarKind, minor = false): StarDef => ({ id, name, han, kind, minor });
 export const STARS: StarDef[] = [
-  S('tuvi', 'Tử Vi', '紫微', 'chinh', '紫'), S('thienco', 'Thiên Cơ', '天機', 'chinh', '機'), S('thaiduong', 'Thái Dương', '太陽', 'chinh', '陽'),
-  S('vukhuc', 'Vũ Khúc', '武曲', 'chinh', '武'), S('thiendong', 'Thiên Đồng', '天同', 'chinh', '同'), S('liemtrinh', 'Liêm Trinh', '廉貞', 'chinh', '廉'),
-  S('thienphu', 'Thiên Phủ', '天府', 'chinh', '府'), S('thaiam', 'Thái Âm', '太陰', 'chinh', '陰'), S('thamlang', 'Tham Lang', '貪狼', 'chinh', '貪'),
-  S('cumon', 'Cự Môn', '巨門', 'chinh', '巨'), S('thientuong', 'Thiên Tướng', '天相', 'chinh', '相'), S('thienluong', 'Thiên Lương', '天梁', 'chinh', '梁'),
-  S('thatsat', 'Thất Sát', '七殺', 'chinh', '殺'), S('phaquan', 'Phá Quân', '破軍', 'chinh', '破'),
-  S('taphu', 'Tả Phụ', '左輔', 'cat', '輔'), S('huubat', 'Hữu Bật', '右弼', 'cat', '弼'), S('vanxuong', 'Văn Xương', '文昌', 'cat', '昌'),
-  S('vankhuc', 'Văn Khúc', '文曲', 'cat', '曲'), S('thienkhoi', 'Thiên Khôi', '天魁', 'cat', '魁'), S('thienviet', 'Thiên Việt', '天鉞', 'cat', '鉞'),
-  S('kinhduong', 'Kình Dương', '擎羊', 'sat', '羊'), S('dala', 'Đà La', '陀羅', 'sat', '陀'), S('hoatinh', 'Hỏa Tinh', '火星', 'sat', '火'),
-  S('linhtinh', 'Linh Tinh', '鈴星', 'sat', '鈴'), S('diakhong', 'Địa Không', '地空', 'sat', '空'), S('diakiep', 'Địa Kiếp', '地劫', 'sat', '劫'),
-  S('locton', 'Lộc Tồn', '祿存', 'phu', '祿'), S('thienma', 'Thiên Mã', '天馬', 'phu', '馬'), S('hongloan', 'Hồng Loan', '紅鸞', 'phu', '鸞'),
-  S('thienhi', 'Thiên Hỉ', '天喜', 'phu', '喜'),
-  S('thienhinh', 'Thiên Hình', '天刑', 'sat', '刑', true), S('thienrieu', 'Thiên Riêu', '天姚', 'phu', '姚', true), S('thieny', 'Thiên Y', '天醫', 'phu', '醫', true),
-  S('thienkhoc', 'Thiên Khốc', '天哭', 'phu', '哭', true), S('thienhu', 'Thiên Hư', '天虛', 'phu', '虛', true),
-  S('longtri', 'Long Trì', '龍池', 'cat', '龍', true), S('phuongcac', 'Phượng Các', '鳳閣', 'cat', '鳳', true),
-  S('cothan', 'Cô Thần', '孤辰', 'phu', '孤', true), S('quatu', 'Quả Tú', '寡宿', 'phu', '寡', true),
-  S('tamthai', 'Tam Thai', '三台', 'cat', '台', true), S('battoa', 'Bát Tọa', '八座', 'cat', '座', true),
-  S('anquang', 'Ân Quang', '恩光', 'cat', '恩', true), S('thienquy', 'Thiên Quý', '天貴', 'cat', '貴', true),
+  S('tuvi', 'Tử Vi', '紫微', 'chinh'), S('thienco', 'Thiên Cơ', '天機', 'chinh'), S('thaiduong', 'Thái Dương', '太陽', 'chinh'),
+  S('vukhuc', 'Vũ Khúc', '武曲', 'chinh'), S('thiendong', 'Thiên Đồng', '天同', 'chinh'), S('liemtrinh', 'Liêm Trinh', '廉貞', 'chinh'),
+  S('thienphu', 'Thiên Phủ', '天府', 'chinh'), S('thaiam', 'Thái Âm', '太陰', 'chinh'), S('thamlang', 'Tham Lang', '貪狼', 'chinh'),
+  S('cumon', 'Cự Môn', '巨門', 'chinh'), S('thientuong', 'Thiên Tướng', '天相', 'chinh'), S('thienluong', 'Thiên Lương', '天梁', 'chinh'),
+  S('thatsat', 'Thất Sát', '七殺', 'chinh'), S('phaquan', 'Phá Quân', '破軍', 'chinh'),
+  S('taphu', 'Tả Phụ', '左輔', 'cat'), S('huubat', 'Hữu Bật', '右弼', 'cat'), S('vanxuong', 'Văn Xương', '文昌', 'cat'),
+  S('vankhuc', 'Văn Khúc', '文曲', 'cat'), S('thienkhoi', 'Thiên Khôi', '天魁', 'cat'), S('thienviet', 'Thiên Việt', '天鉞', 'cat'),
+  S('kinhduong', 'Kình Dương', '擎羊', 'sat'), S('dala', 'Đà La', '陀羅', 'sat'), S('hoatinh', 'Hỏa Tinh', '火星', 'sat'),
+  S('linhtinh', 'Linh Tinh', '鈴星', 'sat'), S('diakhong', 'Địa Không', '地空', 'sat'), S('diakiep', 'Địa Kiếp', '地劫', 'sat'),
+  S('locton', 'Lộc Tồn', '祿存', 'phu'), S('thienma', 'Thiên Mã', '天馬', 'phu'), S('hongloan', 'Hồng Loan', '紅鸞', 'phu'),
+  S('thienhi', 'Thiên Hỉ', '天喜', 'phu'),
+  S('thienhinh', 'Thiên Hình', '天刑', 'sat', true), S('thienrieu', 'Thiên Riêu', '天姚', 'phu', true), S('thieny', 'Thiên Y', '天醫', 'phu', true),
+  S('thienkhoc', 'Thiên Khốc', '天哭', 'phu', true), S('thienhu', 'Thiên Hư', '天虛', 'phu', true),
+  S('longtri', 'Long Trì', '龍池', 'cat', true), S('phuongcac', 'Phượng Các', '鳳閣', 'cat', true),
+  S('cothan', 'Cô Thần', '孤辰', 'phu', true), S('quatu', 'Quả Tú', '寡宿', 'phu', true),
+  S('tamthai', 'Tam Thai', '三台', 'cat', true), S('battoa', 'Bát Tọa', '八座', 'cat', true),
+  S('anquang', 'Ân Quang', '恩光', 'cat', true), S('thienquy', 'Thiên Quý', '天貴', 'cat', true),
 ];
 export const STAR = new Map<string, StarDef>(STARS.map((s) => [s.id, s]));
 
@@ -194,10 +194,10 @@ export function tuvi(inp: TuviInput): TuviChart {
   const lun = solarToLunarVN(day.y, day.m, day.d);
   let monthUsed = lun.month;
   if (lun.leap) {
-    if (lun.day > 15) { monthUsed = lun.month === 12 ? 1 : lun.month + 1; warnings.push(`Sinh trong tháng ${lun.month} nhuận, từ ngày 16: tính sang tháng ${monthUsed} (quy ước phổ biến; có phái tính theo tháng ${lun.month} cả tháng nhuận, 《紫微斗數全書》 thì tính cả tháng nhuận sang tháng sau).`); }
-    else warnings.push(`Sinh trong tháng ${lun.month} nhuận, ngày 1–15: tính theo tháng ${lun.month} (quy ước phổ biến; 《紫微斗數全書》 tính cả tháng nhuận sang tháng sau, khi đó Mệnh, Thân và các sao theo tháng sẽ dời một cung).`);
+    if (lun.day > 15) { monthUsed = lun.month === 12 ? 1 : lun.month + 1; warnings.push(`Sinh trong tháng ${lun.month} nhuận, từ ngày 16: tính sang tháng ${monthUsed} (quy ước phổ biến; có phái tính theo tháng ${lun.month} cả tháng nhuận, Tử Vi Đẩu Số Toàn Thư thì tính cả tháng nhuận sang tháng sau).`); }
+    else warnings.push(`Sinh trong tháng ${lun.month} nhuận, ngày 1–15: tính theo tháng ${lun.month} (quy ước phổ biến; Tử Vi Đẩu Số Toàn Thư tính cả tháng nhuận sang tháng sau, khi đó Mệnh, Thân và các sao theo tháng sẽ dời một cung).`);
   }
-  if (inp.h === 23) warnings.push(`Giờ Tý 23h–24h: ngày mới bắt đầu từ giờ Tý, nên tính theo ngày âm của hôm sau (${day.d}/${day.m}/${day.y} dương), theo sách Việt. Phái "Tý muộn" (夜子時) vẫn lấy ngày ${inp.d}/${inp.m}; khi đó Cục–Tử Vi và các sao theo ngày có thể khác.`);
+  if (inp.h === 23) warnings.push(`Giờ Tý 23h–24h: ngày mới bắt đầu từ giờ Tý, nên tính theo ngày âm của hôm sau (${day.d}/${day.m}/${day.y} dương), theo sách Việt. Phái "Tý muộn" vẫn lấy ngày ${inp.d}/${inp.m}; khi đó Cục–Tử Vi và các sao theo ngày có thể khác.`);
   if (inp.y < 1968) warnings.push('Trước 1968 Việt Nam từng dùng hai múi giờ khác nhau (Bắc/Nam); giờ sinh theo giờ địa phương thời đó có thể lệch giờ UTC+7 tới 1 giờ.');
 
   const yearP = yearPillar(lun.year);

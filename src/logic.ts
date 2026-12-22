@@ -287,7 +287,7 @@ export function chuHiRule(lines: Lines, moving: number[], bien: Lines): ChuHi {
       // Theo bảng quái biến (Hồ Phương Bình chú: Càn ba hào biến 自否至恒為前十卦，自益至泰為後十卦), "mười quẻ trước" đúng là
       // những trường hợp có hào 1 động — áp chung cho mọi quẻ vì 32 bảng "悉如乾坤二卦變圖例".
       const chuMain = moving.includes(0);
-      return { n, text: `Ba hào động: đọc lời quẻ của cả quẻ chủ (${chu.name}, “trinh” — gốc) và quẻ biến (${bh.name}, “hối” — ngọn); ${chuMain ? 'hào sơ có động nên lấy lời quẻ chủ làm chính' : 'hào sơ không động nên lấy lời quẻ biến làm chính'} (Dịch học khải mông: 前十卦主貞，後十卦主悔).`, reads: [thoan('chu', chuMain), thoan('bien', !chuMain)] };
+      return { n, text: `Ba hào động: đọc lời quẻ của cả quẻ chủ (${chu.name}, “trinh” — gốc) và quẻ biến (${bh.name}, “hối” — ngọn); ${chuMain ? 'hào sơ có động nên lấy lời quẻ chủ làm chính' : 'hào sơ không động nên lấy lời quẻ biến làm chính'} (Dịch học khải mông: mười quẻ trước lấy quẻ chủ làm chính, mười quẻ sau lấy quẻ biến).`, reads: [thoan('chu', chuMain), thoan('bien', !chuMain)] };
     }
     case 4: return { n, text: `Bốn hào động: đọc lời của hai hào không động trong quẻ biến ${bh.name} (hào ${nm(still[0])} và ${nm(still[1])}), lấy hào dưới (${nm(still[0])}) làm chính.`, reads: [hao('bien', still[0], true), hao('bien', still[1], false)] };
     case 5: return { n, text: `Năm hào động: đọc lời của hào không động (${L(still[0])}) trong quẻ biến ${bh.name}.`, reads: [hao('bien', still[0], true)] };

@@ -7,6 +7,7 @@ import { STARS, HOA, PALACES, STAR, flowYear, tamPhuong, tuvi, type FlowYear, ty
 import { NOT_INCLUDED, PALACE_INFO, STAR_INFO, VARIANTS } from '../calendar/tuvi-text';
 import { BOOKS, PALACE_SOURCE, STAR_SOURCE, STEP_SOURCE, type BookId, type Cite } from '../calendar/tuvi-sources';
 import { parseCivil, todayVN } from '../calendar/jdn';
+import { quoteBody } from '../cite';
 import { btn, chip, dateBar, el, field, fmtDate, seg, type DateBar } from '../ui';
 
 const SP = 2.9;
@@ -16,11 +17,29 @@ const _c = new THREE.Color();
 const CELL: [number, number][] = [[2, 3], [1, 3], [0, 3], [0, 2], [0, 1], [0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3]];
 const at = (b: number): [number, number] => [(CELL[b][0] - 1.5) * SP, (1.5 - CELL[b][1]) * SP];
 const HOA_COLOR: Record<HoaId, string> = { loc: '#5fe3b0', quyen: '#ffa24d', khoa: '#7fb0ff', ky: '#ff5b6a' };
-const HOA_CHAR: Record<HoaId, string> = { loc: '祿', quyen: '權', khoa: '科', ky: '忌' };
+/** "Lộc", "Quyền", "Khoa", "Kỵ". */
+const hoaShort = (h: HoaId): string => HOA[h].name.replace('Hóa ', '');
 const KIND_LABEL = { chinh: 'Chính tinh', cat: 'Cát tinh', sat: 'Sát tinh', phu: 'Phụ tinh' } as const;
 const KIND_COLOR = { chinh: '#ffe8b0', cat: '#5fe3b0', sat: '#ff7a6a', phu: '#e3bd62' } as const;
 const palaceDef = (p: Palace) => PALACES.find((x) => x.id === p.id)!;
-const hoaTag = (h?: HoaId): string => (h ? `<sup style="color:${HOA_COLOR[h]}">${HOA_CHAR[h]}</sup>` : '');
+/** Chữ cho ô rất hẹp: "Liêm Trinh" → "L.Trinh" (Tử Vi giữ nguyên), Khoa → "Kh"; CSS chọn bản dài hay bản tắt. */
+const fit = (full: string, short: string): string => `<span class="fn">${full}</span><span class="ab">${short}</span>`;
+const starShort = (name: string): string => (name === 'Tử Vi' ? name : name.replace(/^(\S)\S* /, '$1.'));
+const HOA_LETTER: Record<HoaId, string> = { loc: 'L', quyen: 'Q', khoa: 'Kh', ky: 'K' };
+const hoaTag = (h?: HoaId): string => (h ? `<sup style="color:${HOA_COLOR[h]}">${fit(hoaShort(h), HOA_LETTER[h])}</sup>` : '');
+
+/** Ô không đủ chỗ thì rút dần. Tràn ngang: viết tắt tên. Tràn dọc: sao phụ còn số lượng → ẩn sao phụ → ẩn cả hàng cuối. Chi tiết vẫn có ở bảng bên. */
+const FIT_STEPS = ['count', 'notk', 'bare'] as const;
+function fitTile(el: HTMLElement): void {
+  el.classList.remove('short', ...FIT_STEPS);
+  if ([...el.querySelectorAll<HTMLElement>('.tm b')].some((b) => b.offsetWidth > el.clientWidth - 2)) el.classList.add('short');
+  const tk = el.querySelector<HTMLElement>('.tk');
+  const over = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1 || (!!tk && tk.scrollHeight > tk.clientHeight + 2);
+  for (const step of FIT_STEPS) {
+    if (!over()) return;
+    el.classList.add(step);
+  }
+}
 
 export class Tuvi extends Chapter {
   tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(SP - 0.16, SP - 0.16, 0.3), new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.45 }), 12);
@@ -41,8 +60,10 @@ export class Tuvi extends Chapter {
   sel = 0;
   hover = -1;
   zs: number[] = new Array(12).fill(0);
-  /** Ô nhỏ (màn hình hẹp): nhãn rút gọn bằng chữ Hán, không nhồi chữ vượt ô. */
-  compact: boolean | null = null;
+  /** Cỡ ô: full; c (ô vừa, chữ nhỏ); c xs (ô hẹp, sao phụ chỉ ghi số lượng); c xs xxs (rất hẹp, viết tắt). */
+  size: string | null = null;
+  /** Cỡ ô của lần rút gọn gần nhất; rỗng = cần đo lại. */
+  fitted = '';
   openMap: Record<string, boolean> = { palace: true, flow: true, trad: true, calc: false, var: false };
 
   constructor(stage: Stage, app: App) {
@@ -84,8 +105,8 @@ export class Tuvi extends Chapter {
     yrow.append(yw, btn('‹', () => this.setFlowYear(this.flowYr - 1), 'sm'), btn('›', () => this.setFlowYear(this.flowYr + 1), 'sm'));
     const minorChk = el('label', 'check', '<input type="checkbox"><span>Hiện sao phụ nhỏ trên ô (Hình, Riêu, Khốc, Hư, Cô, Quả…)</span>');
     minorChk.querySelector('input')!.addEventListener('change', (e) => { this.showMinor = (e.target as HTMLInputElement).checked; this.paint(); });
-    const legend = el('details', 'cite', `<summary>Chữ Hán viết tắt trên ô là sao nào?</summary><p>${STARS.map((s) => `<span class="nw"><b>${s.abbr}</b> ${s.name}</span>`).join(' · ')}</p>`);
-    p.append(this.bar.root, row, yrow, minorChk, legend, this.out);
+    p.append(this.bar.root, row, yrow, minorChk, this.out);
+    void document.fonts?.ready.then(() => { this.fitted = ''; }); // phông tải xong thì bề rộng chữ đổi
     this.refresh();
   }
 
@@ -117,7 +138,8 @@ export class Tuvi extends Chapter {
       l.setHtml(this.tileHtml(p));
     });
     const c = ch.cuc, lu = ch.lunar;
-    this.center.setHtml(`<span class="hz">紫微斗數</span><b>${c.name}</b><span class="l">${ch.yearP.stem.name} ${ch.yearP.branch.name} · ${ch.yearYang ? 'Dương' : 'Âm'} ${ch.input.gender === 'nam' ? 'nam' : 'nữ'}</span><span class="l">Âm lịch ${lu.day}/${lu.month}${lu.leap ? ' nhuận' : ''}/${lu.year} · giờ ${BRANCHES[ch.hourBranch].name}</span>`);
+    this.center.setHtml(`<span class="hz">Tử Vi Đẩu Số</span><b>${c.name}</b><span class="l">${ch.yearP.stem.name} ${ch.yearP.branch.name} · ${ch.yearYang ? 'Dương' : 'Âm'} ${ch.input.gender === 'nam' ? 'nam' : 'nữ'}</span><span class="l">Âm lịch ${lu.day}/${lu.month}${lu.leap ? ' nhuận' : ''}/${lu.year} · giờ ${BRANCHES[ch.hourBranch].name}</span>`);
+    this.fitted = '';
     this.updateLines();
     this.render();
   }
@@ -125,8 +147,11 @@ export class Tuvi extends Chapter {
   private tileHtml(p: Palace): string {
     const def = palaceDef(p);
     const star = (s: PlacedStar) => STAR.get(s.id)!;
-    const main = p.stars.filter((s) => star(s).kind === 'chinh').map((s) => `<b><span class="fn">${star(s).name}</span><span class="ab">${star(s).abbr}</span>${hoaTag(s.hoa)}</b>`).join('');
-    const minor = p.stars.filter((s) => star(s).kind !== 'chinh' && (this.showMinor || !star(s).minor)).map((s) => `<i class="${star(s).kind}">${star(s).abbr}${hoaTag(s.hoa)}</i>`).join('');
+    const main = p.stars.filter((s) => star(s).kind === 'chinh').map((s) => `<b>${fit(star(s).name, starShort(star(s).name))}${hoaTag(s.hoa)}</b>`).join('');
+    const others = p.stars.filter((s) => star(s).kind !== 'chinh' && (this.showMinor || !star(s).minor));
+    const minor = others.map((s) => `<i class="${star(s).kind}">${star(s).name}${hoaTag(s.hoa)}</i>`).join('')
+      // ô hẹp: CSS ẩn tên sao phụ, chỉ còn số lượng (kèm Hóa nếu có, để không mất dấu)
+      + (others.length ? `<span class="more">+${others.length} sao${others.map((s) => hoaTag(s.hoa)).join('')}</span>` : '');
     const f = this.flow;
     const tags = [p.isThan ? 'Thân' : '', p.tuan ? 'Tuần' : '', p.triet ? 'Triệt' : ''].filter(Boolean).map((t) => `<em>${t}</em>`).join('')
       + (p.branch === f.daiHan ? '<em class="dh" title="Đại hạn đang đi">ĐH</em>' : '') + (p.branch === f.tieuHan ? '<em class="th" title="Tiểu hạn của năm xem">TH</em>' : '') + (p.branch === f.luuThaiTue ? '<em class="fl" title="Lưu Thái Tuế">Lưu</em>' : '');
@@ -154,13 +179,13 @@ export class Tuvi extends Chapter {
   // ----------------- bảng thông tin -----------------
   private starRow(s: PlacedStar): string {
     const d = STAR.get(s.id)!;
-    return `<tr><td><b>${d.name}</b> <span class="han-s">${d.han}</span></td><td>${chip(KIND_LABEL[d.kind], KIND_COLOR[d.kind])}${s.hoa ? ' ' + chip(HOA[s.hoa].name + ' ' + HOA[s.hoa].han, HOA_COLOR[s.hoa]) : ''}</td></tr>`;
+    return `<tr><td><b>${d.name}</b> </td><td>${chip(KIND_LABEL[d.kind], KIND_COLOR[d.kind])}${s.hoa ? ' ' + chip(HOA[s.hoa].name, HOA_COLOR[s.hoa]) : ''}</td></tr>`;
   }
 
   /** Khối "Căn cứ" gập được: nguyên văn và vị trí trong sách. */
   private cites(key: string, list: readonly Cite[]): string {
     if (!list.length) return '';
-    return `<details class="cite" data-k="${key}"${this.openMap[key] ? ' open' : ''}><summary>Căn cứ (${list.length})</summary>${list.map(([b, at, q]) => `<p><q${b === 'toanthu' ? ' lang="zh"' : ''}>${q}</q> <small>${BOOKS[b].short}, ${at}</small></p>`).join('')}</details>`;
+    return `<details class="cite" data-k="${key}"${this.openMap[key] ? ' open' : ''}><summary>Căn cứ (${list.length})</summary>${list.map(([b, at, q]) => `<p>${quoteBody(q, b === 'toanthu')} <small>${BOOKS[b].short}, ${at}</small></p>`).join('')}</details>`;
   }
 
   /** Lời và căn cứ cho các sao trong cung; cặp sao sách luận chung mà cùng cung thì gộp một mục. */
@@ -179,7 +204,7 @@ export class Tuvi extends Chapter {
   }
 
   private books(ids: BookId[]): string {
-    return `<p class="hint" style="margin:8px 0 0"><b>Sách dẫn.</b> ${ids.map((i) => `<i>${BOOKS[i].short}</i>: ${BOOKS[i].full}${BOOKS[i].url ? ` <a href="${BOOKS[i].url}" target="_blank" rel="noopener">Mở bản chữ Hán</a>` : ''}`).join('<br>')}</p>`;
+    return `<p class="hint" style="margin:8px 0 0"><b>Sách dẫn.</b> ${ids.map((i) => `<i>${BOOKS[i].short}</i>: ${BOOKS[i].full}${BOOKS[i].url ? ` <a href="${BOOKS[i].url}" target="_blank" rel="noopener">Mở bản gốc chữ Hán</a>` : ''}`).join('<br>')}</p>`;
   }
 
   private acc(key: string, cls: string, title: string, pill: string, body: string): string {
@@ -206,7 +231,7 @@ export class Tuvi extends Chapter {
     const picker = `<div class="plist tvpick">${PALACES.map((d) => { const b = ch.palaces.find((q) => q.id === d.id)!.branch; return `<button type="button" class="btn sm${b === this.sel ? ' on' : ''}" data-b="${b}">${d.name}</button>`; }).join('')}</div>`;
 
     const near = (b: number) => `${pName(b)} (${bn(b)}): ${ch.palaces[b].stars.filter((s) => STAR.get(s.id)!.kind === 'chinh').map((s) => STAR.get(s.id)!.name).join(', ') || 'vô chính diệu'}`;
-    const palaceBody = `<h3 style="margin:4px 0 6px;color:var(--gold)">${def.name} ${def.han} · ${STEMS[p.stem].name} ${bn(p.branch)}</h3>
+    const palaceBody = `<h3 style="margin:4px 0 6px;color:var(--gold)">${def.name} · ${STEMS[p.stem].name} ${bn(p.branch)}</h3>
       <table class="t"><tbody>${p.stars.map((s) => this.starRow(s)).join('') || '<tr><td>Không có sao nào</td></tr>'}</tbody></table>
       <dl class="kv tight"><dt>Đại hạn</dt><dd>${p.daiHan[0]}–${p.daiHan[1]} tuổi</dd><dt>Trường Sinh</dt><dd>${p.truongSinh}</dd><dt>Thái Tuế · Bác Sĩ</dt><dd>${p.thaiTue} · ${p.bacSi}</dd>
         ${p.tuan || p.triet || p.isThan ? `<dt>Đánh dấu</dt><dd>${[p.isThan ? 'Thân cư' : '', p.tuan ? 'Tuần' : '', p.triet ? 'Triệt' : ''].filter(Boolean).join(', ')}</dd>` : ''}
@@ -218,7 +243,7 @@ export class Tuvi extends Chapter {
       <dt>Đại hạn đang đi</dt><dd>${f.daiHan === null ? `chưa vào Đại hạn đầu (bắt đầu lúc ${ch.cuc.n} tuổi)` : `${where(f.daiHan)} · ${ch.palaces[f.daiHan].daiHan[0]}–${ch.palaces[f.daiHan].daiHan[1]} tuổi`}</dd>
       <dt>Tiểu hạn</dt><dd>${where(f.tieuHan)}</dd><dt>Lưu Thái Tuế</dt><dd>${where(f.luuThaiTue)}</dd>
       <dt>Lưu Lộc Tồn</dt><dd>${where(f.luuLocTon)}</dd><dt>Lưu Kình · Đà</dt><dd>${where(f.luuKinhDuong)} · ${where(f.luuDaLa)}</dd>
-      ${(['loc', 'quyen', 'khoa', 'ky'] as HoaId[]).map((k) => `<dt style="color:${HOA_COLOR[k]}">Lưu ${HOA[k].name.replace('Hóa ', '')}</dt><dd>${STAR.get(f.luuHoa[k].star)!.name} → ${where(f.luuHoa[k].branch)}</dd>`).join('')}</dl>
+      ${(['loc', 'quyen', 'khoa', 'ky'] as HoaId[]).map((k) => `<dt style="color:${HOA_COLOR[k]}">Lưu ${hoaShort(k)}</dt><dd>${STAR.get(f.luuHoa[k].star)!.name} → ${where(f.luuHoa[k].branch)}</dd>`).join('')}</dl>
       <p class="hint" style="margin:8px 0 0">Trên ô lá số: <b>ĐH</b> = Đại hạn đang đi, <b>TH</b> = Tiểu hạn, <b>Lưu</b> = Lưu Thái Tuế. Năm xem tính theo <b>năm âm lịch</b> (Can Chi đổi ở mùng 1 Tết). Lưu Tứ hóa an trên các sao của lá số gốc.</p>`;
 
     const star = (s: PlacedStar) => STAR.get(s.id)!;
@@ -291,9 +316,18 @@ export class Tuvi extends Chapter {
     (this.lines.material as THREE.LineBasicMaterial).opacity = 0.55 + 0.3 * Math.sin(t * 2.2);
 
     const tilePx = SP / this.stage.pxToUnits(1);
-    const compact = tilePx < 140;
-    if (compact !== this.compact) { this.compact = compact; [...this.labels, this.center].forEach((l) => l.element.classList.toggle('c', compact)); }
-    if (compact) this.labels.forEach((l) => l.element.style.setProperty('--tw', `${Math.max(40, Math.round(tilePx - 6))}px`));
+    const size = tilePx >= 140 ? '' : tilePx >= 92 ? 'c' : tilePx >= 76 ? 'c xs' : 'c xs xxs';
+    if (size !== this.size) {
+      this.size = size;
+      [...this.labels, this.center].forEach((l) => { l.element.classList.toggle('c', size !== ''); l.element.classList.toggle('xs', size.includes('xs')); l.element.classList.toggle('xxs', size.includes('xxs')); });
+    }
+    const tw = size ? Math.max(40, Math.round(tilePx - 6)) : 0;
+    if (tw) this.labels.forEach((l) => l.element.style.setProperty('--tw', `${tw}px`));
+    // chỉ đo khi nhãn đã nằm trong trang (CSS2DRenderer gắn ở lần vẽ đầu)
+    if (this.fitted !== `${size}${tw}` && this.labels[0].element.clientHeight) {
+      this.fitted = `${size}${tw}`;
+      this.labels.forEach((l) => fitTile(l.element));
+    }
 
     let h = -1;
     if (this.stage.pointerIn) { const hit = this.stage.raycaster.intersectObject(this.tiles, false)[0]; if (hit && hit.instanceId !== undefined) h = hit.instanceId; }

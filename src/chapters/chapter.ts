@@ -12,7 +12,6 @@ export interface DateSel { y: number; m: number; d: number; h: number }
 
 export interface ChapterMeta {
   id: ChapterId;
-  han: string;
   title: string;
   heading: string;
   cam: { pos: Vec3; target?: Vec3 };
@@ -38,15 +37,15 @@ export abstract class Chapter {
 
   meta: ChapterMeta;
 
-  /** han/title lấy từ CHAPTER_LIST (một nguồn duy nhất), chương chỉ khai báo id, heading, cam. */
-  constructor(public stage: Stage, public app: App, m: Omit<ChapterMeta, 'han' | 'title'>) {
+  /** title lấy từ CHAPTER_LIST (một nguồn duy nhất), chương chỉ khai báo id, heading, cam. */
+  constructor(public stage: Stage, public app: App, m: Omit<ChapterMeta, 'title'>) {
     const info = chapterInfo(m.id);
-    const meta: ChapterMeta = { ...m, han: info.han, title: info.title };
+    const meta: ChapterMeta = { ...m, title: info.title };
     this.meta = meta;
     this.root.visible = false;
     this.panel = el('section', 'panel-body');
     this.panel.hidden = true;
-    this.panel.innerHTML = `<h2><span class="han">${meta.han}</span>${meta.heading}</h2>`;
+    this.panel.innerHTML = `<h2>${meta.heading}</h2>`;
   }
 
   enter(): void {

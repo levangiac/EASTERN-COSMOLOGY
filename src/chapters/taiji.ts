@@ -85,7 +85,7 @@ export class TaiJi extends Chapter {
     (this.galaxy.material as THREE.PointsMaterial).opacity = 0;
     this.root.add(this.galaxy);
 
-    this.heroLbl = makeLabel('<b>太極</b><span class="s">Thái cực · toàn thể chưa phân</span>', 'hero');
+    this.heroLbl = makeLabel('<b>Thái cực</b><span class="s">toàn thể chưa phân</span>', 'hero');
     this.heroLbl.position.set(0, -8.0, 0);
     this.heroLbl.element.style.transition = 'opacity .4s';
     this.root.add(this.heroLbl);
@@ -147,19 +147,19 @@ export class TaiJi extends Chapter {
     this.launching = 0.7;
   }
 
-  private static readonly PHASES: { han: string; title: string; text: string; claim: ClaimId }[] = [
-    { han: '無極', title: 'Vô cực — không hình tướng', claim: 'taiji.wuji', text: 'Khởi điểm chưa có hình, chưa có phương, chưa chia trên dưới, nên gọi là vô cực. Đó không phải một thứ đứng trước Thái cực, mà là một cách nói về chính Thái cực. Vòng mờ ở đây chỉ để gợi hình.' },
-    { han: '太極', title: 'Thái cực — toàn thể chưa phân', claim: 'taiji.sequence', text: 'Cái toàn thể còn nguyên một khối, chưa phân âm dương nhưng sẽ sinh ra cả hai. Vì thế nó hiện ra là một khối sáng thuần nhất; đĩa âm dương quen thuộc đến ở bước sau.' },
-    { han: '兩儀', title: 'Lưỡng nghi — âm dương đã phân', claim: 'taiji.liangyi', text: 'Một khối tách làm hai: dương sáng, âm tối, bên này mang sẵn mầm của bên kia. Mỗi nửa lại chia đôi, rồi chia đôi nữa, thành Tứ tượng, Bát quái và 64 quẻ.' },
+  private static readonly PHASES: { title: string; text: string; claim: ClaimId }[] = [
+    { title: 'Vô cực — không hình tướng', claim: 'taiji.wuji', text: 'Khởi điểm chưa có hình, chưa có phương, chưa chia trên dưới, nên gọi là vô cực. Đó không phải một thứ đứng trước Thái cực, mà là một cách nói về chính Thái cực. Vòng mờ ở đây chỉ để gợi hình.' },
+    { title: 'Thái cực — toàn thể chưa phân', claim: 'taiji.sequence', text: 'Cái toàn thể còn nguyên một khối, chưa phân âm dương nhưng sẽ sinh ra cả hai. Vì thế nó hiện ra là một khối sáng thuần nhất; đĩa âm dương quen thuộc đến ở bước sau.' },
+    { title: 'Lưỡng nghi — âm dương đã phân', claim: 'taiji.liangyi', text: 'Một khối tách làm hai: dương sáng, âm tối, bên này mang sẵn mầm của bên kia. Mỗi nửa lại chia đôi, rồi chia đôi nữa, thành Tứ tượng, Bát quái và 64 quẻ.' },
   ];
 
   setPhase(n: number): void {
     this.phase = Math.max(0, Math.min(2, n));
     this.phaseSeg.set(String(this.phase));
     const P = TaiJi.PHASES[this.phase];
-    this.phaseCard.innerHTML = `<div class="sub">${this.phase + 1} / 3</div><div class="big"><span style="font-family:var(--han);color:var(--gold)">${P.han}</span> ${P.title.split(' — ')[0]}</div><div class="sub" style="margin:2px 0 6px">${P.title.split(' — ')[1]}</div><p style="margin:0">${P.text}</p>${basis(P.claim)}`;
+    this.phaseCard.innerHTML = `<div class="sub">${this.phase + 1} / 3</div><div class="big">${P.title.split(' — ')[0]}</div><div class="sub" style="margin:2px 0 6px">${P.title.split(' — ')[1]}</div><p style="margin:0">${P.text}</p>${basis(P.claim)}`;
     this.heroLbl.element.style.opacity = '0';
-    window.setTimeout(() => { this.heroLbl.setHtml(`<b>${P.han}</b><span class="s">${P.title.replace(' — ', ' · ')}</span>`); this.heroLbl.element.style.opacity = '0.9'; }, 280);
+    window.setTimeout(() => { this.heroLbl.setHtml(`<b>${P.title.split(' — ')[0]}</b><span class="s">${P.title.split(' — ')[1]}</span>`); this.heroLbl.element.style.opacity = '0.9'; }, 280);
     this.spawnRipple();
   }
 

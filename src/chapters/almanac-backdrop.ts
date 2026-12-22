@@ -238,7 +238,7 @@ export class AlmanacBackdrop {
       l.element.classList.toggle('on', i === monthBranch);
       const khi = terms.find((t) => t.def.kind === 'khi' && Math.round(((t.def.lambda - 270 + 360) % 360) / 30) % 12 === i);
       const season = CARDINAL[i];
-      l.setHtml(`<span class="hz">${BRANCHES[i].han}</span>${BRANCHES[i].name}${season ? `<i style="color:${ELEMENT_COLOR[season[1]]}">${season[0]}</i>` : ''}${khi ? `<small>${khi.def.vi} ${khi.vn.d}/${khi.vn.m}</small>` : ''}`);
+      l.setHtml(`<span class="hz">${BRANCHES[i].name}</span>${season ? `<i style="color:${ELEMENT_COLOR[season[1]]}">${season[0]}</i>` : ''}${khi ? `<small>${khi.def.vi} ${khi.vn.d}/${khi.vn.m}</small>` : ''}`);
     });
     const tiet = terms.filter((t) => t.def.kind === 'tiet');
     this.termLabels.forEach((l, i) => {

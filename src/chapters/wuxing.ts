@@ -63,7 +63,7 @@ export class WuXing extends Chapter {
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(1.05, 40, 28), new THREE.MeshBasicMaterial({ color: e.color, toneMapped: false }));
       mesh.userData.id = id;
       const halo = glowSprite(e.color, 6.2, 0.75);
-      const label = makeLabel(`<span class="hz" style="color:${e.color}">${e.han}</span><b>${e.name}</b><span class="s">${e.mua} · ${e.phuong}</span>`, 'el');
+      const label = makeLabel(`<b style="color:${e.color}">${e.name}</b><span class="s">${e.mua} · ${e.phuong}</span>`, 'el');
       const pos = new THREE.Vector3(...posOf(id, 'vong'));
       mesh.position.copy(pos);
       halo.position.copy(pos);
@@ -134,7 +134,7 @@ export class WuXing extends Chapter {
     IDS.forEach((id) => {
       const e = ELEMENTS[id];
       const qs = TRIGRAMS.filter((t) => t.hanh === id).map((t) => `${t.sym} ${t.name}`).join(', ');
-      const tr = el('tr', 'click', `<td style="color:${e.color}"><b>${e.han} ${e.name}</b></td><td>${qs}</td><td>${e.mua}</td><td>${e.phuong}</td>`);
+      const tr = el('tr', 'click', `<td style="color:${e.color}"><b>${e.name}</b></td><td>${qs}</td><td>${e.mua}</td><td>${e.phuong}</td>`);
       tr.addEventListener('click', () => this.selectEl(id));
       tb.append(tr);
     });
@@ -148,7 +148,7 @@ export class WuXing extends Chapter {
     const nm = (x: ElementId) => chip(ELEMENTS[x].name, ELEMENTS[x].color);
     const qs = TRIGRAMS.filter((t) => t.hanh === id);
     this.info.innerHTML = `<div class="card glow">
-      <div class="big"><span style="font-family:var(--han);color:${e.color}">${e.han}</span> ${e.name}</div>
+      <div class="big" style="color:${e.color}">${e.name}</div>
       <div class="sub">${e.mua} · phương ${e.phuong}</div>
       <div class="row" style="margin:10px 0 4px">${qs.map((t) => `<span class="hexhead" style="gap:6px">${miniHex(t.lines)}<b>${t.name}</b></span>`).join('')}</div>
       <dl class="kv">

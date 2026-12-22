@@ -27,7 +27,7 @@ const TEXT: Record<Layout, { title: string; body: string; claims: ClaimId[] }> =
   wen: {
     claims: ['hex.wen', 'hex.thacTong'],
     title: 'Thứ tự Văn Vương — 32 cặp',
-    body: 'Kinh văn lại đi theo một thứ tự khác, từng cặp hai quẻ, 「二二相耦，非覆即變」: hoặc lật ngược nhau (tổng, đường xanh lam), hoặc đổi hết hào (thác, đường tím). 56 quẻ ghép theo tổng; còn 8 quẻ lật ngược vẫn y nguyên (Càn, Khôn, Di, Đại Quá, Khảm, Ly, Trung Phu, Tiểu Quá) thì ghép theo thác.',
+    body: 'Kinh văn lại đi theo một thứ tự khác, từng cặp hai quẻ: hoặc lật ngược nhau (tổng, đường xanh lam), hoặc đổi hết hào (thác, đường tím). 56 quẻ ghép theo tổng; còn 8 quẻ lật ngược vẫn y nguyên (Càn, Khôn, Di, Đại Quá, Khảm, Ly, Trung Phu, Tiểu Quá) thì ghép theo thác.',
   },
   palace: {
     claims: ['hex.palace'],

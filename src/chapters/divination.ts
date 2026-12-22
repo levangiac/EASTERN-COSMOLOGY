@@ -77,7 +77,7 @@ const vietHtml = (viet: string): string => {
 const loadJournal = (): Journal[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]') as Journal[]; } catch { return []; } };
 const saveJournal = (j: Journal[]): void => { try { localStorage.setItem(KEY, JSON.stringify(j)); } catch { /* bộ nhớ bị chặn */ } };
 
-function coinTexture(han: string, sub: string, rot: number): THREE.CanvasTexture {
+function coinTexture(face: string, sub: string, rot: number): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const g = c.getContext('2d')!;
@@ -86,8 +86,8 @@ function coinTexture(han: string, sub: string, rot: number): THREE.CanvasTexture
   g.fillStyle = grd; g.beginPath(); g.arc(128, 128, 126, 0, Math.PI * 2); g.fill();
   g.strokeStyle = '#7a5518'; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 112, 0, Math.PI * 2); g.stroke();
   g.fillStyle = '#4a3208'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '700 118px "Noto Serif SC", "Songti SC", serif';
-  g.fillText(han, 128, 118);
+  g.font = '700 68px "Noto Serif", serif';
+  g.fillText(face, 128, 118);
   g.font = '600 38px "Be Vietnam Pro", sans-serif';
   g.fillText(sub, 128, 202);
   const t = new THREE.CanvasTexture(c);
@@ -141,7 +141,7 @@ export class Divination extends Chapter {
     tray.add(rl, ringLine(4.3, 0xe3bd62, 0.12), glowSprite(0xe3bd62, 11, 0.25));
     this.root.add(tray);
 
-    const faceH = coinTexture('陽', 'ngửa · 3', Math.PI / 2), faceT = coinTexture('陰', 'sấp · 2', -Math.PI / 2);
+    const faceH = coinTexture('Dương', 'ngửa · 3', Math.PI / 2), faceT = coinTexture('Âm', 'sấp · 2', -Math.PI / 2);
     const side = new THREE.MeshBasicMaterial({ color: 0x9a7326, toneMapped: false });
     WIDE.coinX.forEach((x) => {
       const pivot = new THREE.Group();
@@ -406,7 +406,7 @@ export class Divination extends Chapter {
     quick.innerHTML = `<div class="sub">Đọc nhanh${q ? ` · <i>${htmlEsc(q.length > 90 ? q.slice(0, 88) + '…' : q)}</i>` : ''}</div>
       <div class="qhead">${miniHex(r.lines, r.moving)}<div><b>${r.chu.fullName}</b>${moved ? ` <span class="sub">→</span> <b>${r.bienHex.fullName}</b>` : ' <span class="sub">(không biến)</span>'}</div></div>
       <div class="tone">${chip(tone.label, tone.color)}<span class="sub">${tone.note}</span></div>
-      ${tone.words.length ? `<div class="sub tw">Từ đoán trong lời chính: ${tone.words.map(([h, v]) => `<span class="hz">${h}</span> ${v}`).join(' · ')}</div>` : ''}
+      ${tone.words.length ? `<div class="sub tw">Từ đoán trong lời chính: ${tone.words.map(([, v]) => v).join(' · ')}</div>` : ''}
       <dl class="kv tight qdl">
         <dt>Bây giờ</dt><dd>${kc.y}</dd>
         <dt>Mấu chốt</dt><dd>${keyHtml}</dd>
@@ -445,7 +445,7 @@ export class Divination extends Chapter {
         <div class="verse han">${p.han}</div>${vietHtml(p.viet)}</div>`).join('')
       + `<p class="hint" style="margin-top:0">${r.chuHi.n} hào động → quy tắc Chu Hi cho ${r.chuHi.n} hào. ★ = lời lấy làm chính${r.chuHi.n === 3 ? '; với ba hào động vẫn đọc cả hai lời quẻ, lời không có ★ là phần bổ sung' : ''}.</p>
       <details class="card"><summary>Từ đoán trong lời Kinh: cát, hung, hối, lận…</summary>
-        <table class="t" style="margin-bottom:0"><tbody>${TU_DOAN.map(([h, n, y]) => `<tr><td style="font-family:var(--han);color:var(--gold);white-space:nowrap">${h}</td><td style="white-space:nowrap">${n}</td><td class="sub">${y}</td></tr>`).join('')}</tbody></table>${basis('tudoan.terms')}</details>`);
+        <table class="t" style="margin-bottom:0"><tbody>${TU_DOAN.map(([, n, y]) => `<tr><td style="color:var(--gold);white-space:nowrap">${n}</td><td class="sub">${y}</td></tr>`).join('')}</tbody></table>${basis('tudoan.terms')}</details>`);
 
     // hai quẻ: ý chính, lời quẻ (nếu chưa hiện ở trên), Đại tượng
     const shown = new Set(reads.filter(({ x }) => x.kind === 'thoan').map(({ x }) => x.source));
