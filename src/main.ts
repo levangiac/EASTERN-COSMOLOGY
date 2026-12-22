@@ -21,6 +21,10 @@ const appEl = document.getElementById('app')!;
 const loader = document.getElementById('loader')!;
 const card = document.getElementById('chapterCard')!;
 const hint = document.getElementById('hint')!;
+const mPrev = document.getElementById('mPrev') as HTMLButtonElement;
+const mNext = document.getElementById('mNext') as HTMLButtonElement;
+const mMenu = document.getElementById('mMenu')!;
+const toc = document.getElementById('toc') as HTMLDialogElement;
 const sheetBar = panel.querySelector<HTMLElement>('.sheet-bar')!;
 
 /** localStorage có thể ném lỗi (cửa sổ riêng tư, bị chặn): bọc lại. */
@@ -35,6 +39,9 @@ const LEGACY: Record<string, ChapterId> = {
   lapque: 'divination', tamphap: 'mindset', canchi: 'ganzhi', quanhe: 'relations', kientru: 'officers', tietkhi: 'solar-terms', lich: 'almanac', tuvidaushu: 'tuvi',
 };
 const resolveId = (h: string): ChapterId => (LEGACY[h] ?? h) as ChapterId;
+
+/** Điện thoại dọc: hệ số lại gần cho các cảnh còn thừa chỗ hai bên (nhỏ hơn 1 = cảnh to hơn). */
+const PHONE_FIT: Partial<Record<ChapterId, number>> = { bagua: 0.84, wuxing: 1.08, hexagrams: 0.82, ganzhi: 0.88, relations: 0.78, officers: 0.92, 'solar-terms': 0.88, tuvi: 0.72 };
 
 type ChapterCtor = new (stage: StageT, app: App) => Chapter;
 /** Mã từng chương tải lười: mỗi chương thành một chunk riêng, chỉ tải khi mở (hoặc tải trước lúc rảnh). */
@@ -54,6 +61,22 @@ const LOADERS: Record<ChapterId, () => Promise<ChapterCtor>> = {
   almanac: () => import('./chapters/almanac').then((m) => m.Almanac),
   tuvi: () => import('./chapters/tuvi').then((m) => m.Tuvi),
 };
+
+/** Đoạn mở đầu: ở bảng nửa màn trên điện thoại chỉ hiện ba dòng, kèm nút đọc tiếp (CSS lo việc gập). */
+function foldLeads(root: HTMLElement): void {
+  root.querySelectorAll<HTMLElement>('p.lead').forEach((p) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lead-more';
+    b.textContent = 'Đọc tiếp';
+    b.addEventListener('click', () => { p.classList.add('open'); });
+    p.after(b);
+  });
+}
+/** Đoạn vừa ba dòng thì không cần nút. */
+function measureLeads(root: HTMLElement): void {
+  root.querySelectorAll<HTMLElement>('p.lead').forEach((p) => p.classList.toggle('fits', p.scrollHeight <= p.clientHeight + 2));
+}
 
 function webglOK(): boolean {
   try {
@@ -100,6 +123,7 @@ function start(): void {
         const c = new Ctor(stage, app);
         stage.scene.add(c.root);
         panelBody.append(c.panel);
+        foldLeads(c.panel);
         byId.set(id, c);
         stage.warm(c.root);
         return c;
@@ -125,6 +149,39 @@ function start(): void {
     nav.append(b);
     navBtns.set(c.id, b);
   });
+
+  // điện thoại: thanh lùi / mục lục / tới, vì hàng chữ Hán không đủ chỗ ghi tên Việt
+  const tocBtns = new Map<ChapterId, HTMLButtonElement>();
+  let tocGrid: HTMLElement | null = null;
+  toc.innerHTML = '<div class="toc-head"><b>Mục lục</b><button type="button" class="toc-x" aria-label="Đóng">✕</button></div>';
+  CHAPTER_LIST.forEach((c, i) => {
+    if (c.section || !tocGrid) {
+      const h = document.createElement('h4');
+      h.textContent = c.section ?? '';
+      tocGrid = document.createElement('div');
+      tocGrid.className = 'toc-grid';
+      toc.append(h, tocGrid);
+    }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = `<span class="t">${i + 1}. ${c.title}</span><span class="h">${c.han}</span>`;
+    b.addEventListener('click', () => { toc.close(); go(c.id); });
+    tocGrid.append(b);
+    tocBtns.set(c.id, b);
+  });
+  toc.querySelector('.toc-x')!.addEventListener('click', () => toc.close());
+  toc.addEventListener('click', (e) => { if (e.target === toc) toc.close(); }); // chạm ra ngoài
+  mMenu.addEventListener('click', () => { toc.showModal(); toc.querySelector<HTMLElement>('[aria-current]')?.focus(); });
+  mPrev.addEventListener('click', () => step(-1));
+  mNext.addEventListener('click', () => step(1));
+  const syncMnav = (id: ChapterId) => {
+    const i = ids.indexOf(id), c = CHAPTER_LIST[i];
+    mMenu.querySelector('.h')!.textContent = c.han;
+    mMenu.querySelector('.t')!.textContent = `${i + 1}. ${c.title}`;
+    mPrev.disabled = i === 0;
+    mNext.disabled = i === ids.length - 1;
+    tocBtns.forEach((b, k) => { if (k === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  };
 
   /** Viên chỉ báo vàng trượt tới nút đang chọn (đo sau khi nút đổi bề rộng vì hiện thêm tên chương). */
   const moveInd = () => {
@@ -196,7 +253,10 @@ function start(): void {
       try {
         current?.exit();
         current = next;
+        layout(); // hệ số lùi camera trên điện thoại tùy chương, phải có trước khi enter() bay camera
         next.enter();
+        measureLeads(next.panel);
+        syncMnav(id);
         if (pendingQuery && pendingQuery.id === id) {
           const q = pendingQuery.q;
           pendingQuery = null;
@@ -256,15 +316,21 @@ function start(): void {
     appEl.style.setProperty('--pofs', `${stage.panelOffset}px`);
     appEl.style.setProperty('--pofsY', `${stage.panelOffsetY}px`);
     // thiết kế gốc: vùng nhìn khoảng 1.19 : 1 (màn rộng có panel); hẹp hơn thì lùi camera ra
-    stage.setFit(Math.min(3.2, Math.max(1, (1.19 * H) / usableW, 1 / visFrac)));
+    const phone = !desktop && W < 600;
+    // máy thấp (vd 360×640): khoảng trống giữa logo và bảng hẹp hơn bề ngang nhiều, phải lùi thêm để hàng dưới không chui sau bảng
+    const ownCam = current?.meta.id === 'almanac'; // lưới lịch tự tính khoảng cách riêng
+    const short = phone && open && !tall && !ownCam ? Math.min(1.4, Math.max(1, W / Math.max(120, H * 0.56 - 116) / 1.15)) : 1;
+    const zoom = phone && current ? (PHONE_FIT[current.meta.id] ?? 1) * short : 1;
+    stage.setFit(Math.min(3.2, Math.max(1, (1.19 * H) / usableW, 1 / visFrac)) * zoom);
+    if (current) measureLeads(current.panel);
   };
   toggle.addEventListener('click', () => { open = !open; layout(); });
-  // Kéo thanh trên của sheet: vuốt lên = mở rộng, vuốt xuống = thu nhỏ / đóng. Chạm (không kéo) vẫn là nút như cũ.
-  let drag: { y: number; id: number; moved: boolean } | null = null;
+  // Kéo thanh trên của sheet: bảng cao thấp theo ngón tay, thả ra thì về mức gần nhất (đóng / nửa / cao); vuốt nhanh thì theo hướng vuốt. Chạm (không kéo) vẫn là nút như cũ.
+  let drag: { y: number; id: number; moved: boolean; h: number; t: number } | null = null;
   let suppressClick = false;
   sheetBar.addEventListener('pointerdown', (e) => {
     if ((e.target as HTMLElement).closest('.sheet-btn')) return;
-    drag = { y: e.clientY, id: e.pointerId, moved: false };
+    drag = { y: e.clientY, id: e.pointerId, moved: false, h: panel.offsetHeight, t: performance.now() };
     sheetBar.setPointerCapture(e.pointerId);
     sheetBar.classList.add('drag');
   });
@@ -272,18 +338,28 @@ function start(): void {
     if (!drag || e.pointerId !== drag.id) return;
     const dy = e.clientY - drag.y;
     if (Math.abs(dy) > 6) drag.moved = true;
-    if (drag.moved) panel.style.translate = `0 ${Math.max(-40, dy) * 0.6}px`;
+    if (drag.moved) {
+      panel.style.transition = 'none';
+      panel.style.height = `${Math.min(window.innerHeight - 122, Math.max(64, drag.h - dy))}px`;
+    }
   });
   const endDrag = (e: PointerEvent) => {
     if (!drag || e.pointerId !== drag.id) return;
     const dy = e.clientY - drag.y;
-    panel.style.translate = '';
+    const endH = panel.offsetHeight;
+    panel.style.transition = '';
+    void panel.offsetHeight; // áp lại chuyển tiếp trước khi trả chiều cao về CSS
+    panel.style.height = '';
     sheetBar.classList.remove('drag');
     if (drag.moved) {
       suppressClick = true;
       setTimeout(() => { suppressClick = false; }, 0);
-      if (dy < -36) { tall = true; layout(); }
-      else if (dy > 36) { if (tall) tall = false; else open = false; layout(); }
+      const v = dy / Math.max(1, performance.now() - drag.t), half = window.innerHeight * 0.44, full = window.innerHeight - 122;
+      if (e.type === 'pointercancel') { /* giữ mức cũ */ }
+      else if (Math.abs(v) > 0.5 && Math.abs(dy) > 24) { if (v < 0) tall = true; else if (tall) tall = false; else open = false; }
+      else if (endH < half * 0.6) { open = false; tall = false; }
+      else tall = endH > (half + full) / 2;
+      layout();
     }
     drag = null;
   };

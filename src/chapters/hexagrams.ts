@@ -173,7 +173,10 @@ export class Hexagrams extends Chapter {
   }
 
   private camFor(l: Layout): Vec3 {
-    return { grid: [0, -3, 31], ring: [0, -4, 46], wen: [0, -3, 31], palace: [0, -4, 68], month: [0, -4, 54] }[l] as Vec3;
+    const pos = { grid: [0, -3, 31], ring: [0, -4, 46], wen: [0, -3, 31], palace: [0, -4, 68], month: [0, -4, 54] }[l] as Vec3;
+    // điện thoại dọc: các vòng tròn cần lùi ra để nhãn không bị logo và bảng che
+    const back = window.matchMedia('(orientation: portrait) and (max-width: 599px)').matches ? { grid: 1, ring: 1.28, wen: 1, palace: 1.2, month: 1 }[l] : 1;
+    return pos.map((v) => v * back) as Vec3;
   }
 
   private setLabels(l: Layout): void {

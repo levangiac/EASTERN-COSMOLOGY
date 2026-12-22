@@ -219,6 +219,7 @@ export class Stage {
     this.unpar();
     const k = f / this.fit;
     this.fit = f;
+    this.controls.maxDistance = 90 * Math.max(1, f); // màn hẹp phải lùi xa hơn: giới hạn cố định làm các vòng lớn bị cắt mép
     if (Math.abs(k - 1) < 1e-3) return;
     const t = this.controls.target;
     this.camera.position.sub(t).multiplyScalar(k).add(t);

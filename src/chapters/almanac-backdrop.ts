@@ -205,6 +205,9 @@ export class AlmanacBackdrop {
     return g;
   }
 
+  /** Màn hẹp thì ẩn vành tiết khí / Can Chi (kèm nhãn), chỉ giữ đế và lưới ngày. */
+  showRing(on: boolean): void { this.ring.visible = on; }
+
   /** Đặt đế theo số hàng của tháng (4–6); vành là đường tròn thật, đồng tâm với đế và ôm trọn cả bốn góc đế. */
   layout(rows: number): void {
     const top = TITLE_Y + 0.75, bottom = rowY(rows - 1) - TILE / 2 - 0.4, w = PLATE_W, h = top - bottom;

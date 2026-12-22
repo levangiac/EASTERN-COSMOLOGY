@@ -33,6 +33,15 @@ const GLOW_HD = new THREE.Color(0xffb840), GLOW_OK = new THREE.Color(0x46e0a4);
 // Nhìn chếch từ dưới 31°, cách 28,4: thông số tìm bằng cách chiếu thử cả cụm vòng (đường kính nhãn ≈ 25,8) cho tháng 5 và 6 hàng
 // vào vùng nhìn 1,19 : 1 — vừa khung, chừa thanh chương ở dưới, ô lịch lớn nhất có thể và hàng ô không bị ép dẹt quá 0,8.
 const CAM_POS: [number, number, number] = [0, -17.23, 24.34], CAM_TARGET: [number, number, number] = [0, -2.6, 0];
+// Màn dọc hẹp (điện thoại): vành ngoài nhỏ tới mức không đọc được, nên ẩn vành và lại gần cho lưới ngày rộng gần hết màn.
+const NARROW_ASPECT = 0.8, NARROW_MAX_W = 600; // máy tính bảng để dọc vẫn đủ chỗ cho vành
+/** Góc nhìn cho màn dọc; `r` = cao / rộng. Máy càng dài thì lưới càng to (zoom) và càng hạ thấp (dy) để tránh logo. */
+function narrowCam(r: number): { pos: [number, number, number]; target: [number, number, number] } {
+  const zoom = THREE.MathUtils.clamp(0.6 + (2.1 - r) * 0.25, 0.6, 0.68), dy = THREE.MathUtils.clamp(3.2 * r - 3.2, 0.6, 4);
+  const ty = CAM_TARGET[1] + dy;
+  return { pos: [0, ty + (CAM_POS[1] - CAM_TARGET[1]) * zoom, CAM_POS[2] * zoom], target: [0, ty, 0] };
+}
+
 /** Kinh độ Mặt Trời (độ) tại một giờ VN của một ngày. */
 const jdVN = (y: number, m: number, d: number, hVN: number): number => jdFromUtcMs(Date.UTC(y, m - 1, d, hVN - 7));
 const lambdaAt = (y: number, m: number, d: number, hVN: number): number => sunLongitude(jdVN(y, m, d, hVN));
@@ -59,8 +68,12 @@ export class Almanac extends Chapter {
   bar: DateBar;
   birth = el('input');
   act = el('select');
+  /** Thẻ ngày đang chọn: đứng đầu bảng vì đó là thứ người mở lịch cần thấy ngay. */
+  top = el('div');
   out = el('div');
   pOut = el('div');
+  private narrow = false;
+  private camKey = 0;
   birthYear: number | undefined;
   activity: Activity | undefined;
   res: AlmanacResult;
@@ -100,7 +113,7 @@ export class Almanac extends Chapter {
     this.tip = makeLabel('', 'tip'); this.tip.visible = false; this.root.add(this.tip);
 
     const p = this.panel;
-    p.insertAdjacentHTML('beforeend', `<p class="lead">Tờ lịch là nơi Can Chi, tiết khí và mười hai Trực gặp nhau: mỗi ô là một ngày. Đọc theo hai tầng: trước là <b>tính toán lịch pháp</b>, kiểm lại được; sau là <b>diễn giải truyền thống</b>, không phải kết luận khoa học.</p>`);
+    const lead = el('p', 'lead', `Tờ lịch là nơi Can Chi, tiết khí và mười hai Trực gặp nhau: mỗi ô là một ngày. Đọc theo hai tầng: trước là <b>tính toán lịch pháp</b>, kiểm lại được; sau là <b>diễn giải truyền thống</b>, không phải kết luận khoa học.`);
     this.colorSeg = seg([
       { id: 'hd', label: '✦ Hoàng đạo', title: 'Tô màu theo ngày Hoàng đạo / Hắc đạo' },
       { id: 'truc', label: 'Trực', title: 'Tô màu theo 12 Trực' },
@@ -121,7 +134,9 @@ export class Almanac extends Chapter {
     this.act.options[0].text = '— chưa chọn —';
     const personal = el('div', 'card personal');
     personal.append(el('div', 'ph', '<b>Cá nhân hoá</b> <span class="sub">— kết quả đánh dấu thẳng lên lịch</span>'), g, this.pOut);
-    p.append(this.bar.root, legendCard, personal, this.out);
+    this.bar.root.classList.add('almanac-bar');
+    this.bar.root.prepend(this.bar.root.querySelector('.row')!); // nút lùi/tới ngày nằm sát thẻ ngày
+    p.append(this.top, this.bar.root, this.out, lead, legendCard, personal);
     this.refresh();
   }
 
@@ -144,7 +159,7 @@ export class Almanac extends Chapter {
     if (!w) return;
     this._pa.set(-SP / 2, 0, 0).project(cam); this._pb.set(SP / 2, 0, 0).project(cam);
     const step = Math.abs(this._pb.x - this._pa.x) * w / 2;
-    const k = Math.round(THREE.MathUtils.clamp(step / 112, 0.7, 1.12) * 50) / 50;
+    const k = Math.round(THREE.MathUtils.clamp(step / 112, this.narrow ? 0.88 : 0.7, 1.12) * 50) / 50;
     const density = step < 60 ? 'tiny' : step < 76 ? 'dense' : '';
     if (k === this.labelK && density === this.labelDensity) return;
     this.labelK = k; this.labelDensity = density;
@@ -376,7 +391,7 @@ export class Almanac extends Chapter {
     return `<ul style="margin:6px 0;padding-left:18px;font-size:13px;line-height:1.55">${lines || '<li class="hint">Không có hợp/xung/hình/hại/phá nào trong cơ sở dữ liệu.</li>'}${lines2}</ul>`;
   }
 
-  private openMap: Record<string, boolean> = { hd: true, calc: true, trad: true, cast: false, var: false };
+  private openMap: Record<string, boolean> = { hd: false, calc: false, trad: false, cast: false, var: false };
 
   private acc(key: string, cls: string, title: string, pill: string, body: string): string {
     return `<details class="acc ${cls}" data-k="${key}"${this.openMap[key] ? ' open' : ''}><summary>${title}${pill}</summary><div class="acc-body">${body}</div></details>`;
@@ -470,8 +485,8 @@ export class Almanac extends Chapter {
         <li>Tài thần ngày Quý: có nơi ghi Chính Tây, có nơi ghi Tây Bắc. Dương công kỵ trong tháng nhuận tính như tháng chính. Chưa đưa Sát chủ, Thọ tử vì các sách ghi quy tắc khác nhau.</li>
         <li>“Nên/kỵ” của 12 Trực ở đây theo 《協紀辨方書》 (Hiệp kỷ biện phương thư); Ngọc hạp chính tông và lịch Việt hiện hành ghi khác (vd nhiều lịch coi ngày Bế hợp an táng), chưa so khớp từng sách.</li></ul>`;
 
-    this.out.innerHTML = hero + pillars
-      + this.acc('hd', 'trad', 'Xem ngày: hoàng đạo, sao, tuổi xung, hướng', '<span class="pill unverified">truyền thống</span>', hdBody)
+    this.top.innerHTML = hero + pillars;
+    this.out.innerHTML = this.acc('hd', 'trad', 'Xem ngày: hoàng đạo, sao, tuổi xung, hướng', '<span class="pill unverified">truyền thống</span>', hdBody)
       + this.acc('calc', 'calc', 'Tính toán lịch pháp', '<span class="pill verified">kiểm chứng được</span>', calc)
       + this.acc('trad', 'trad', 'Diễn giải truyền thống', '<span class="pill unverified">không phải khoa học</span>', trad)
       + this.acc('cast', '', 'Gieo quẻ cho ngày này', '', '<div id="castbox"></div>')
@@ -498,11 +513,27 @@ export class Almanac extends Chapter {
     if (q.get('b')) { const y = Math.floor(Number(q.get('b'))); this.birth.value = q.get('b')!; this.birthYear = y >= 1900 && y <= 2099 ? y : undefined; }
     if (q.get('a') && (PICKABLE as string[]).includes(q.get('a')!)) { this.act.value = q.get('a')!; this.activity = q.get('a') as Activity; }
     this.refresh();
-    this.stage.flyTo(CAM_POS, CAM_TARGET, 0);
+    this.stage.flyTo(this.meta.cam.pos, this.meta.cam.target, 0);
   }
 
   /** Vào chương: nền sao dịu xuống để lưới lịch nổi lên; ra khỏi chương thì trả lại độ sáng. */
-  protected override onEnter(): void { this.starTarget = 0.45; this.bar.sync(); this.refresh(); }
+  protected override onEnter(): void {
+    this.starTarget = 0.45; this.bar.sync(); this.refresh();
+    if (this.fitScreen()) this.stage.flyTo(this.meta.cam.pos, this.meta.cam.target, 1.6);
+  }
+
+  /** Chọn góc nhìn theo hình dạng màn hình; trả về true nếu vừa đổi (kể cả khi xoay máy giữa chừng). */
+  private fitScreen(): boolean {
+    const { clientWidth: w, clientHeight: h } = this.stage.host;
+    if (!w || !h) return false;
+    const narrow = w < NARROW_MAX_W && w / h < NARROW_ASPECT, key = narrow ? Math.round((h / w) * 10) : 0;
+    if (key === this.camKey) return false;
+    this.camKey = key; this.narrow = narrow;
+    this.meta.cam = narrow ? narrowCam(h / w) : { pos: CAM_POS, target: CAM_TARGET };
+    this.backdrop.showRing(!narrow);
+    this.labelK = 0; // cỡ chữ trên ô phải đo lại
+    return true;
+  }
 
   override click(): void {
     if (this.hover >= 0 && this.cells[this.hover]) {
@@ -519,6 +550,7 @@ export class Almanac extends Chapter {
       const now = todayVN();
       if (jdnOf(now.y, now.m, now.d) !== this.todayJdn) this.refresh();
     }
+    if (this.fitScreen()) this.stage.flyTo(this.meta.cam.pos, this.meta.cam.target, 0.6);
     const d = this.app.date;
     const selIdx = this.cells.findIndex((c) => c && c.d === d.d);
     for (let i = 0; i < 42; i++) {

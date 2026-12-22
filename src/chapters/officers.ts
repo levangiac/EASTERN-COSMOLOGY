@@ -122,7 +122,7 @@ export class Officers extends Chapter {
     // panel
     const p = this.panel;
     p.insertAdjacentHTML('beforeend', `<p class="lead">Từ Chi của ngày và Chi của tháng, người xưa lập ra vòng <b>mười hai Trực</b>. Trực của một ngày là khoảng cách từ <b>Chi của tháng tiết khí</b> đến <b>Chi của ngày</b>, không phụ thuộc số tháng âm lịch.</p>
-      <div class="verse" style="font-size:14px">officerIndex = (dayBranchIndex − monthBranchIndex + 12) mod 12<small>Chi tháng lấy theo tiết khí (nguyệt kiến), không phải tháng âm lịch.</small></div>${basis('truc.rule')}`);
+      <div class="verse" style="font-size:14px">Trực = (Chi ngày − Chi tháng + 12) mod 12<small>Chi tháng lấy theo tiết khí (nguyệt kiến), không phải tháng âm lịch.</small></div>${basis('truc.rule')}`);
     this.bar = dateBar(app.date, () => this.refresh(), false);
     p.append(this.bar.root, this.calc, el('h3', '', 'Trực đang xem'), this.detail, el('h3', '', 'Các ngày quanh đây'), this.strip, el('h3', '', 'Mười hai Trực'), this.grid);
     OFFICERS.forEach((o) => this.grid.append(btn(`${o.han} ${o.vi}`, () => { this.sel = o.idx; this.renderDetail(); }, 'sm')));

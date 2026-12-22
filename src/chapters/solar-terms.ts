@@ -80,7 +80,7 @@ export class SolarTerms extends Chapter {
       const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: SEASON_COLOR[t.season], toneMapped: false }));
       mesh.position.copy(orbitPos(t.lambda));
       mesh.userData.term = t.idx;
-      const label = makeLabel(`<b>${t.vi}</b><span class="s">${t.lambda}°</span>`, 'tri');
+      const label = makeLabel(`<b>${t.vi}</b><span class="s">${t.lambda}°</span>`, t.lambda % 45 ? 'tri minor' : 'tri'); // điện thoại chỉ ghi tám tiết chính (bát tiết)
       const lp = orbitPos(t.lambda, R + 1.9);
       label.position.copy(lp);
       this.root.add(mesh, label);
@@ -173,6 +173,7 @@ export class SolarTerms extends Chapter {
       <p style="margin:8px 0">${def.meaning}</p>${citeBlock(`tiet-${def.idx}`, [['jijie', def.han, TERM_QUOTES[def.idx]]], [CLAIMS['terms.climate'].note!])}<p style="margin:6px 0">${role}</p>
       <dl class="kv"><dt>Thời điểm (VN)</dt><dd><b>${fmtDate(t.vn)} ${fmtTime(t.vn)}</b></dd><dt>Thời điểm (UTC)</dt><dd>${new Date(t.utcMs).toISOString().replace('T', ' ').slice(0, 16)}</dd></dl>
       ${near < 20 ? `<p class="hint" style="margin:6px 0 0">⚑ Tiết khí cách nửa đêm ${near} phút: nếu dùng múi giờ/phương pháp khác, ngày có thể thay đổi.</p>` : ''}</div>`;
+    this.markers.forEach((m, i) => m.label.element.classList.toggle('sel', i === def.idx));
     this.table.querySelectorAll('tr.click').forEach((tr) => tr.classList.toggle('sel', Number((tr as HTMLElement).dataset.i) === def.idx));
   }
 
