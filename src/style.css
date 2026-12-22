@@ -494,6 +494,25 @@ select:focus-visible, input:focus-visible, textarea:focus-visible { outline: non
 .loader.failed i { display: none; }
 .loader.failed span { color: var(--rose); letter-spacing: 0.08em; }
 
+/* ---- hạ độ sáng (tấm nền phổ thông): lớp phủ đen + nút chỉnh nằm trên lớp phủ ---- */
+.dim-shade { position: absolute; inset: 0; z-index: 30; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--t-med) var(--ease-out); }
+.dim-ctl { position: absolute; z-index: 31; left: 20px; top: 76px; }
+.dim-btn { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--shadow-1), var(--edge-hi); color: var(--gold); font-size: 17px; line-height: 1; cursor: pointer; transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast); }
+.dim-btn:hover, .dim-btn[aria-expanded='true'] { border-color: var(--gold); color: var(--cream); }
+.dim-btn.active { background: rgba(227, 189, 98, 0.16); border-color: rgba(227, 189, 98, 0.6); }
+.dim-btn:focus-visible { box-shadow: var(--glow-gold); outline: none; }
+.dim-pop { position: absolute; left: 0; top: 44px; width: 232px; padding: 12px 14px 14px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--shadow-2), var(--edge-hi); color: var(--text-2); font: 400 12.5px var(--sans); }
+.dim-pop[hidden] { display: none; }
+.dim-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.dim-head b { color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dim-range { width: 100%; margin: 4px 0 10px; accent-color: var(--gold); background: none; border: 0; padding: 0; box-shadow: none; cursor: pointer; }
+.dim-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.dim-presets button { padding: 6px 0; border-radius: var(--r-xs); border: 1px solid var(--hair); background: rgba(255, 255, 255, 0.04); color: var(--muted); font: 500 11.5px var(--sans); cursor: pointer; transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast); }
+.dim-presets button:hover { color: var(--text); border-color: var(--line); }
+.dim-presets button.on { background: var(--gold-grad); color: var(--gold-ink); border-color: transparent; font-weight: 600; }
+.dim-presets button:focus-visible, .dim-range:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (orientation: landscape) and (max-height: 520px) { .dim-ctl { left: 12px; top: 56px; } }
+
 /* ---- giải quẻ: thẻ "Đọc nhanh" và chế độ ẩn chữ Hán ---- */
 .quick .qhead { display: flex; gap: 10px; align-items: center; margin: 8px 0 6px; font-size: 15px; }
 .quick .tone { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 2px; }

@@ -5,6 +5,7 @@ import type { Stage as StageT } from './core/stage';
 import { CHAPTER_LIST, type ChapterInfo } from './chapters/list';
 import { hexByName } from './logic';
 import { todayVN } from './calendar/jdn';
+import { initDim } from './dim';
 
 const host = document.getElementById('stage')!;
 const veil = document.getElementById('veil')!;
@@ -60,6 +61,8 @@ function webglOK(): boolean {
     return !!(c.getContext('webgl2') || c.getContext('webgl'));
   } catch { return false; }
 }
+
+initDim(appEl);
 
 if (!webglOK()) {
   document.getElementById('webglError')!.hidden = false;
