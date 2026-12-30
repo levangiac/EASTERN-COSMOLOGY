@@ -9,8 +9,12 @@ export function splitGiang(viet: string): { dich: string; giang: string } {
 
 // ---------- sắc thái từ đoán ----------
 type Weight = 'good' | 'ok' | 'warn' | 'bad';
+/** Cụm có chữ trùng từ đoán nhưng không phải lời đoán, xóa trước khi dò: 亨于, 亨祀 đọc là 享 (dâng, tế); 凶事 là "việc hung", đối tượng của câu. */
+const KHONG_DOAN = ['亨于', '亨祀', '凶事'];
 /** Thứ tự quan trọng: cụm dài dò trước, rồi xóa khỏi chuỗi để chữ đơn (悔, 吉) không bị đếm lại. */
 const WORDS: [string, string, Weight][] = [
+  ['无祗悔', 'không đến nỗi hối', 'ok'],
+  ['无大咎', 'không lỗi lớn', 'ok'],
   ['无攸利', 'không có lợi gì', 'warn'],
   ['无不利', 'không gì không lợi', 'good'],
   ['无眚', 'không tai vạ', 'ok'],
@@ -50,6 +54,7 @@ export function toneOf(hanTexts: string[]): Tone {
   const seen = new Map<string, [string, Weight]>();
   for (const t of hanTexts) {
     let s = t;
+    for (const w of KHONG_DOAN) s = s.split(w).join('·');
     for (const [w, vi, k] of WORDS) {
       if (!s.includes(w)) continue;
       seen.set(w, [vi, k]);

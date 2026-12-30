@@ -116,6 +116,18 @@ eq(toneOf(['初九：潛龍勿用。']).id, 'warn', '勿用 = chớ làm');
 eq(toneOf(['六五：…无不利。']).words.map(([w]) => w), ['无不利'], '无不利 không bị đếm thêm 不利');
 eq(toneOf(['九五：…无眚。']).id, 'ok', '无眚 không bị đếm là 眚');
 eq(toneOf(['上六：…凶，有災眚。']).words.map(([w]) => w), ['災眚', '凶']);
+// chữ trùng từ đoán nhưng phải đọc theo ngữ cảnh
+{
+  const hao = (num: number, i: number) => { const t = toneOf([kinhOf(num).yao[i - 1][1]]); return [t.id, t.words.map(([w]) => w).join(' ')]; };
+  eq(hao(14, 3), ['none', ''], 'Đại Hữu 3: 亨 là dâng');
+  eq(hao(17, 6), ['none', ''], 'Tùy 6: 亨 là tế');
+  eq(hao(46, 4), ['good', '无咎 吉'], 'Thăng 4: 亨 là tế');
+  eq(hao(47, 2), ['mixed', '无咎 凶'], 'Khốn 2: 亨祀 là tế');
+  eq(hao(42, 3), ['ok', '无咎'], 'Ích 3: 凶事 không phải điềm xấu');
+  eq(hao(24, 1), ['good', '无祗悔 元吉'], 'Phục 1');
+  eq(hao(18, 3), ['care', '无大咎 悔'], 'Cổ 3');
+  eq(hao(44, 3), ['care', '无大咎 厲'], 'Cấu 3');
+}
 // Đoán lĩnh vực câu hỏi
 eq(guessDomain('Trong ba tháng tới, việc hợp tác với A có nên tiếp tục không?'), 'quanhe');
 eq(guessDomain('Có nên nhận lời mời phỏng vấn ở công ty mới?'), 'viec');

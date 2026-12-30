@@ -3,6 +3,7 @@
 // Vị trí = chỉ số Địa chi 0..11 (0 = Tý … 11 = Hợi). Trên lá số, chiều THUẬN (kim đồng hồ) là chiều tăng chỉ số: Tỵ→Ngọ→Mùi→Thân…
 import { solarToLunarVN } from './lunar-vn';
 import { addDays } from './jdn';
+import { ELEMENT_NAMES } from './relations';
 import { BRANCHES, STEMS, mod, monthPillar, pillarFromStemBranch, yearPillar, type ElementKey, type Pillar } from './sexagenary';
 
 export type Gender = 'nam' | 'nu';
@@ -285,7 +286,7 @@ export function tuvi(inp: TuviInput): TuviChart {
     { label: 'An Mệnh', formula: `Dần + (tháng − 1) = ${bn(2 + monthUsed - 1)}, rồi lùi ${h} cung (Tý = 0) về giờ sinh`, result: `Mệnh tại ${bn(menh)}` },
     { label: 'An Thân', formula: `Dần + (tháng − 1) = ${bn(2 + monthUsed - 1)}, rồi tiến ${h} cung`, result: `Thân cư ${bn(than)}` },
     { label: 'Can của cung Mệnh', formula: `Ngũ hổ độn: năm ${yearP.stem.name} → Dần là ${STEMS[palaceStem(ys, 2)].name} Dần; đếm tới ${bn(menh)}`, result: `${STEMS[menhStem].name} ${bn(menh)}` },
-    { label: 'Cục', formula: `Nạp âm của ${STEMS[menhStem].name} ${bn(menh)} = ${nap.name} (${nap.el})`, result: cuc.name },
+    { label: 'Cục', formula: `Nạp âm của ${STEMS[menhStem].name} ${bn(menh)} = ${nap.name} (${ELEMENT_NAMES[nap.el].name})`, result: cuc.name },
     { label: 'An Tử Vi', formula: `ngày ${lun.day}, Cục ${cuc.n}: thêm n = ${tv.n} → ${lun.day + tv.n} ÷ ${cuc.n} = ${tv.q}; từ Dần tiến ${tv.q - 1} cung, n ${tv.n % 2 === 0 ? 'chẵn nên tiến' : 'lẻ nên lùi'} ${tv.n}`, result: `Tử Vi tại ${bn(tv.pos)}` },
     { label: 'An Thiên Phủ', formula: `đối xứng Tử Vi qua trục Dần–Thân: (4 − ${tv.pos}) mod 12`, result: `Thiên Phủ tại ${bn(phu)}` },
   ];

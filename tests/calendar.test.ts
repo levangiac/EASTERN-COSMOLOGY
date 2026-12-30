@@ -437,6 +437,17 @@ eq(solarToLunarVN(2030, 2, 3).day, 2);
   eq(le(2025, 11, 24), []);
   eq(le(2026, 4, 26), ['Giỗ Tổ']);
   eq(le(2026, 12, 17), []);
+  // ngày kỷ niệm chỉ có từ năm bắt đầu
+  for (const [d, m, tu, ten] of [[3, 2, 1930, 'Lập Đảng'], [8, 3, 1952, 'QT Phụ nữ'], [30, 4, 1975, 'Giải phóng MN'], [1, 5, 1930, 'QT Lao động'], [19, 5, 1946, 'Sinh nhật Bác'],
+    [1, 6, 1950, 'Thiếu nhi'], [27, 7, 1947, 'TB Liệt sĩ'], [2, 9, 1945, 'Quốc khánh'], [20, 10, 1930, 'Phụ nữ VN'], [20, 11, 1982, 'Nhà giáo VN'], [22, 12, 1944, 'QĐND']] as [number, number, number, string][]) {
+    ok(!le(tu - 1, m, d).includes(ten), `${ten} chưa có năm ${tu - 1}`); ok(le(tu, m, d).includes(ten), `${ten} có từ ${tu}`);
+  }
+  ok(le(1901, 1, 1).includes('Tết Dương lịch') && le(1901, 12, 24).includes('Giáng sinh'));
+  // số ngày nghỉ theo luật chỉ ghi chú, không đánh dấu thêm ngày
+  const note = (y: number, m: number, d: number) => almanac({ y, m, d }).traditional.le.map((x) => x.note);
+  ok(note(2026, 9, 2)[0]!.includes('2 ngày')); eq(note(2019, 9, 2), [undefined]); eq(le(2026, 9, 1), []); eq(le(2026, 9, 3), []);
+  for (const d of [16, 17, 18, 19]) ok(note(2026, 2, d)[0]!.includes('5 ngày'), `Tết ${d}/2/2026`);
+  eq(note(2026, 4, 26), [undefined]);
   // tháng nhuận không có lễ âm lịch: năm 2025 nhuận tháng 6 → không trùng lễ; 2028 nhuận tháng 5 → Đoan ngọ chỉ một lần
   let doan = 0; for (let j = jdnOf(2028, 1, 1); j <= jdnOf(2028, 12, 31); j++) { const c = fromJdn(j); doan += le(c.y, c.m, c.d).includes('Đoan ngọ') ? 1 : 0; }
   eq(doan, 1);

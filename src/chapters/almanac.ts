@@ -453,7 +453,7 @@ export class Almanac extends Chapter {
         <dt>Nạp âm ngày</dt><dd>${pillarName(v.day)}: <b>${t.napAm.name}</b></dd>
         <dt>Ngày kỵ dân gian</dt><dd>${t.kyDays.length ? t.kyDays.map((k) => `<b style="color:${AGE_COLOR.ky}">${k.name}</b> <span class="sub">${k.text}</span>`).join('<br>') : '<span class="sub">không phạm Nguyệt kỵ, Tam nương, Dương công kỵ</span>'}</dd>
         <dt>Hướng xuất hành</dt><dd>Hỷ thần <b>${t.huong.hyThan}</b> · Tài thần <b>${t.huong.taiThan}</b></dd>
-        ${t.le.length ? `<dt>Ngày lễ</dt><dd>${t.le.map((x) => `<b>${x.name}</b>${x.off ? ' <span class="sub">(nghỉ lễ)</span>' : ''}`).join(' · ')}</dd>` : ''}</dd></dl>
+        ${t.le.length ? `<dt>Ngày lễ</dt><dd>${t.le.map((x) => `<b>${x.name}</b>${x.off ? ` <span class="sub">(nghỉ lễ${x.note ? `; ${x.note}` : ''})</span>` : ''}`).join(' · ')}</dd>` : ''}</dd></dl>
       <p class="hint" style="margin:8px 0 0"><span class="pill unverified">quy ước truyền thống</span> Mức căn cứ của từng mục khác nhau, ghi dưới đây.</p>
       <div class="srcline"><b>Hoàng đạo, hắc đạo</b> (ngày lấy mốc là tháng, giờ lấy mốc là ngày)${basis('than.ngay')}</div>
       <div class="srcline"><b>Tuổi xung ngày</b>${basis('age.xung')}</div>

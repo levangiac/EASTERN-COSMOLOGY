@@ -91,31 +91,37 @@ const TAI_THAN = ['Đông Nam', 'Đông Nam', 'Chính Đông', 'Chính Đông', 
 export const huongXuatHanh = (day: Pillar): { hyThan: string; taiThan: string } => ({ hyThan: HY_THAN[day.stem.idx % 5], taiThan: TAI_THAN[day.stem.idx] });
 
 // ---------------- Ngày lễ ----------------
-export interface Le { name: string; /** tên ngắn ghi lên ô lịch */ short: string; kind: 'am' | 'duong'; /** ngày nghỉ lễ theo Bộ luật Lao động */ off?: boolean }
-type LeDef = [name: string, short: string, off?: boolean];
+export interface Le { name: string; /** tên ngắn ghi lên ô lịch */ short: string; kind: 'am' | 'duong'; /** ngày nghỉ lễ theo Bộ luật Lao động */ off?: boolean; /** số ngày nghỉ khi luật cho nhiều hơn ngày được đánh dấu */ note?: string }
+type LeDef = [name: string, short: string, off?: boolean, /** năm dương lịch đầu tiên có ngày này; bỏ trống: mọi năm */ tu?: number];
+/** Điều 112 Bộ luật Lao động 2019 (từ 2021). Ngày cụ thể do Thủ tướng quyết định từng năm nên chỉ ghi chú, không đánh dấu ngày đoán trước. */
+const NGHI_TU = 2021;
+const NGHI_TET = 'Tết nghỉ 5 ngày, lịch cụ thể công bố hằng năm';
+const NGHI_QK = 'nghỉ 2 ngày: 2/9 và một ngày liền trước hoặc sau, công bố hằng năm';
 const LE_AM: Record<string, LeDef> = {
   '1/1': ['Tết Nguyên Đán', 'Tết', true], '2/1': ['Mùng 2 Tết', 'Mùng 2 Tết', true], '3/1': ['Mùng 3 Tết', 'Mùng 3 Tết', true],
   '15/1': ['Rằm tháng Giêng (Tết Nguyên tiêu)', 'Rằm Giêng'], '3/3': ['Tết Hàn thực', 'Hàn thực'], '10/3': ['Giỗ Tổ Hùng Vương', 'Giỗ Tổ', true],
   '15/4': ['Lễ Phật đản', 'Phật đản'], '5/5': ['Tết Đoan ngọ', 'Đoan ngọ'], '15/7': ['Lễ Vu Lan', 'Vu Lan'], '15/8': ['Tết Trung thu', 'Trung thu'],
   '9/9': ['Tết Trùng cửu', 'Trùng cửu'], '10/10': ['Tết Thường tân', 'Thường tân'], '15/10': ['Tết Hạ nguyên', 'Hạ nguyên'], '23/12': ['Ông Công Ông Táo', 'Táo quân'],
 };
+// Năm bắt đầu: năm có sự kiện (3/2, 30/4, 2/9, 20/10, 22/12), năm có quyết định (20/11) hoặc năm đầu kỷ niệm ở Việt Nam (8/3, 1/5, 19/5, 1/6, 27/7).
 const LE_DUONG: Record<string, LeDef> = {
-  '1/1': ['Tết Dương lịch', 'Tết Dương lịch', true], '3/2': ['Thành lập Đảng CSVN', 'Lập Đảng'], '8/3': ['Quốc tế Phụ nữ', 'QT Phụ nữ'],
-  '30/4': ['Giải phóng miền Nam', 'Giải phóng MN', true], '1/5': ['Quốc tế Lao động', 'QT Lao động', true], '19/5': ['Sinh nhật Bác Hồ', 'Sinh nhật Bác'],
-  '1/6': ['Quốc tế Thiếu nhi', 'Thiếu nhi'], '27/7': ['Thương binh Liệt sĩ', 'TB Liệt sĩ'], '2/9': ['Quốc khánh', 'Quốc khánh', true],
-  '20/10': ['Phụ nữ Việt Nam', 'Phụ nữ VN'], '20/11': ['Nhà giáo Việt Nam', 'Nhà giáo VN'], '22/12': ['Quân đội Nhân dân', 'QĐND'], '24/12': ['Lễ Giáng sinh', 'Giáng sinh'],
+  '1/1': ['Tết Dương lịch', 'Tết Dương lịch', true], '3/2': ['Thành lập Đảng CSVN', 'Lập Đảng', false, 1930], '8/3': ['Quốc tế Phụ nữ', 'QT Phụ nữ', false, 1952],
+  '30/4': ['Giải phóng miền Nam', 'Giải phóng MN', true, 1975], '1/5': ['Quốc tế Lao động', 'QT Lao động', true, 1930], '19/5': ['Sinh nhật Bác Hồ', 'Sinh nhật Bác', false, 1946],
+  '1/6': ['Quốc tế Thiếu nhi', 'Thiếu nhi', false, 1950], '27/7': ['Thương binh Liệt sĩ', 'TB Liệt sĩ', false, 1947], '2/9': ['Quốc khánh', 'Quốc khánh', true, 1945],
+  '20/10': ['Phụ nữ Việt Nam', 'Phụ nữ VN', false, 1930], '20/11': ['Nhà giáo Việt Nam', 'Nhà giáo VN', false, 1982], '22/12': ['Quân đội Nhân dân', 'QĐND', false, 1944], '24/12': ['Lễ Giáng sinh', 'Giáng sinh'],
 };
 /**
  * Ngày lễ của một ngày: lễ âm lịch (không tính tháng nhuận), Giao thừa (ngày cuối tháng Chạp — 29 hoặc 30, nên cần biết
- * ngày mai có phải mùng 1 Tết không) và lễ dương lịch.
+ * ngày mai có phải mùng 1 Tết không) và lễ dương lịch (chỉ từ năm có ngày lễ đó).
  */
 export function leOf(c: CivilDate, l: VnLunar, tomorrow: VnLunar): Le[] {
   const out: Le[] = [];
+  const nghi = (note: string): { note?: string } => c.y >= NGHI_TU ? { note } : {};
   const am = !l.leap ? LE_AM[`${l.day}/${l.month}`] : undefined;
-  if (am) out.push({ name: am[0], short: am[1], kind: 'am', off: am[2] });
-  if (!l.leap && l.month === 12 && tomorrow.day === 1 && tomorrow.month === 1) out.push({ name: 'Giao thừa (Trừ tịch)', short: 'Giao thừa', kind: 'am', off: true });
+  if (am) out.push({ name: am[0], short: am[1], kind: 'am', off: am[2], ...(am[2] && l.month === 1 ? nghi(NGHI_TET) : {}) });
+  if (!l.leap && l.month === 12 && tomorrow.day === 1 && tomorrow.month === 1) out.push({ name: 'Giao thừa (Trừ tịch)', short: 'Giao thừa', kind: 'am', off: true, ...nghi(NGHI_TET) });
   const dl = LE_DUONG[`${c.d}/${c.m}`];
-  if (dl) out.push({ name: dl[0], short: dl[1], kind: 'duong', off: dl[2] });
+  if (dl && c.y >= (dl[3] ?? 0)) out.push({ name: dl[0], short: dl[1], kind: 'duong', off: dl[2], ...(c.d === 2 && c.m === 9 ? nghi(NGHI_QK) : {}) });
   // Nghị quyết 28/2026/QH16 (24/4/2026, hiệu lực 01/7/2026), Điều 2: từ đó 24/11 là Ngày Văn hóa Việt Nam, nghỉ hưởng lương.
   if (c.d === 24 && c.m === 11 && c.y >= 2026) out.push({ name: 'Ngày Văn hóa Việt Nam', short: 'Văn hóa VN', kind: 'duong', off: true });
   return out;

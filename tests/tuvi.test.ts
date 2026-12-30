@@ -665,6 +665,8 @@ eq([1998, 1984, 1989, 1983].map((y) => flowYear(byYear(y, 'nam'), y).tieuHan), [
 for (const s of STARS) ok(STAR_INFO[s.id] && STAR_SOURCE[s.id]?.length, `thiếu lời hoặc căn cứ cho ${s.id}`);
 for (const p of PALACES) ok(PALACE_INFO[p.id] && PALACE_SOURCE[p.id]?.length, `thiếu lời hoặc căn cứ cho cung ${p.id}`);
 for (const g of ['nam', 'nu'] as Gender[]) for (const st of tuvi({ y: 1990, m: 5, d: 15, h: 23, gender: g }).steps) ok(st.label in STEP_SOURCE, `thiếu căn cứ cho bước ${st.label}`);
+// bước Cục ghi tên hành, không ghi khóa trong mã
+for (let y = 1980; y < 1990; y++) for (let h = 0; h < 24; h += 2) { const f = tuvi({ y, m: 5, d: 15, h, gender: 'nam' }).steps.find((s) => s.label === 'Cục')!.formula; ok(/ (Kim|Mộc|Thủy|Hỏa|Thổ) \(\1\)$/.test(f), f); }
 for (const id of Object.keys(STAR_SOURCE)) ok(STAR.has(id), id);
 for (const v of VARIANTS) ok(v.indexOf(': ') > 0, `dị bản thiếu tiêu đề: ${v.slice(0, 30)}`);
 
