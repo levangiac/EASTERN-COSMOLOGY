@@ -2,7 +2,7 @@
 // Chỉ là số học theo quy tắc an sao của trường phái Việt Nam phổ biến; không có lời đoán ở đây (xem STAR_INFO / PALACE_INFO cho phần diễn giải).
 // Vị trí = chỉ số Địa chi 0..11 (0 = Tý … 11 = Hợi). Trên lá số, chiều THUẬN (kim đồng hồ) là chiều tăng chỉ số: Tỵ→Ngọ→Mùi→Thân…
 import { solarToLunarVN } from './lunar-vn';
-import { addDays } from './jdn';
+import { addDays, jdnOf } from './jdn';
 import { ELEMENT_NAMES } from './relations';
 import { BRANCHES, STEMS, mod, monthPillar, pillarFromStemBranch, yearPillar, type ElementKey, type Pillar } from './sexagenary';
 
@@ -199,7 +199,7 @@ export function tuvi(inp: TuviInput): TuviChart {
     else warnings.push(`Sinh trong tháng ${lun.month} nhuận, ngày 1–15: tính theo tháng ${lun.month} (quy ước phổ biến; Tử Vi Đẩu Số Toàn Thư tính cả tháng nhuận sang tháng sau, khi đó Mệnh, Thân và các sao theo tháng sẽ dời một cung).`);
   }
   if (inp.h === 23) warnings.push(`Giờ Tý 23h–24h: ngày mới bắt đầu từ giờ Tý, nên tính theo ngày âm của hôm sau (${day.d}/${day.m}/${day.y} dương), theo sách Việt. Phái "Tý muộn" vẫn lấy ngày ${inp.d}/${inp.m}; khi đó Cục–Tử Vi và các sao theo ngày có thể khác.`);
-  if (inp.y < 1968) warnings.push('Trước 1968 Việt Nam từng dùng hai múi giờ khác nhau (Bắc/Nam); giờ sinh theo giờ địa phương thời đó có thể lệch giờ UTC+7 tới 1 giờ.');
+  if (jdnOf(inp.y, inp.m, inp.d) < jdnOf(1975, 6, 13)) warnings.push('Trước giữa tháng 6/1975, giờ dùng ở Việt Nam có lúc không theo UTC+7, có thời kỳ Bắc và Nam khác nhau; giờ sinh theo giờ địa phương thời đó có thể lệch UTC+7 một giờ, riêng năm 1945 tới hai giờ.');
 
   const yearP = yearPillar(lun.year);
   const ys = yearP.stem.idx, yb = yearP.branch.idx;

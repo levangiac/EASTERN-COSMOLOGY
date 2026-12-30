@@ -199,7 +199,7 @@ export const SONG: SongText[] = [
     tranh: 'So bì, thèm muốn phần của người khác mà xem nhẹ cái quý mình đang có (舍爾靈龜，觀我朶頤).',
   },
   { // 28
-    viec: 'Gánh nặng vượt sức chịu của cấu trúc hiện có (棟橈). Cần cách làm khác thường nhưng cẩn trọng tối đa như lót cỏ tranh trắng (藉用白茅); gia cố \'cột\' trước khi chất thêm.',
+    viec: 'Gánh nặng vượt sức chịu của cấu trúc hiện có (棟橈). Cần cách làm khác thường nhưng cẩn trọng tối đa như lót cỏ tranh trắng (藉用白茅); gia cố \'xà nóc\' trước khi chất thêm.',
     quanhe: 'Khi quan hệ chịu sức ép lớn, tìm cân bằng giữa cứng và mềm; mối gắn bó khác thường vẫn sống lại được nếu hai bên bù cho nhau (枯楊生稊).',
     than: 'Đứng một mình không sợ, ít người hiểu cũng không buồn (獨立不懼，遯世无悶), nhưng đừng tự đẩy mình quá giới hạn.',
     nen: 'Gỡ bớt một trách nhiệm đang dồn quá tải lên mình (giao lại, hoãn hoặc từ chối) trước khi nhận thêm việc mới.',
@@ -243,7 +243,7 @@ export const SONG: SongText[] = [
   { // 34
     viec: 'Đang có đà và sức: dồn sức vào việc đúng quy tắc, đúng quy trình. Lời quẻ chỉ có “lợi giữ chính” — mạnh mà chính mới bền, mạnh mà ép thì thành húc rào.',
     quanhe: 'Khi mình ở thế mạnh hơn (cấp trên, người lớn, bên nắm nguồn lực) thì càng giữ lễ; đúng lý mà ép người cũng là húc rào.',
-    than: 'Lúc thấy mình hăng, dừng lại hỏi: việc này có hợp lẽ không? Hào năm “mất dê ở chỗ dễ”: bớt cái cứng, dùng sự mềm.',
+    than: 'Lúc thấy mình hăng, dừng lại hỏi: việc này có hợp lẽ không? Hào năm “mất dê trong lúc dễ dàng”: bớt cái cứng, dùng sự mềm.',
     nen: 'Chọn một cuộc tranh chấp đang bế tắc, chủ động lùi nửa bước và đề nghị giải theo một quy tắc cả hai bên đều chấp nhận.',
     tranh: 'Tránh dùng sức ép người chỉ vì đang mạnh — như dê đực húc rào, tiến không được, lui không xong (hào trên).',
   },

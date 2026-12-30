@@ -467,7 +467,7 @@ Chú trong bản Tứ khố in hai dòng chữ nhỏ, nên khi chép lên Wikiso
   VI: Cắn thịt khô, gặp độc: hơi đáng tiếc, không lỗi. — Âm nhu không trung chính, trị người mà người không phục; nhưng đúng thời phải trị nên không lỗi.
 [21.4] 九四噬乾胏，得金矢，利艱貞，吉。
   BY: 乾音干胏緇美反○胏肉之帶骨者與胾通周禮獄訟入鈞金束矢而後聴之九四以剛居柔得用刑之道故有此象言所噬愈堅而得聴訟之宜也然必利於艱難正固則吉戒占者宜如是也
-  VI: Cắn thịt khô có xương, được vàng và tên (theo Chu lễ, người đi kiện phải nộp vàng và bó tên); lợi giữ chính trong gian khó: tốt. — Dương ở chỗ âm, được phép dùng hình: việc càng khó càng phải bền chính mới tốt.
+  VI: Cắn thịt khô có xương, được vàng và tên (theo Chu lễ, người đi kiện phải nộp vàng và bó tên); lợi giữ chính trong gian khó: tốt. — Dương ở chỗ âm, đúng đạo dùng hình: việc càng khó càng phải bền chính mới tốt.
 [21.5] 六五噬乾肉，得黃金，貞厲，无咎。
   BY: 噬乾肉難於膚而易於腊胏者也黄中色金亦謂鈞金六五柔順而中以居尊位用刑於人人无不服故有此象然必貞厲乃得无咎亦戒占者之辭也
   VI: Cắn thịt khô, được vàng; giữ chính, biết nguy: không lỗi. — Mềm, trung, ở ngôi tôn, dùng hình thì người phục; vẫn phải chính và lo nguy mới khỏi lỗi.
@@ -604,10 +604,10 @@ Chú trong bản Tứ khố in hai dòng chữ nhỏ, nên khi chép lên Wikiso
   VI: Cây dương khô mọc rễ mới; ông già được vợ trẻ: không gì không lợi. — Dương mới quá, gần âm ở dưới: như gốc khô nảy rễ, già mà vẫn sinh nở được.
 [28.3] 九三棟橈，凶。
   BY: 三四二爻居卦之中棟之象也九三以剛居剛不勝其重故象橈而占凶
-  VI: Cột oằn: xấu. — Dương ở chỗ dương, quá cứng, không chịu nổi sức nặng nên cột oằn: xấu.
+  VI: Xà nóc oằn: xấu. — Dương ở chỗ dương, quá cứng, không chịu nổi sức nặng nên xà nóc oằn: xấu.
 [28.4] 九四棟隆，吉。有它吝。
   BY: 它湯何反○以陽居隂過而不過故其象隆而占吉然下應初六以柔濟之則過於柔矣故又戒以有它則吝也
-  VI: Cột vồng lên vững: tốt; có ý khác thì đáng tiếc. — Dương ở chỗ âm, quá mà không quá nên cột vững; nhưng ngả theo hào 1 mềm yếu thì đáng tiếc.
+  VI: Xà nóc vồng lên vững: tốt; có ý khác thì đáng tiếc. — Dương ở chỗ âm, quá mà không quá nên xà nóc vững; nhưng ngả theo hào 1 mềm yếu thì đáng tiếc.
 [28.5] 九五枯楊生華，老婦得其士夫，无咎无譽。
   BY: 華如字○九五陽過之極又比過極之隂故其象占皆與二反
   VI: Cây dương khô trổ hoa; bà già được chồng trẻ: không lỗi, không khen. — Dương quá cực lại gần âm quá cực: hoa trên cây khô chẳng được lâu; không lỗi, cũng không đáng khen.
