@@ -1,6 +1,6 @@
 // Thập Dực và lời luận cho từng quẻ. Nguyên văn ở ./thap-duc-han.ts (sinh tự động); tiếng Việt ở đây do ứng dụng soạn.
 // NGUỒN: có Chu Hi 《周易本義》 thì theo Chu Hi; Chu Hi không nói thì theo Thập Dực. Không dùng chú giải nào khác.
-// Quy tắc viết và cách kiểm: docs/thap-duc/QUY-TAC.md. Đủ 64 quẻ, chưa xuất sang ứng dụng.
+// Quy tắc viết và cách kiểm: docs/thap-duc/QUY-TAC.md. Đủ 64 quẻ; scripts/export-android.ts xuất phần luận sang hai ứng dụng (thap-duc.json).
 import { DUC_HAN, type DucHan } from './thap-duc-han';
 import { DUC_03_16 } from './thap-duc-03-16';
 import { DUC_17_32 } from './thap-duc-17-32';

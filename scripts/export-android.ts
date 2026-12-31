@@ -18,7 +18,9 @@ import { basis } from '../src/cite';
 import * as data from '../src/data';
 import { BOOKS as DICH_BOOKS, LINE_MEANING, TAM_PHAP, type ElementId } from '../src/data';
 import { KINH_NGUON, KINH_SOAN, TU_DOAN, kinhOf, linePassage, passageOf, type Passage } from '../src/kinh';
+import { LUAN_SAU, nguonCua, type DoanSau } from '../src/kinh/luan-sau';
 import { DOMAINS, guessDomain, splitGiang, toneOf } from '../src/kinh/plain';
+import { DUC_VIET } from '../src/kinh/thap-duc';
 import * as logic from '../src/logic';
 import { QUOTE_VI } from '../src/quote-vi';
 import { CLAIMS, TERM_QUOTES, WORKS, type ClaimId } from '../src/sources';
@@ -43,8 +45,17 @@ const CONTENT = join(ANDROID, 'core/src/main/resources/content');
 const GOLDEN = join(ANDROID, 'core/src/test/resources/golden');
 const NGUON = join(ANDROID, 'nguon-web.json');
 
+/** Luận 64 quẻ theo Thập Dực. Căn cứ là bộ [tên nguồn, câu chữ Hán, nghĩa tiếng Việt]. `luan`: cốt lõi, tượng, thời, sáu hào. */
+const luanCua = (n: number) => {
+  const s = LUAN_SAU[n], l = DUC_VIET[n].luan;
+  const doan = (d: DoanSau) => ({ v: d.v, can: d.can.map((c) => [nguonCua(n, c.han), c.han, c.viet]) });
+  const luan = (['cotLoi', 'tuong', 'thoi', 'hao'] as const).map((k) => doan({ v: l[k].v, can: l[k].can.map((han, i) => ({ han, viet: s.nghia[k][i] })) }));
+  return { luan, viSao: doan(s.viSao), hao: s.hao.map(doan), dung: s.dung && doan(s.dung), goiY: s.goiY };
+};
+
 const content: Record<string, unknown> = {
   'kinh.json': Array.from({ length: 64 }, (_, i) => kinhOf(i + 1)),
+  'thap-duc.json': Array.from({ length: 64 }, (_, i) => luanCua(i + 1)),
   'lich.json': { relationTypes: RELATION_TYPES, instances: INSTANCES, officers: OFFICERS, activityRules: ACTIVITY_RULES, terms: TERMS },
   'dich.json': { tuDoan: TU_DOAN, kinhSoan: KINH_SOAN, kinhNguon: KINH_NGUON, lineMeaning: LINE_MEANING, tamPhap: TAM_PHAP, books: DICH_BOOKS },
   'tuvi.json': {

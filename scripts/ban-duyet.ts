@@ -1,6 +1,6 @@
 /**
  * Sinh docs/thap-duc/BAN-DUYET.html: bản đọc duyệt phần luận 64 quẻ, mở thẳng bằng trình duyệt.
- * Gồm bốn đoạn luận, Vì sao, sáu hào, căn cứ (chữ Hán, nghĩa Việt, tên nguồn), lời gợi ý, và các câu giảng cũ đã đổi so với bản git HEAD.
+ * Gồm bốn đoạn luận, Vì sao, sáu hào, căn cứ (chữ Hán, nghĩa Việt, tên nguồn), lời gợi ý, và các câu giảng cũ đã đổi so với commit 082d033 (trước đợt hiệu đính).
  * Chạy: npx tsx scripts/ban-duyet.ts
  */
 import { execFileSync } from 'node:child_process';
@@ -17,7 +17,7 @@ const thu = mkdtempSync(join(tmpdir(), 'viet-cu-'));
 let CU: VietText[];
 try {
   const tep = join(thu, 'viet.ts');
-  writeFileSync(tep, execFileSync('git', ['show', 'HEAD:src/kinh/viet.ts']));
+  writeFileSync(tep, execFileSync('git', ['show', '082d033:src/kinh/viet.ts']));
   CU = ((await import(pathToFileURL(tep).href)) as { VIET: VietText[] }).VIET;
 } finally { rmSync(thu, { recursive: true, force: true }); }
 

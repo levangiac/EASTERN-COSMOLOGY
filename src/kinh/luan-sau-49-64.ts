@@ -621,7 +621,7 @@ export const SAU_49_64: Record<number, LuanSau> = {
     ],
     nghia: {
       cotLoi: ['Nhỏ là nói âm; quẻ có bốn âm ở ngoài, hai dương ở trong, âm nhiều hơn dương, là cái nhỏ vượt quá.', 'Phải lợi ở chỗ giữ chính.', 'Hào hai, hào năm của quẻ đều mềm mà được giữa nên làm được việc nhỏ; hào ba, hào bốn đều cứng mà mất ngôi, không ở giữa, nên không làm được việc lớn.'],
-      tuong: ['Trên núi có sấm, tiếng nó nghe nhỏ; ba điều quá ấy đều là cái quá của việc nhỏ.', 'Có thể quá ở việc nhỏ mà không thể quá ở việc lớn, có thể quá chút ít mà không thể quá nhiều.'],
+      tuong: ['Trên núi có sấm, tiếng nó hơi quá một chút; ba điều quá ấy đều là cái quá của việc nhỏ.', 'Có thể quá ở việc nhỏ mà không thể quá ở việc lớn, có thể quá chút ít mà không thể quá nhiều.'],
       thoi: ['Có lòng tin thì ắt đem ra làm.', 'Như chim bay, tiếng nó xuống mà không lên.', 'Lên thì nghịch mà xuống thì thuận.'],
       hao: ['Trên ứng với hào bốn, lại ở thời vượt quá, là kẻ lên mà không xuống.', 'Là kẻ vượt đã cao mà rất xa.', 'Đều là ý vượt mà không quá, giữ chính mà được giữa.', 'Tự cậy mình cứng, không chịu phòng bị hơn mức.', 'Lấy cứng ở chỗ mềm là quá ở chỗ cung kính, đó là đường không lỗi.', 'Ý nói phải tùy điều hợp thời, không thể cố giữ.', 'Hai âm được nhau thì đủ biết không làm xong việc lớn.'],
     },

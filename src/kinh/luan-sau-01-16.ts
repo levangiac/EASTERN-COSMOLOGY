@@ -21,7 +21,7 @@ export const SAU_01_16: Record<number, LuanSau> = {
         { han: '出潛離隱澤及於物', viet: 'Ra khỏi chỗ chìm, lìa chỗ ẩn, ơn thấm tới muôn vật.' },
         { han: '九二雖未得位而大人之德已著', viet: 'Hào hai tuy chưa được ngôi mà đức của bậc đại nhân đã rõ.' },
         { han: '若有見龍之德則為利見九五在上之大人矣', viet: 'Nếu có đức của rồng hiện thì lại là lợi gặp bậc đại nhân ở trên, tức hào năm.' }] },
-      { v: 'Năm hào kia nói về rồng, riêng hào này nói về quân tử, và Chu Hi hiểu đó chính là người đang bói. Chỗ đứng thật sự nguy: cứng chồng lên cứng, không ở giữa, lại ở trên cùng quẻ dưới. Nhưng tính cứng mạnh ấy cũng là thứ khiến người ta hăng hái và biết lo răn được. Nguy là do chỗ đứng, còn “không lỗi” là nhờ biết lo sợ. Văn ngôn tả người ấy ở ngôi trên không kiêu, ở ngôi dưới không lo.', can: [
+      { v: 'Các hào kia lấy hình con rồng, riêng hào này nói về quân tử, và Chu Hi hiểu đó chính là người đang bói. Chỗ đứng thật sự nguy: cứng chồng lên cứng, không ở giữa, lại ở trên cùng quẻ dưới. Nhưng tính cứng mạnh ấy cũng là thứ khiến người ta hăng hái và biết lo răn được. Nguy là do chỗ đứng, còn “không lỗi” là nhờ biết lo sợ. Văn ngôn tả người ấy ở ngôi trên không kiêu, ở ngôi dưới không lo.', can: [
         { han: '重剛不中居下之上乃危地也', viet: 'Cứng chồng lên cứng, không ở giữa, lại ở trên cùng quẻ dưới, đó là chỗ nguy.' },
         { han: '君子指占者而言言能憂懼如是則雖處危地而无咎也', viet: 'Quân tử là chỉ người bói, ý nói biết lo sợ như thế thì dù ở chỗ nguy cũng không lỗi.' },
         { han: '居上位而不驕，在下位而不憂', viet: 'Ở ngôi trên mà không kiêu, ở ngôi dưới mà không lo.' }] },

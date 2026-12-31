@@ -4,7 +4,7 @@ import type { LuanSau } from './luan-sau';
 export const SAU_17_32: Record<number, LuanSau> = {
   17: { // Tùy
     viSao: {
-      v: 'Bốn chữ “không lỗi” nằm sau một điều kiện. Theo nhau thì dễ thông, đó là phần rất hanh thông; còn có lỗi hay không thì tùy điều mình theo có chính không. Chu Hi dẫn lời Mục Khương trong Xuân Thu truyện: có bốn đức ấy thì theo mà không lỗi, còn ta thì không có đức nào, sao gọi là Tùy được. Ông nói cách hiểu thành bốn đức không phải nghĩa gốc, nhưng những lời sau đó rất hiểu ý của phép xem lời đoán: lời tốt chỉ ứng với người làm được như lời ấy.',
+      v: 'Hai chữ “không lỗi” nằm sau một điều kiện. Theo nhau thì dễ thông, đó là phần rất hanh thông; còn có lỗi hay không thì tùy điều mình theo có chính không. Chu Hi dẫn lời Mục Khương trong Xuân Thu truyện: có bốn đức ấy thì theo mà không lỗi, còn ta thì không có đức nào, sao gọi là Tùy được. Ông nói cách hiểu thành bốn đức không phải nghĩa gốc, nhưng những lời sau đó rất hiểu ý của phép xem lời đoán: lời tốt chỉ ứng với người làm được như lời ấy.',
       can: [
         { han: '故其占為元亨然必利於貞乃得无咎', viet: 'Nên lời đoán là rất hanh thông; nhưng phải lợi ở chỗ giữ chính thì mới được không lỗi.' },
         { han: '若所隨不貞則雖大亨而不免於有咎矣', viet: 'Nếu điều mình theo không chính thì dù rất hanh thông vẫn không tránh khỏi có lỗi.' },
@@ -100,7 +100,7 @@ export const SAU_17_32: Record<number, LuanSau> = {
       v: 'Lời quẻ có hai nửa ngược nhau. Nửa đầu tốt vì cái cứng đang lớn, lại thêm trong vui ngoài thuận và hào hai cứng ở giữa được hào năm ứng. Nửa sau báo trước cái xấu ở “tháng tám”. Chu Hi nêu hai cách đếm: tám tháng kể từ quẻ Phục, khi hào dương đầu tiên trở lại, tới quẻ Độn, khi âm đã lớn; hoặc tháng tám theo lịch nhà Hạ, ứng với quẻ Quan, là quẻ Lâm lật ngược. Đếm cách nào thì ý vẫn vậy: lên rồi xuống là lẽ trời, nhưng người quân tử nên biết mà răn mình.',
       can: [
         { han: '當剛長之時又有此善故其占如此也', viet: 'Đang lúc cái cứng lớn lên lại có những điều tốt ấy, nên lời đoán như thế.' },
-        { han: '八月謂自復卦一陽之月至于遯卦二隂之月隂長陽遯之時也', viet: 'Tám tháng là kể từ tháng một dương của quẻ Phục tới tháng hai âm của quẻ Độn, lúc âm lớn mà dương lui.' },
+        { han: '八月謂自復卦一陽之月至于遯卦二隂之月隂長陽遯之時也', viet: 'Tám tháng là kể từ tháng của quẻ Phục, có một hào dương, tới tháng của quẻ Độn, có hai hào âm, lúc âm lớn mà dương lui.' },
         { han: '或曰八月謂夏正八月於卦為觀亦臨之反對也', viet: 'Có người nói tháng tám là tháng tám lịch nhà Hạ, ứng với quẻ Quan, cũng là quẻ Lâm lật ngược.' },
         { han: '言雖天運之當然然君子宜知所戒', viet: 'Ý nói tuy trời vận hành vốn phải thế, nhưng quân tử nên biết chỗ mà răn mình.' },
       ],

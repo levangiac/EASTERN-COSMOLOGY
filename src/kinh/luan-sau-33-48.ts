@@ -678,12 +678,12 @@ export const SAU_33_48: Record<number, LuanSau> = {
   },
   48: { // Tỉnh
     viSao: {
-      v: 'Chữ xấu ở cuối lời quẻ không nói về cái giếng mà nói về người kéo nước. Giếng thì vẫn vậy: làng dời, nó không dời, chẳng mất cũng chẳng thêm. Thoán truyện cho là vì hào cứng ở giữa, tức hào hai và hào năm. Nhưng kéo gần tới nơi, dây chưa lên hết mà vỡ bình thì chưa có công gì. Chu Hi rút ra hai lời cùng lúc: việc cứ theo nếp cũ thì không được không mất, và phải kính cẩn cố gắng, đừng để sắp xong lại hỏng.',
+      v: 'Chữ xấu ở cuối lời quẻ không nói về cái giếng mà nói về người kéo nước. Giếng thì vẫn vậy: làng dời, nó không dời, chẳng mất cũng chẳng thêm. Thoán truyện cho là vì hào cứng ở giữa, tức hào hai và hào năm. Nhưng kéo gần tới nơi, dây chưa lên hết mà vỡ bình thì chưa có công gì. Chu Hi rút ra hai lời cùng lúc: việc cứ theo nếp cũ thì không được thêm cũng không mất đi, và phải kính cẩn cố gắng, đừng để sắp xong lại hỏng.',
       can: [
         { han: '改邑不改井，乃以剛中也', viet: '“Đổi ấp mà không đổi giếng” là vì cứng mà ở giữa.' },
         { han: '剛中以二五而言未有功而敗其甁所以凶也', viet: '“Cứng mà ở giữa” là nói hào hai và hào năm. Chưa có công mà vỡ bình, vì thế mà xấu.' },
         { han: '汲井幾至未盡綆而敗其瓶則凶也', viet: 'Múc giếng gần tới nơi, chưa kéo hết dây mà vỡ bình thì xấu.' },
-        { han: '其占為事仍舊无得喪而又當敬勉不可幾成而敗也', viet: 'Lời đoán là việc cứ theo cũ thì không được không mất, mà lại phải kính cẩn cố gắng, không được để gần xong rồi hỏng.' },
+        { han: '其占為事仍舊无得喪而又當敬勉不可幾成而敗也', viet: 'Lời đoán là việc cứ theo cũ thì không được thêm cũng không mất đi, mà lại phải kính cẩn cố gắng, không được để gần xong rồi hỏng.' },
       ],
     },
     hao: [
@@ -715,7 +715,7 @@ export const SAU_33_48: Record<number, LuanSau> = {
         { han: '元吉在上，大成也', viet: '“Rất tốt” ở hào trên cùng là thành tựu lớn.' }] },
     ],
     nghia: {
-      cotLoi: ['Người đi, người lại đều dùng cái giếng ấy.', 'Lời đoán là việc cứ theo cũ thì không được không mất, mà lại phải kính cẩn cố gắng, không được để gần xong rồi hỏng.'],
+      cotLoi: ['Người đi, người lại đều dùng cái giếng ấy.', 'Lời đoán là việc cứ theo cũ thì không được thêm cũng không mất đi, mà lại phải kính cẩn cố gắng, không được để gần xong rồi hỏng.'],
       tuong: ['Lấy gỗ Tốn đi vào dưới nước Khảm mà đưa nước ấy lên.', 'Hơi nước thấm nhuần đi lên là hình của giếng.', 'Là lấy bậc vua mà nuôi dân; “khuyên giúp nhau” là khiến dân nuôi lẫn nhau.'],
       thoi: ['Khốn ở trên thì ắt quay xuống dưới.', 'Trên cây có nước.', 'Đều lấy ý giếng nuôi người.'],
       hao: ['Giếng lấy dương cứng làm mạch nước, lấy việc đưa lên làm công.', 'Giếng không có mạch mà toàn bùn.', 'Công không đi lên.', 'Người qua đường ai cũng thấy xót.', 'Chỉ sửa sang được mà không có công tới vật.', 'Công tới được với vật.', 'Nước ra có nguồn mà không cạn.'],
