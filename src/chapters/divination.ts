@@ -6,6 +6,7 @@ import { GlyphField } from '../core/glyphfield';
 import { easeOutCubic, elColor, glowSprite, makeLabel, ringLine, type Label, type Vec3 } from '../core/util';
 import { LINE_VALUE, buildReading, readingFromValues, sumCoins, tossCoins, type Hex, type Reading } from '../logic';
 import { KINH_NGUON, TU_DOAN, kinhOf, linePassage, passageOf, songHtml, type Kinh } from '../kinh';
+import { luanMuc } from '../kinh/luan-muc';
 import { DOMAINS, guessDomain, splitGiang, toneOf, type Domain } from '../kinh/plain';
 import { btn, chip, el, field, miniHex, seg } from '../ui';
 
@@ -446,6 +447,9 @@ export class Divination extends Chapter {
       + `<p class="hint" style="margin-top:0">${r.chuHi.n} hào động → quy tắc Chu Hi cho ${r.chuHi.n} hào. ★ = lời lấy làm chính${r.chuHi.n === 3 ? '; với ba hào động vẫn đọc cả hai lời quẻ, lời không có ★ là phần bổ sung' : ''}.</p>
       <details class="card"><summary>Từ đoán trong lời Kinh: cát, hung, hối, lận…</summary>
         <table class="t" style="margin-bottom:0"><tbody>${TU_DOAN.map(([, n, y]) => `<tr><td style="color:var(--gold);white-space:nowrap">${n}</td><td class="sub">${y}</td></tr>`).join('')}</tbody></table>${basis('tudoan.terms')}</details>`);
+
+    // luận sâu cho đúng những lời vừa đọc
+    box.append(luanMuc('card kinh', (m) => m.luanGieoHtml(r)));
 
     // hai quẻ: ý chính, lời quẻ (nếu chưa hiện ở trên), Đại tượng
     const shown = new Set(reads.filter(({ x }) => x.kind === 'thoan').map(({ x }) => x.source));

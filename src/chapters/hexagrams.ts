@@ -9,6 +9,7 @@ import { DIR_ANGLE, ELEMENTS, TRIGRAMS } from '../data';
 import { allHexByFuxi, fuxiAngle, hexByNum, hexOf, palaceMap, thac, tieuTuc, tong, type Hex } from '../logic';
 import { btn, chip, el, miniHex, seg, type Seg } from '../ui';
 import { KINH_SOAN, kinhOf, songHtml } from '../kinh';
+import { luanMuc } from '../kinh/luan-muc';
 
 type Layout = 'grid' | 'ring' | 'wen' | 'palace' | 'month';
 const SP = 2.15;
@@ -58,6 +59,8 @@ export class Hexagrams extends Chapter {
   extra = el('div');
   card = el('div', 'card');
   jump = el('select');
+  /** Người đọc đang mở mục luận: đổi quẻ thì mục vẫn mở. */
+  private luanOpen = false;
 
   constructor(stage: Stage, app: App) {
     super(stage, app, { id: 'hexagrams', heading: 'Sáu mươi tư quẻ', cam: { pos: [0, -4, 29] } });
@@ -262,9 +265,11 @@ export class Hexagrams extends Chapter {
       <div class="kinh" style="margin-top:10px"><p class="yi">${k.y}</p>
         <div class="verse">${k.han}：${k.judg}</div><p>${k.que}</p>
         <div class="tuong"><b>象曰：${k.xiang}</b><br>Đại tượng: ${k.tuong}</div>
+        <div data-luan></div>
         <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Ứng dụng vào đời sống</summary>${songHtml(k.song)}</details>
         <p class="hint" style="margin:8px 0 0">${APP_PILL} ${KINH_SOAN}</p></div>
       <div class="row" style="margin-bottom:0"><button class="btn primary sm" id="openHex">Xem hào &amp; biến →</button></div></div>`;
+    this.info.querySelector('[data-luan]')!.replaceWith(luanMuc('luanbox', (m) => m.luanQueHtml(h), this.luanOpen, (o) => { this.luanOpen = o; }));
     this.info.querySelectorAll<HTMLButtonElement>('button[data-n]').forEach((b) => b.addEventListener('click', () => this.select(hexByNum(Number(b.dataset.n)))));
     this.info.querySelector('#openHex')!.addEventListener('click', () => this.app.openHex(h.lines, []));
   }

@@ -17,7 +17,15 @@ if (typeof document !== 'undefined') {
 
 /** Câu trích; câu chữ Hán kèm nghĩa tiếng Việt ngay bên dưới. */
 export const quoteBody = (quote: string, chinese: boolean): string =>
-  chinese ? `<q lang="zh">${quote}</q><span class="q-vi">${QUOTE_VI[quote] ?? ''}</span>` : `<q>${quote}</q>`;
+  chinese ? hanBody(quote, QUOTE_VI[quote] ?? '') : `<q>${quote}</q>`;
+const hanBody = (han: string, viet: string): string => `<q lang="zh">${han}</q><span class="q-vi">${viet}</span>`;
+
+/** Một câu chữ Hán đã có sẵn nghĩa, kèm tên nguồn. */
+export const quoteP = (han: string, viet: string, nguon: string): string => `<p>${hanBody(han, viet)} <small>${nguon}</small></p>`;
+
+/** Vỏ khối "Căn cứ". `key` để nhớ khối đang mở khi vẽ lại panel. */
+export const citeDetails = (key: string, head: string, body: string): string =>
+  `<details class="cite" data-claim="${key}"${opened.has(key) ? ' open' : ''}><summary>${head}</summary>${body}</details>`;
 
 const quoteHtml = ([work, at, quote]: Cite): string => {
   const w = WORKS[work];
@@ -38,7 +46,7 @@ export function citeBlock(key: string, cites: readonly Cite[], notes: readonly s
     quotes.push(quoteHtml(q));
   }
   const head = quotes.length ? `Căn cứ (${quotes.length})` : 'Ghi chú nguồn';
-  return `<details class="cite" data-claim="${key}"${opened.has(key) ? ' open' : ''}><summary>${head}</summary>${quotes.join('')}${[...new Set(notes)].map((n) => `<p class="note">${n}</p>`).join('')}</details>`;
+  return citeDetails(key, head, quotes.join('') + [...new Set(notes)].map((n) => `<p class="note">${n}</p>`).join(''));
 }
 
 /** Khối "Căn cứ" gộp của một hay nhiều khẳng định trong sources.ts. */

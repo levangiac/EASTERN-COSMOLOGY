@@ -574,5 +574,18 @@ select:focus-visible, input:focus-visible, textarea:focus-visible { outline: non
 ol.yao .giang { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 .hantoggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; margin: 0 0 6px; }
 .hide-han .han { display: none; }
+/* luận theo Thập Dực */
+details.luanbox { margin-top: 8px; }
+details.luanbox > summary { cursor: pointer; font-size: 12.5px; color: var(--muted); }
+.luan h4 { margin: 16px 0 4px; font: 600 13.5px var(--sans); color: var(--gold); }
+.luan > .hint { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.luan details:not(.cite) { margin-top: 4px; border-top: 1px solid var(--line); }
+.luan details:not(.cite) > summary { cursor: pointer; padding: 8px 0; font-size: 13px; color: var(--text-2); }
+.luan details:not(.cite)[open] { padding-bottom: 10px; }
+.luan .yi { margin-bottom: 6px; }
+.luan .cite p { margin: 4px 0 0; font-size: 12px; line-height: 1.55; color: var(--muted); }
+.luan .goiy { margin-top: 16px; padding-top: 2px; border-top: 1px solid var(--line); }
+.luan .goiy .pill { white-space: normal; }
+.luan .goiy p { margin-top: 6px; }
 /* nghĩa tiếng Việt dưới câu trích chữ Hán */
 .cite .q-vi { display: block; margin: 2px 0; color: var(--text); }

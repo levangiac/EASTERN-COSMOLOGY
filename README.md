@@ -65,7 +65,8 @@ src/
   lunar.ts         đổi ngày dương → âm lịch (Intl)
   kinh/            lời Kinh 64 quẻ: han.ts (nguyên văn, sinh tự động), viet.ts (dịch nghĩa), song.ts (ứng dụng đời sống), index.ts (tra theo quy tắc Chu Hi)
                    thap-duc-han.ts (nguyên văn Thập Dực, sinh tự động), thap-duc.ts (dịch và luận: docs/thap-duc/QUY-TAC.md),
-                   luan-sau.ts (vì sao, từng hào, nghĩa căn cứ, lời gợi ý: docs/thap-duc/QUY-TAC-LUAN-SAU.md)
+                   luan-sau.ts (vì sao, từng hào, nghĩa căn cứ, lời gợi ý: docs/thap-duc/QUY-TAC-LUAN-SAU.md),
+                   luan-html.ts + luan-muc.ts (mục “Luận theo Thập Dực” ở chương 64 quẻ và giải quẻ, chỉ tải khi mở)
   calendar/        lịch pháp thuần hàm: jdn, astronomy (VSOP87), terms (24 tiết khí), sexagenary (Can Chi), officers (Kiến Trừ), relations (CSDL quan hệ), almanac; tuvi (an lá số Tử Vi) + tuvi-text (diễn giải)
   core/            Stage (renderer, bloom, camera), GlyphField (instancing), tiện ích
   chapters/        mỗi chương một lớp: cảnh 3D + panel thông tin. Tên tệp/mã chương dùng tiếng Anh kebab-case:
@@ -76,6 +77,7 @@ tests/calendar.test.ts   lịch pháp với dữ liệu tham chiếu độc lậ
 tests/kinh.test.ts       lời Kinh: đầu hào khớp bảng 64 quẻ, đủ lời cho 4 096 kết quả gieo
 tests/luan-sau.test.ts   Luận sâu: đủ 64 quẻ, căn cứ có thật trong nguồn, nghĩa khớp số câu
 tests/thap-duc.test.ts   Thập Dực: dịch đủ mục, căn cứ của lời luận có thật trong nguồn, chữ dùng chung được cho ba bản
+tests/luan-html.test.ts   mục “Luận theo Thập Dực”: đủ đoạn cho 64 quẻ và 4 096 kết quả gieo
 tests/quote.test.ts      câu trích chữ Hán nào cũng có nghĩa tiếng Việt, không thừa
 tests/tuvi.test.ts       lá số Tử Vi: bảng đồng cung kinh điển, nạp âm, Cục, Mệnh/Thân, Đại hạn…
 ```
