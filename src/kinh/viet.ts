@@ -1,6 +1,7 @@
 // Phần tiếng Việt cho 64 quẻ, thứ tự Văn Vương 1→64 (khớp HAN trong ./han.ts).
 // DO ỨNG DỤNG TỰ DỊCH, không chép bản dịch in nào. CĂN CỨ DIỄN GIẢI: Chu Hi 《周易本義》 (cùng hệ với nguyên văn bản 折中
-// và phép đọc hào động của ứng dụng); Bản nghĩa ghi 未詳 / quá gọn thì theo Trình Di 《伊川易傳》.
+// và phép đọc hào động của ứng dụng); Bản nghĩa ghi 未詳 / không giải thì theo Thập Dực (./thap-duc.ts), không dùng chú giải
+// đời sau. Quy tắc và nguồn: docs/thap-duc/QUY-TAC.md.
 // Hiệu đính hai vòng (12/2026): vòng 1 thẩm định nghĩa; vòng 2 hiệu đính theo chuẩn — mọi thay đổi về nghĩa phải trích được
 // nguyên văn chú Bản nghĩa (dò máy với bản Tứ khố trên Wikisource), rồi soát chéo độc lập từng thay đổi.
 // Chữ Chu Hi cho là thừa (衍文) hoặc nên đọc khác (當作) được ghi trong ngoặc ngay câu dịch.
@@ -127,8 +128,8 @@ export const VIET: VietText[] = [
     que: 'Hanh thông. Mây dày mà không mưa, từ vùng ngoài thành phía tây của ta.',
     tuong: 'Gió đi trên trời: Tiểu Súc. Quân tử theo đó trau dồi văn đức.',
     hao: [
-      'Trở về theo đường của mình, có lỗi gì; tốt. — Dương ở dưới, đắc chính, xa âm: tuy ứng với hào bốn mà tự giữ chính, không bị kiềm, trở về đường mình.',
-      'Dắt nhau trở về: tốt. — Dương cương đắc trung, dù gần âm hơn vẫn cùng hào đầu dắt nhau trở về, không tự đánh mất mình.',
+      'Trở lên theo đường của mình, có lỗi gì; tốt. — Dương vốn là vật ở trên, chí muốn tiến lên; hào này đắc chính, xa âm, tuy ứng với hào bốn mà tự giữ chính, không bị kiềm, nên tiến trở lên được.',
+      'Dắt nhau trở lên: tốt. — Ba dương cùng một chí; hào này gần âm hơn, nhưng cương mà đắc trung nên cùng hào đầu dắt nhau trở lên, không tự đánh mất mình.',
       'Xe tuột nan hoa; vợ chồng trừng mắt nhau. — Cứng mà không trung, sát âm mà không phải ứng, bị kiềm không tiến được; chí cứng nên sinh tranh.',
       'Có lòng tin, máu (tổn hại) đi, sợ hãi hết; không lỗi. — Một âm kiềm cả bầy dương, vốn dễ bị hại; nhờ mềm thuận, đắc chính, lòng thành, được hai dương giúp nên thoát.',
       'Có lòng tin gắn chặt, đem sự giàu có mà kéo láng giềng theo. — Dương ở giữa, ngôi tôn, đủ thế làm việc: lòng tin gắn chặt, dùng sức mình dẫn dắt người cùng phe.',
@@ -140,7 +141,7 @@ export const VIET: VietText[] = [
     que: 'Giẫm đuôi cọp, cọp không cắn người: hanh thông.',
     tuong: 'Trên trời, dưới đầm: Lý. Quân tử theo đó phân rõ trên dưới, định chí của dân.',
     hao: [
-      'Đi theo lối mộc mạc; đi thì không lỗi. — Dương ở dưới, lúc mới bước, chưa bị vật ngoài lôi kéo: cứ theo nếp vốn có mà đi thì không lỗi.',
+      'Đi theo nếp vốn có; đi thì không lỗi. — Dương ở dưới, lúc mới bước, chưa bị vật ngoài lôi kéo: cứ thế mà đi thì không lỗi.',
       'Đường đi bằng phẳng; người ở ẩn giữ chính thì tốt. — Dương cương trung ở dưới, không có ứng trên: đường bằng, sống lặng lẽ, giữ chính, lòng không rối.',
       'Chột mà cho là thấy, què mà cho là đi; giẫm đuôi cọp, cọp cắn người: xấu. Kẻ võ biền (đắc chí) lên làm vua. — Âm không trung chính, yếu mà chí cứng, giẫm lên kẻ mạnh ắt bị hại; cậy sức mà lộng hành thì không lâu.',
       'Giẫm đuôi cọp, sợ sệt cẩn trọng, cuối cùng tốt. — Cũng không trung chính mà ở sát kẻ cứng (cửu ngũ); nhờ dương ở ngôi âm nên biết răn sợ, cuối cùng tốt.',
@@ -164,10 +165,10 @@ export const VIET: VietText[] = [
   { // 12 Bĩ
     y: 'Bế tắc. Trời đất không giao, trên dưới cách trở; quân tử thu mình giữ đức, tránh nạn, chờ vận đổi.',
     que: 'Bế tắc, chẳng phải đạo người; không lợi cho quân tử giữ chính; lớn đi, nhỏ đến.',
-    tuong: 'Trời đất không giao: Bĩ. Quân tử theo đó thu đức lại, kiệm ước để tránh nạn; không để ai lấy bổng lộc làm vinh cho mình.',
+    tuong: 'Trời đất không giao: Bĩ. Quân tử theo đó thu đức lại, không để lộ ra ngoài, để tránh nạn; không để ai lấy bổng lộc làm vinh cho mình.',
     hao: [
       'Nhổ rễ cỏ tranh kéo theo cả bụi; giữ chính thì tốt, hanh thông. — Ba âm kéo bè mà tiến, nhưng hào đầu cái xấu chưa lộ: biết giữ chính thì đổi thành quân tử, nên tốt.',
-      'Bao bọc, chiều theo: tiểu nhân thì tốt; bậc đại nhân (cam chịu) bế tắc thì hanh thông. — Âm nhu trung chính: tiểu nhân biết chiều thuận người trên nên tốt; bậc đại nhân đừng vì được chiều mà mất mình.',
+      'Bao bọc, chiều theo: tiểu nhân thì tốt; bậc đại nhân (cam chịu) bế tắc thì hanh thông. — Âm nhu trung chính: tiểu nhân biết bao dung, vâng thuận quân tử nên tốt; bậc đại nhân đừng vì được chiều mà mất mình.',
       'Bao chứa sự hổ thẹn. — Âm ở ngôi dương, không trung chính: tiểu nhân muốn hại người tốt mà chưa làm được, ôm nỗi hổ thẹn.',
       'Có mệnh trời, không lỗi; bạn cùng loại đều được phúc. — Bĩ đã quá nửa, sắp qua; dương ở ngôi âm, không quá cứng: hợp mệnh trời, ba dương cùng được phúc.',
       'Dừng được bế tắc: bậc đại nhân thì tốt. (Luôn nhủ) “sắp mất rồi, sắp mất rồi” thì vững như buộc vào bụi dâu. — Dương cương trung chính ở ngôi tôn, chặn được thời bế tắc; vẫn phải luôn lo sợ thì mới vững.',
@@ -184,7 +185,7 @@ export const VIET: VietText[] = [
       'Phục binh trong bụi rậm, lên gò cao; ba năm không dấy lên được. — Cứng không trung, không có ứng, muốn giành hào hai trái lẽ, sợ cửu ngũ đánh: rình mãi mà không dám dấy.',
       'Đã lên tường thành mà không đánh: tốt. — Cũng muốn giành hào hai, nhưng dương ở ngôi âm nên biết xét lẽ phải mà dừng: biết sửa lỗi nên tốt.',
       'Cùng người: trước kêu khóc, sau cười; quân lớn thắng rồi gặp nhau. — Cửu ngũ và lục nhị đồng lòng mà bị hai dương ở giữa ngăn; phải dùng sức lớn thắng chúng mới gặp nhau.',
-      'Cùng người nơi ngoài thành: không hối. — Ở xa, chưa cùng được rộng, nhưng không có gì phải hối.',
+      'Cùng người nơi ngoài thành: không hối. — Ở ngoài cùng, không có ứng, chẳng ai cùng với mình, nhưng cũng không có gì phải hối.',
     ],
   },
   { // 14 Đại Hữu
@@ -221,7 +222,7 @@ export const VIET: VietText[] = [
       'Khoe niềm vui: xấu. — Âm nhu tiểu nhân, trên có chỗ dựa mạnh (cửu tứ), đắc thời nên vui quá mà tự khoe: đường xấu.',
       'Vững như đá, không đợi hết ngày (đã thấy cơ); giữ chính thì tốt. — Cả quẻ chìm trong vui, riêng hào này trung chính tự giữ, vững như đá, sáng suốt thấy cơ sớm.',
       'Ngước nhìn người trên mà vui: (phải) hối (ngay); chậm thì có hối. — Âm không trung chính, sát hào bốn chủ quẻ, ngóng lên mà chìm trong vui: phải sửa ngay, chậm là ân hận.',
-      'Mọi người nhờ mình mà vui; được nhiều. Chớ ngờ; bạn bè tụ lại như tóc được cài trâm. — Một dương làm chủ, niềm vui cả quẻ do đây mà có; phải chí thành không ngờ thì bạn bè mới hợp về.',
+      'Mọi người nhờ mình mà vui; được nhiều. Chớ ngờ; bạn bè mau tụ lại. — Một dương làm chủ, niềm vui cả quẻ do đây mà có; phải chí thành không ngờ thì bạn bè mới hợp về.',
       'Bệnh dai dẳng, lâu mà không chết. — Bệnh là ẩn dụ: ở ngôi cao mà chìm trong vui, cưỡi trên kẻ mạnh, người không theo; nhờ giữ trung nên chưa mất.',
       'Mê muội trong vui: đã thành mà biết đổi thì không lỗi. — Âm nhu ở cuối thời vui, tối mê; nhưng ở thể động nên còn đổi được: biết sửa thì không lỗi.',
     ],
@@ -236,7 +237,7 @@ export const VIET: VietText[] = [
       'Buộc theo người trượng phu, mất đứa trẻ. Theo thì cầu được; lợi ở yên giữ chính. — Gần hào 4 dương đang nắm việc nên cầu được; nhưng không phải chính ứng, dễ thành cầu cạnh: phải giữ chính.',
       'Theo mà có thu được: dù chính cũng xấu. Có lòng tin, ở trong đạo, lấy sáng suốt (mà xử) thì có lỗi gì. — Dương cứng sát dưới hào 5, được việc mà thế lấn người trên; thành tín, sáng suốt thì trên yên dưới theo.',
       'Tin vào điều tốt đẹp: tốt. — Dương cứng trung chính, ứng với hào 2 cũng trung chính: tin theo điều thiện thì tốt là lẽ đương nhiên.',
-      'Ràng buộc lấy, lại theo mà níu chặt; vua dùng (lòng thành ấy) tế ở núi Tây (Chu Hi đọc 亨 là 享: tế). — Cuối thời Tùy, theo nhau gắn chặt không gỡ; lòng thành đến cực thì thông cả thần minh (tế lễ là hình ảnh).',
+      'Ràng buộc lấy, lại theo mà níu chặt; vua dùng (lòng thành ấy) tế ở núi Tây (Chu Hi đọc 亨 là 享: tế). — Cuối thời Tùy, theo nhau gắn chặt không gỡ; lòng thành đến cực thì thông cả thần minh, nên bói việc tế núi sông cũng tốt.',
     ],
   },
   { // 18 Cổ
@@ -273,7 +274,7 @@ export const VIET: VietText[] = [
       'Xem như trẻ con: tiểu nhân thì không lỗi, quân tử thì đáng tiếc. — Âm nhu ở dưới cùng, không nhìn được xa: với người thường chẳng sao, với quân tử là điều đáng thẹn.',
       'Xem lén qua khe cửa: lợi cho con gái giữ chính. — Âm nhu ở trong nhìn ra: hợp phận người nữ theo quan niệm xưa; bậc trượng phu nhìn hẹp như thế thì không lợi.',
       'Xem việc mình làm mà tiến lui. — Ở trên quẻ dưới, tiến lui đều được: xét việc mình làm thông hay tắc rồi mới quyết tiến lui.',
-      'Xem vẻ sáng của nước, lợi làm khách của vua. — Ở sát hào 5, thấy rõ vẻ sáng của nước: lợi ra làm việc, được vua đãi như khách.',
+      'Xem vẻ sáng của nước, lợi làm khách của vua. — Ở sát hào 5, thấy rõ vẻ sáng của nước: lợi vào chầu vua, ra làm việc nước.',
       'Xem việc mình làm: quân tử thì không lỗi. — Ở ngôi tôn, bốn âm ngửa trông: tự xét việc mình có thật dương cứng trung chính thì mới không lỗi.',
       'Xem việc làm của người ấy (tức tự xét mình, ở thế khách): quân tử thì không lỗi. — Dương cứng ở trên ngôi tôn, không giữ việc mà vẫn bị người dưới trông vào: cũng phải tự xét như hào 5.',
     ],
@@ -283,12 +284,12 @@ export const VIET: VietText[] = [
     que: 'Hanh thông; lợi dùng việc hình ngục.',
     tuong: 'Chớp và sấm (Chu Hi đọc 雷電 là 電雷): Phệ Hạp. Tiên vương theo đó làm rõ hình phạt, chỉnh đốn pháp luật.',
     hao: [
-      'Đeo cùm che mất ngón chân: không lỗi. — Ở đầu quẻ, tội nhẹ lỗi nhỏ, bị răn sớm nên ngăn được điều ác từ đầu.',
-      'Cắn thịt mềm ngập mũi: không lỗi. — Trung chính nên xử việc dễ như cắn thịt mềm; cưỡi trên dương cứng nên hơi tổn, cuối cùng không lỗi.',
+      'Đeo cùm làm tổn thương ngón chân: không lỗi. — Ở đầu quẻ, tội nhẹ lỗi nhỏ, bị răn sớm: đau chút ít mà ngăn được điều ác từ đầu.',
+      'Cắn thịt mềm mà tổn thương mũi: không lỗi. — Trung chính nên xử việc dễ như cắn thịt mềm; cưỡi trên dương cứng nên hơi tổn, cuối cùng không lỗi.',
       'Cắn thịt khô, gặp độc: hơi đáng tiếc, không lỗi. — Âm nhu không trung chính, trị người mà người không phục; nhưng đúng thời phải trị nên không lỗi.',
       'Cắn thịt khô có xương, được vàng và tên (theo Chu lễ, người đi kiện phải nộp vàng và bó tên); lợi giữ chính trong gian khó: tốt. — Dương ở chỗ âm, đúng đạo dùng hình: việc càng khó càng phải bền chính mới tốt.',
       'Cắn thịt khô, được vàng; giữ chính, biết nguy: không lỗi. — Mềm, trung, ở ngôi tôn, dùng hình thì người phục; vẫn phải chính và lo nguy mới khỏi lỗi.',
-      'Mang gông che mất tai: xấu. — Dương quá cực ở cuối quẻ, ác chồng tội lớn; vì tai không chịu nghe răn từ sớm.',
+      'Mang gông làm tổn thương tai: xấu. — Dương quá cực ở cuối quẻ, ác chồng tội lớn; vì tai không chịu nghe răn từ sớm.',
     ],
   },
   { // 22 Bí
@@ -362,7 +363,7 @@ export const VIET: VietText[] = [
     tuong: 'Dưới núi có sấm: Di. Quân tử theo đó cẩn thận lời nói, tiết độ ăn uống.',
     hao: [
       'Bỏ con rùa linh của mày, nhìn ta mà trề hàm: xấu. — Dương cứng đủ tự nuôi mình, lại ngó lên hào 4 mà động lòng thèm: bỏ cái quý của mình, xấu.',
-      'Cầu nuôi ngược (nhờ người dưới), trái lẽ thường; cầu nuôi nơi gò cao, đi thì xấu. — Âm nhu không tự nuôi: xin người dưới là ngược lẽ, tìm người trên thì không cùng loại, đi là xấu.',
+      'Cầu nuôi ngược (nhờ người dưới), trái lẽ thường; cầu nuôi nơi gò cao, đi thì xấu. — Âm nhu không tự nuôi: xin người dưới là ngược lẽ, tìm lên người trên thì đi là xấu; cả hai đều không cùng loại với mình.',
       'Trái đạo nuôi; dù chính cũng xấu; mười năm chớ dùng, không lợi gì. — Âm nhu không trung chính, ở cuối thể động: đã trái lẽ nuôi thì dù chính cũng xấu.',
       'Cầu nuôi ngược mà tốt; mắt hổ nhìn xuống đăm đăm, lòng muốn nối nhau không dứt; không lỗi. — Ở trên mà nhờ hào 1 nuôi để lo cho người dưới: ngược mà tốt; nhìn chuyên chú, cầu liên tục.',
       'Trái lẽ thường; ở yên giữ chính thì tốt; không thể vượt sông lớn. — Ở ngôi vua mà không tự nuôi được người, phải nhờ hào trên: nên yên giữ chính, chớ gánh việc lớn.',
@@ -481,8 +482,8 @@ export const VIET: VietText[] = [
       'Ánh sáng bị thương khi bay, cụp cánh; quân tử ra đi, ba ngày không ăn; có chỗ đi thì chủ nhà có lời ra tiếng vào. — Bay mà sa cánh là tượng bị thương; đi thì nhịn đói, đến đâu cũng không hợp, nhưng theo nghĩa phải đi.',
       'Ánh sáng bị thương ở đùi trái; dùng ngựa mạnh để cứu: tốt. — Bị thương chưa sâu, cứu nhanh thì khỏi; gặp hại nhỏ thì xử lý sớm và dứt khoát.',
       'Thời sáng bị thương, đi săn ở phương nam, bắt được đầu sỏ; không thể nóng vội mà cầu chính ngay. — Dương cương ở trên thể sáng, ứng với kẻ tối: trừ được đầu ác, nhưng phải từ từ, không nóng vội.',
-      'Vào bụng trái (chỗ kín đáo); trong thời sáng bị thương, được thỏa lòng ở việc ra khỏi cửa sân (đi xa). — Âm chính ở rìa vùng tối, còn nông: lặng lẽ hiểu thời mà rời xa chỗ hại.',
-      'Sự tối của Cơ Tử: lợi giữ chính. — Ở sát ông vua tối mà vẫn giữ chí chính, như Cơ Tử giấu sáng để giữ đạo; sáng trong lòng không tắt.',
+      'Vào bụng trái (chỗ kín đáo); trong thời sáng bị thương, được thỏa lòng ở việc ra khỏi cửa sân (đi xa). — Âm chính ở rìa vùng tối, còn nông: lặng lẽ hiểu thời mà rời xa chỗ hại (Chu Hi: nghĩa hào này chưa rõ, tạm hiểu như vậy).',
+      'Cơ Tử trong thời ánh sáng bị thương: lợi giữ chính. — Ở sát ông vua tối mà vẫn giữ chí chính, như Cơ Tử giấu sáng để giữ đạo; sáng trong lòng không tắt.',
       'Không sáng mà tối; trước lên tới trời, sau vào trong đất. — Âm ở cùng cực của Khôn, không sáng đức mình: đầu ở cao làm hại người, cuối cùng tự hại mà ngã.',
     ],
   },
@@ -531,7 +532,7 @@ export const VIET: VietText[] = [
     tuong: 'Sấm mưa nổi lên: Giải. Quân tử theo đó tha lỗi, khoan tội.',
     hao: [
       'Không lỗi. — Nạn đã gỡ, âm mềm ở dưới mà có ứng ở trên: chẳng có lỗi gì.',
-      'Đi săn bắt được ba con cáo, được mũi tên vàng; giữ chính thì tốt. — Trừ được kẻ gian nịnh (ba cáo) mà được đạo trung thẳng (tên vàng); giữ chính thì tốt.',
+      'Đi săn bắt được ba con cáo, được mũi tên vàng; giữ chính thì tốt. — Trừ được kẻ gian nịnh (ba cáo) mà được đạo trung thẳng (tên vàng); giữ chính thì tốt (Chu Hi: chưa rõ vì sao lấy hình ảnh này, tạm hiểu như vậy).',
       'Vác đồ mà lại cưỡi xe, chuốc giặc đến; dù chính cũng đáng tiếc. — Kẻ hèn ngồi chỗ không xứng thì tự rước cướp; dù được bằng đường chính cũng đáng thẹn, chỉ nên lui.',
       'Cởi bỏ ngón chân cái của ngươi (kẻ bám víu), bạn đến mới tin. — Hào bốn ứng với hào đầu không chính; dứt mối ấy thì bạn quân tử mới đến mà tin nhau.',
       'Quân tử cởi gỡ được (bỏ kẻ tiểu nhân bám mình) thì tốt; lấy việc tiểu nhân tự lui làm chứng nghiệm. — Ngôi vua mà cùng loại với ba âm, phải dứt chúng; tiểu nhân lui là dấu chứng đã gỡ thật.',
@@ -557,7 +558,7 @@ export const VIET: VietText[] = [
     tuong: 'Gió và sấm: Ích. Quân tử theo đó thấy điều thiện thì dời theo, có lỗi thì sửa.',
     hao: [
       'Lợi dùng để làm việc lớn; phải rất tốt (thì mới) không lỗi. — Ở dưới mà nhận ơn trên, không thể không đền đáp; làm nên việc lớn thật tốt mới khỏi lỗi.',
-      'Có người thêm cho mười đôi rùa quý, không thể từ chối; giữ chính lâu dài thì tốt. Vua dùng (lòng thành ấy) tế Thượng đế: tốt. — Rỗng lòng ở dưới nên được thêm, nhưng âm ở ngôi âm phải bền giữ chính; tế lễ là ẩn dụ cho lòng thành.',
+      'Có người thêm cho mười đôi rùa quý, không thể từ chối; giữ chính lâu dài thì tốt. Vua dùng vào việc tế Thượng đế: tốt. — Rỗng lòng ở dưới nên được thêm, nhưng âm ở ngôi âm phải bền giữ chính; ở dưới mà nhận ơn trên, nên bói việc tế trời cũng tốt.',
       'Thêm cho bằng việc hung (gian nan, chấn động): không lỗi. Có lòng tin, đi theo trung đạo, cầm ngọc khuê báo với bậc công. — Âm không trung chính, vốn không đáng được thêm; cho nếm gian nan để răn là cách giúp, giữ thành tín và trung đạo.',
       'Đi theo trung đạo, báo với bậc công thì được nghe theo; lợi dùng vào việc nương dựa (nước lớn) mà dời nước. — Lấy lòng giúp dưới, hợp trung đạo thì lời được nghe; dời nước phải có chỗ dựa mới đứng vững.',
       'Có lòng tin, lòng muốn ban ơn, không cần hỏi cũng rất tốt; (người dưới) cũng có lòng tin mà đền đáp đức của ta. — Trên thật lòng làm ơn cho dưới thì dưới cũng thật lòng đáp lại; tốt đã rõ, khỏi hỏi.',
@@ -567,9 +568,9 @@ export const VIET: VietText[] = [
   { // 43 Quải
     y: 'Quyết đoán, dứt bỏ. Năm dương trừ một âm; làm công khai, có lòng tin, không cậy vũ lực.',
     que: 'Nêu rõ (tội kẻ tiểu nhân) ở sân vua; dốc lòng thành kêu gọi (mọi người), vẫn có nguy. Báo từ ấp mình; không lợi lao vào binh đao; lợi có chỗ đi.',
-    tuong: 'Đầm lên trên trời: Quải. Quân tử theo đó ban lộc xuống dưới; giữ đức làm của riêng là điều kỵ.',
+    tuong: 'Đầm lên trên trời: Quải. Quân tử theo đó ban lộc xuống dưới; còn “giữ đức” là điều kỵ (Chu Hi: câu này chưa rõ nghĩa).',
     hao: [
-      'Mạnh ở đầu ngón chân; đi mà không thắng thì thành lỗi. — Ở dưới cùng mà cậy mạnh đòi quyết, sức chưa kịp, không thắng là lẽ tất nhiên.',
+      'Mạnh ở ngón chân khi tiến lên; đi mà không thắng thì thành lỗi. — Ở dưới cùng mà cậy mạnh đòi quyết, sức chưa kịp, không thắng là lẽ tất nhiên.',
       'Cảnh giác kêu gọi; đêm khuya có giặc, chớ lo. — Dương ở ngôi âm lại đắc trung, biết lo và tự phòng bị, nên có biến cũng không hại.',
       'Mạnh ở gò má: có xấu. Quân tử quyết dứt; đi một mình gặp mưa, như bị ướt, bị (các quân tử) giận; không lỗi. — Lộ vẻ hăng trên mặt thì xấu; quyết dứt, không vương tình riêng với hào trên thì dù bị ngờ, cuối cùng không lỗi.',
       'Mông không có da, đi lại khó khăn; dắt dê thì hối mất, nhưng nghe lời mà không tin. — Dương ở ngôi âm, ngồi không yên, đi không tới; chịu đi sau người thì hết hối, nhưng khó nghe theo.',
@@ -596,7 +597,7 @@ export const VIET: VietText[] = [
     tuong: 'Đầm lên trên đất: Tụy. Quân tử theo đó sửa sang binh khí, phòng việc bất ngờ.',
     hao: [
       'Có lòng tin mà không trọn, nên lòng rối mà tụ bừa; nếu kêu gọi (người chính ứng) thì bị cả đám (một nắm người) cười; chớ lo, đi thì không lỗi. — Ứng hào bốn mà bị hai âm ngăn, lòng rối nên tụ bừa; mặc người cười, cứ theo chính ứng thì không lỗi.',
-      'Được dắt dẫn thì tốt, không lỗi; có lòng tin thì lễ mọn cũng được. — Ứng hào năm nhưng lẫn giữa hai âm, phải được kéo mới tụ; lòng thành thì lễ mọn cũng đủ (tế là ẩn dụ).',
+      'Được dắt dẫn thì tốt, không lỗi; có lòng tin thì lễ mọn cũng được. — Ứng hào năm nhưng lẫn giữa hai âm, phải được kéo mới tụ; người bói việc tế mà có lòng thành thì lễ mọn cũng tế được.',
       'Tụ mà than thở, không lợi gì; đi thì không lỗi, hơi đáng tiếc. — Âm không trung chính, cầu tụ gần không được; bỏ chỗ dựa gần không chính, theo ứng xa thì không lỗi.',
       'Tốt lớn thì mới không lỗi. — Trên gần vua, dưới được đám âm theo; nhưng dương ở ngôi âm không chính, phải thật tốt mới khỏi lỗi.',
       'Tụ mà có ngôi vị, không lỗi. Chưa được tin thì giữ đức lớn, bền, chính; hối mất. — Dương cương trung chính ở ngôi tôn nên không lỗi; người chưa tin thì sửa đức mình.',
@@ -605,13 +606,13 @@ export const VIET: VietText[] = [
   },
   { // 46 Thăng
     y: 'Đi lên. Cây mọc trong đất, góp nhỏ thành cao; thuận mà tiến, đừng lo.',
-    que: 'Rất hanh thông; dùng để gặp bậc đại nhân, chớ lo; tiến về phương nam thì tốt.',
+    que: 'Rất hanh thông; dùng để gặp bậc đại nhân, chớ lo; tiến về phương nam thì tốt (Chu Hi: đi về nam là tiến lên phía trước).',
     tuong: 'Trong đất mọc cây: Thăng. Quân tử theo đó cẩn trọng giữ đức (Chu Hi đọc 順 là 慎), góp nhỏ để thành cao lớn.',
     hao: [
       'Quả thật được lên: tốt lớn. — Âm mềm ở dưới, làm chủ quẻ Tốn, nhún theo hai dương bên trên nên chắc lên được.',
-      'Có lòng tin thì lễ mọn cũng được: không lỗi. — Dương cương ở giữa, ứng với hào năm; lòng thành thì lễ mọn cũng đủ (tế là ẩn dụ).',
+      'Có lòng tin thì lễ mọn cũng được: không lỗi. — Dương cương ở giữa, ứng với hào năm; người bói việc tế mà có lòng thành thì lễ mọn cũng tế được.',
       'Lên ấp trống. — Dương cứng tiến lên gặp đất Khôn trống trải: lên dễ như vào ấp không người, chẳng gì phải ngờ.',
-      'Vua dùng để tế ở núi Kỳ (Chu Hi đọc 亨 là 享: tế): tốt, không lỗi. — Thuận mà lên, như lên núi dâng lễ; lòng thành và thuận thì tốt (tế lễ là ẩn dụ).',
+      'Vua dùng để tế ở núi Kỳ (Chu Hi đọc 亨 là 享: tế): tốt, không lỗi. — Thuận mà lên, như lên núi dâng lễ; bói việc tế núi sông mà có lòng thành như thế thì tốt.',
       'Giữ chính thì tốt, lên từng bậc thềm. — Âm ở ngôi tôn, phải giữ chính bền mới tốt; lên thềm là lên dễ dàng, từng bước.',
       'Lên mà mù quáng; lợi ở chỗ giữ chính không ngừng. — Âm ở cực của thời lên, mờ tối mà không biết dừng; nên đem cái không ngừng ấy vào việc giữ chính.',
     ],
@@ -622,7 +623,7 @@ export const VIET: VietText[] = [
     tuong: 'Đầm không có nước: Khốn. Quân tử theo đó dâng hiến cả tính mệnh để thực hiện chí mình.',
     hao: [
       'Mông khốn ở gốc cây, vào hang tối; ba năm không thấy mặt. — Âm mềm ở đáy cảnh khốn, chỗ tối nhất: ngồi không yên, chìm lâu chưa ra được.',
-      'Khốn trong rượu thịt; áo đỏ (ân trên) sắp đến; lợi dùng việc cúng tế (Chu Hi đọc 亨 là 享); tiến thì xấu, không lỗi. — Dương cương ở giữa, khốn vì được quá nhiều điều mình muốn; giữ lòng thành, chưa phải lúc tiến (tế là ẩn dụ).',
+      'Khốn trong rượu thịt; áo đỏ (ân trên) sắp đến; lợi dùng việc cúng tế (Chu Hi đọc 亨 là 享); tiến thì xấu, không lỗi. — Dương cương ở giữa, khốn vì được quá nhiều điều mình muốn; lợi cho việc cúng tế, nhưng chưa phải lúc tiến.',
       'Khốn ở đá, tựa vào cây gai; vào nhà không thấy vợ: xấu. — Âm không trung chính: trước bị đá chặn, dưới đè lên gai, về nhà mất chỗ dựa; tiến lui đều khốn.',
       'Đến chậm chạp, khốn trong xe vàng; đáng tiếc, nhưng có kết quả. — Muốn xuống với hào đầu mà bị hào hai cản nên chậm; tà không thắng chính, cuối cùng vẫn tới.',
       'Bị cắt mũi chặt chân, khốn vì áo đỏ; rồi dần dần có vui; lợi dùng việc tế lễ. — Trên bị âm che, dưới cưỡi lên dương: bị thương cả hai đầu (ẩn dụ); nhờ cương trung, lâu dần thoát khốn.',
@@ -674,10 +675,10 @@ export const VIET: VietText[] = [
     tuong: 'Sấm liên tiếp: Chấn. Quân tử theo đó sợ hãi mà sửa mình, xét lỗi.',
     hao: [
       'Sấm đến thì sợ hãi, sau cười nói ha hả: tốt. — Dương làm chủ quẻ Chấn, ở đầu: biết sợ ngay từ đầu thì sau được yên vui.',
-      'Sấm đến nguy, liệu chừng mất của, lên chín gò cao; chớ đuổi, bảy ngày lại được. — Âm cưỡi trên dương cương nên gặp nguy, mất của; nhưng nhu thuận trung chính, tự giữ thì không đuổi cũng lại được.',
+      'Sấm đến nguy, mất của, lên chín gò cao; chớ đuổi, bảy ngày lại được (Chu Hi: chữ 億, và ý “chín gò”, “bảy ngày”, đều chưa rõ). — Âm cưỡi trên dương cương nên gặp nguy, mất của; nhưng nhu thuận trung chính, tự giữ thì không đuổi cũng lại được.',
       'Sấm làm bàng hoàng mất hồn; nhân sợ mà đi (bỏ chỗ không chính) thì không tai vạ. — Âm ở ngôi dương, không chính nên hoảng hốt; nhân nỗi sợ mà sửa bỏ chỗ sai thì không vạ.',
       'Sấm mà sa luôn vào bùn. — Dương ở ngôi âm, không trung không chính, kẹt giữa hai âm: không tự chấn được, cứ thế chìm lầy.',
-      'Sấm qua lại đều nguy; liệu chừng không mất, vẫn giữ được việc. — Âm ở ngôi năm, lúc chấn động không lúc nào không nguy; nhờ giữ được trung nên không mất, vẫn làm được việc.',
+      'Sấm qua lại đều nguy; không mất gì, vẫn làm được việc. — Âm ở ngôi năm, lúc chấn động không lúc nào không nguy; nhờ giữ được trung nên không mất, vẫn làm được việc.',
       'Sấm làm rã rời, mắt nhìn ngơ ngác; tiến thì xấu. Sấm chưa tới mình mà tới hàng xóm thì (lo trước) không lỗi; việc hôn nhân có lời ra tiếng vào. — Âm nhu ở cuối cơn chấn nên run sợ; biết sợ mà sửa mình khi việc chưa tới thân thì không lỗi.',
     ],
   },
@@ -697,7 +698,7 @@ export const VIET: VietText[] = [
   { // 53 Tiệm
     y: 'Tiến dần. Như chim hồng bay từng chặng, như con gái về nhà chồng đúng lễ; chậm mà chắc.',
     que: 'Con gái về nhà chồng thì tốt; lợi giữ chính.',
-    tuong: 'Trên núi có cây: Tiệm. Quân tử theo đó ở yên với đức hiền, làm tốt phong tục (cả hai đều phải làm dần dần).',
+    tuong: 'Trên núi có cây: Tiệm. Quân tử theo đó ở yên với đức hiền, làm tốt phong tục (Chu Hi: cả hai đều phải làm dần dần; ngờ chữ 賢 là thừa, hoặc sau chữ 善 sót chữ).',
     hao: [
       'Chim hồng tiến dần tới bờ nước; đứa nhỏ gặp nguy, có lời ra tiếng vào; không lỗi. — Mới tiến ở dưới, chưa yên chỗ, trên không có ứng: người non dễ bị nguy, bị nói, nhưng về lẽ không lỗi.',
       'Chim hồng tiến dần lên tảng đá, ăn uống vui vẻ: tốt. — Nhu thuận trung chính, tiến từ từ, trên có hào năm ứng: được yên vui, ăn uống chính đáng chứ không ăn không.',
@@ -819,7 +820,7 @@ export const VIET: VietText[] = [
       'Chim bay (lên cao) nên gặp xấu. — Âm nhu ở dưới mà ứng lên hào bốn, lúc nên xuống lại muốn lên: như chim bay cao, tự chuốc xấu.',
       'Vượt qua ông, gặp bà; không vượt tới vua, gặp được bề tôi: không lỗi. — Nhu thuận trung chính: vượt mà không quá, không lấn tới vua mà giữ phận bề tôi, nên không lỗi.',
       'Không chịu đề phòng hơn mức thường, cứ buông theo thì có kẻ hại: xấu. — Dương cương đắc chính, bị bầy âm muốn hại mà cậy cứng không phòng bị: thời này phải phòng kỹ hơn lệ thường.',
-      'Không lỗi; không quá (cứng) mà vừa hợp; đi thì nguy, phải răn; chớ dùng (cách) giữ chính lâu dài (mà phải tùy thời). — Dương ở ngôi âm, cứng mà biết mềm nên vừa hợp, không lỗi; tiến thêm là quá, phải tùy thời, đừng cố giữ.',
+      'Không lỗi; không quá (cứng) mà vừa hợp; đi thì nguy, phải răn; chớ dùng (cách) giữ chính lâu dài (mà phải tùy thời; Chu Hi: nghĩa hào này chưa rõ hẳn). — Dương ở ngôi âm, cứng mà biết mềm nên vừa hợp, không lỗi; tiến thêm là quá, phải tùy thời, đừng cố giữ.',
       'Mây dày không mưa, từ vùng ngoài thành phía tây của ta; bậc công bắn bắt con thú trong hang. — Âm ở ngôi tôn lúc âm vượt, bất lực, tìm hào hai âm giúp sức; hai âm gặp nhau khó thành việc lớn.',
       'Không gặp mà vượt quá; chim bay xa mất: xấu, gọi là tai vạ. — Âm ở trên cùng quẻ động, lúc âm vượt đến cực: vượt đã quá cao, quá xa nên chuốc tai vạ.',
     ],
@@ -844,8 +845,8 @@ export const VIET: VietText[] = [
     hao: [
       'Ướt đuôi: đáng tiếc. — Âm ở dưới cùng lúc việc chưa thành, chưa đủ sức tự tiến: liều qua thì ướt đuôi, đáng tiếc.',
       'Kéo bánh xe lại; giữ chính thì tốt. — Dương ở ngôi nhu, được trung, ứng hào năm: biết tự hãm lại không vội tiến, giữ đúng phận dưới nên tốt.',
-      'Chưa qua sông, tiến thì xấu; lợi vượt sông lớn (Chu Hi ngờ trước chữ 利 sót chữ 不: “không lợi vượt sông lớn”). — Âm nhu không trung chính lúc chưa xong: tiến bừa thì xấu; nhưng sắp ra khỏi hiểm, nương nước mà đi thì lợi.',
-      'Giữ chính thì tốt, hối mất; dùng uy đánh nước Quỷ Phương, ba năm được thưởng nước lớn. — Dương ở ngôi âm, không chính nên có hối; gắng giữ chính thì hối mất, nhưng phải dốc sức lâu như đánh xa ba năm.',
+      'Chưa qua sông, tiến thì xấu; lợi vượt sông lớn (Chu Hi: có người ngờ trước chữ 利 sót chữ 不, thành “không lợi vượt sông lớn”). — Âm nhu không trung chính lúc chưa xong: tiến bừa thì xấu; nhưng sắp ra khỏi hiểm, nương nước mà đi thì lợi.',
+      'Giữ chính thì tốt, hối mất; dùng uy đánh nước Quỷ Phương, ba năm được nước lớn ban thưởng. — Dương ở ngôi âm, không chính nên có hối; gắng giữ chính thì hối mất, nhưng phải dốc sức lâu như đánh xa ba năm.',
       'Giữ chính thì tốt, không hối; ánh sáng của quân tử, có lòng tin: tốt. — Âm ở ngôi tôn vốn không chính, nhưng sáng, trung, khiêm hư tìm người giúp: chính mà tốt, đức sáng tỏa rộng.',
       'Có lòng tin mà uống rượu (thong thả chờ thời): không lỗi; (buông thả đến) ướt cả đầu thì có lòng tin mà mất lẽ phải. — Dương cương sáng ở cuối thời chưa xong, sắp làm được việc: tự tin chờ thời thì được, buông thả thì hỏng.',
     ],

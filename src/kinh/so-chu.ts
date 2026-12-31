@@ -1,0 +1,3 @@
+/** So chữ Hán giữa các bản: bỏ dấu câu, gộp dị thể (gồm 已 và 己: bản khắc Tứ khố hay lẫn hai chữ này). Dùng cho script lấy nguồn và test, không dùng để hiện chữ. */
+export const DI: Record<string, string> = Object.fromEntries('無无 説說 徳德 隂陰 為爲 嵗歲 髙高 𤼵發 逺遠 衆眾 羣群 恒恆 彊強 于於 専專 竒奇 恱悅 説說 悦悅 揜掩 冺泯 旣既 卽即 飬養 寳寶 剥剝 絶絕 荅答 宫宮 内內 録錄 産產 稺穉 尊尊 咎咎 呉吳 閒間 閑閒 暌睽 决決 减減 凝凝 冦寇 虚虛 恠怪 畧略 歩步 黄黃 緫總 温溫 説說 災災 灾災 栁柳 鼔鼓 况況 亷廉 盖蓋 㤙恩 舎舍 宻密 静靜 真眞 乗乘 䝉蒙 頥頤 壮壯 户戶 𩔖類 𤣥玄 懐懷 賔賓 徃往 来來 兑兌 脩修 㝠冥 畱留 兹茲 愠慍 甁瓶 厯歷 耊耋 聴聽 闗關 朵朶 弑弒 𢎞弘 歳歲 顔顏 敕勅 薰熏 已己 闚窺 蘓蘇 爭争 黙默 辤辭 㫁斷 遯遁 蔾藜'.split(' ').map((p) => [...p] as [string, string]));
+export const chuan = (s: string): string => [...s].filter((c) => /\p{Script=Han}/u.test(c)).map((c) => DI[c] ?? c).join('');

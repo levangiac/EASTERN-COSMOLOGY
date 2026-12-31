@@ -91,7 +91,8 @@ async function wikisource(name: string): Promise<Han> {
     }
   }
   const xi = lines.findIndex((l) => l.startsWith('*') && l.includes('象曰') && !l.includes('color'));
-  const xiang = clean((lines.slice(xi + 1).find((l) => l.startsWith('**')) ?? '').replace(/^[*]+/, ''));
+  let xiang = clean((lines.slice(xi + 1).find((l) => l.startsWith('**')) ?? '').replace(/^[*]+/, ''));
+  if (name === '剝') xiang = xiang.replace('山附地上', '山附於地'); // theo Chu Hi 本義
   if (name === '剝') judg = '不利有攸往。'; // Wikisource chấm câu sai: 「不利。有攸往。」
   // Khôn: ngắt câu theo Chu Hi 本義 「先迷後得而主於利，往西南則得朋」 (Wikisource ngắt 「後得主。利西南…」)
   if (name === '坤') judg = judg.replace('先迷後得主。利西南得朋', '先迷後得，主利。西南得朋');

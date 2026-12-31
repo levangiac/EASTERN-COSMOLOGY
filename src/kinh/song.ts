@@ -75,7 +75,7 @@ export const SONG: SongText[] = [
   { // 10
     viec: 'Làm việc với người mạnh hơn hoặc trong việc nhạy cảm: giữ lễ, hòa nhã mà đúng mực thì giẫm đuôi cọp không bị cắn. Lượng sức trước khi nhận việc.',
     quanhe: 'Phân rõ trên dưới, vai trò, ranh giới (biện thượng hạ): không phải để xa cách mà để mỗi người yên chỗ của mình.',
-    than: 'Đi theo lối mộc mạc (tố lý): làm điều mình thật lòng chọn, không vì người nhìn. Hết chặng thì nhìn lại bước đã đi.',
+    than: 'Đi theo nếp vốn có của mình (tố lý): làm điều mình thật lòng chọn, không vì người nhìn. Hết chặng thì nhìn lại bước đã đi.',
     nen: 'Nhìn lại các việc đã làm trong tháng (thị lý khảo tường), ghi ra một bước đi đúng và một bước cần sửa.',
     tranh: 'Tránh tự tin quá sức mình: chột mà tưởng thấy rõ, què mà tưởng đi xa.',
   },
@@ -308,7 +308,7 @@ export const SONG: SongText[] = [
     quanhe: 'Nói thẳng điều cần nói với thiện ý; quyết dứt mà giữ trung đạo (hào năm), không quá tay với người sai.',
     than: 'Quyết mà vẫn cảnh giác: hào hai đã phòng sẵn nên “đêm khuya có giặc, chớ lo”. Đừng tưởng thắng thế là xong.',
     nen: 'Nêu rõ trong cuộc họp hoặc nhóm chung một vấn đề cũ cần chấm dứt, kèm lý do và hạn chót.',
-    tranh: 'Tránh hăng ở “đầu ngón chân” (hào sơ): ra tay khi chưa đủ sức rồi thành lỗi.',
+    tranh: 'Tránh hăng ở “ngón chân” (hào sơ): ra tay khi chưa đủ sức rồi thành lỗi.',
   },
   { // 44
     viec: 'Một vấn đề nhỏ vừa manh nha (lỗi nhỏ, rủi ro nhỏ) có thể lớn rất nhanh; chặn từ đầu bằng quy định rõ, như “buộc vào phanh kim loại” (hào sơ).',
